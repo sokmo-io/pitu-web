@@ -57,6 +57,18 @@ export function remarkPitu() {
   };
 }
 
+/** Tables scroll sideways on a phone, so each one is a region with its own name for screen readers. */
+export function rehypeTables() {
+  return (tree: HastRoot) => {
+    let heading = "";
+    let number = 0;
+    visit(tree, "element", (node) => {
+      if (/^h[1-6]$/.test(node.tagName)) heading = toString(node);
+      if (node.tagName === "table") node.properties.ariaLabel = `Table ${++number}: ${heading}`;
+    });
+  };
+}
+
 /** Exports the headings with the exact IDs from rehype-slug, for "On this page". */
 export function rehypeHeadings() {
   return (tree: HastRoot, file: VFile) => {

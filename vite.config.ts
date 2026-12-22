@@ -5,7 +5,7 @@ import tailwindcss from "@tailwindcss/vite";
 import rehypeSlug from "rehype-slug";
 import gfm from "remark-gfm";
 import { defineConfig } from "vite";
-import { rehypeHeadings, remarkPitu } from "./markdown/pitu.ts";
+import { rehypeHeadings, rehypeTables, remarkPitu } from "./markdown/pitu.ts";
 
 export default defineConfig({
   plugins: [
@@ -23,6 +23,7 @@ export default defineConfig({
         ],
         rehypeSlug,
         rehypeHeadings,
+        rehypeTables,
       ],
     }),
     tailwindcss(),

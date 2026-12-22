@@ -27,6 +27,7 @@
       "error",
       {
         "allowedProperties": [
+          "width",
           "--shiki-light",
           "--shiki-dark",
           "--shiki-light-bg",

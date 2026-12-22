@@ -128,7 +128,7 @@ function Cell({ children, planned }: { children: string; planned?: boolean }) {
 function Comparison() {
   return (
     <>
-      <div className="table-scroll" role="region" aria-labelledby="compare-title" tabIndex={0}>
+      <section className="table-scroll" aria-labelledby="compare-title" tabIndex={0}>
         <table className="compare">
           <caption id="compare-title">nginx and Caddy today, Pitu as planned</caption>
           <thead>
@@ -150,7 +150,7 @@ function Comparison() {
             ))}
           </tbody>
         </table>
-      </div>
+      </section>
       <ul className="legend">
         {(
           [

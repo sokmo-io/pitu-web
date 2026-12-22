@@ -181,7 +181,7 @@ export default function Speed() {
             <h2>All figures</h2>
             <p>The median, with the full range below it. The best figure of each row is bold.</p>
           </header>
-          <div className="table-scroll" role="region" aria-label="All figures" tabIndex={0}>
+          <section className="table-scroll" aria-label="All figures" tabIndex={0}>
             <table className="results stack">
               <thead>
                 <tr>
@@ -207,7 +207,7 @@ export default function Speed() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </section>
           <dl className="facts">
             <div>
               <dt>Machines</dt>

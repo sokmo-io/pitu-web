@@ -40,7 +40,7 @@ export function meta({ location }: Route.MetaArgs) {
   ]);
 }
 
-function Sidebar({ label = "Documentation" }: { label?: string }) {
+function Sidebar({ label = "All documents" }: { label?: string }) {
   const { pathname } = useLocation();
   return (
     <nav aria-label={label}>
@@ -69,11 +69,12 @@ function Sidebar({ label = "Documentation" }: { label?: string }) {
   );
 }
 
-function Table(props: ComponentProps<"table">) {
+/** The build names each table after its heading. */
+function Table({ "aria-label": label, ...props }: ComponentProps<"table">) {
   return (
-    <div className="table-scroll" role="region" aria-label="Table" tabIndex={0}>
+    <section className="table-scroll" aria-label={label} tabIndex={0}>
       <table {...props} />
-    </div>
+    </section>
   );
 }
 
