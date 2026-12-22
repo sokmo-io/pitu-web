@@ -46,7 +46,7 @@ export function meta() {
 /** Short forms of what the README says works today. A changed sentence there needs a new one here. */
 const works = [
   ["A server for HTTP/1.1 and HTTP/2 that sends each request to the right site", "Sends HTTP/1.1 and HTTP/2 requests to the right site"],
-  ["HTTPS with certificates from disk", "Serves HTTPS with your own certificates"],
+  ["HTTPS with automatic certificates", "Gets and renews HTTPS certificates by itself"],
   ["Request checks that refuse malformed", "Refuses malformed requests"],
   ["A configuration check that names the line", "Reloads its file with connections open"],
   ["Limits on size, time and connections", "Limits size, time and connections"],
@@ -192,7 +192,7 @@ export default function Home() {
               It is being built for servers with <a href="https://sokmo.io">Sokmo</a>, the open-source server panel, as a
               choice beside Caddy and nginx.
             </p>
-            <p className="warning">Do not use it in production yet. It does not get certificates by itself.</p>
+            <p className="warning">Do not use it in production yet. It is in early development.</p>
             <div className="actions">
               <Link className="button primary" to="/docs/getting-started">
                 Try it on your machine
