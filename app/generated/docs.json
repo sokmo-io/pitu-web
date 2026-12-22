@@ -1,0 +1,112 @@
+{
+  "commit": "1b8501b662c0566fd7db7a637acddb4a0e7ab008",
+  "date": "2026-12-22",
+  "groups": [
+    {
+      "title": "Use it",
+      "pages": [
+        {
+          "title": "Getting started",
+          "description": "Build Pitu, serve a site on your own machine and reload it",
+          "plan": false,
+          "file": "docs/getting-started.md",
+          "path": "/docs/getting-started"
+        },
+        {
+          "title": "Configuration",
+          "description": "Every setting that works today, the errors, and the command line",
+          "plan": false,
+          "file": "docs/configuration.md",
+          "path": "/docs/configuration"
+        }
+      ]
+    },
+    {
+      "title": "Follow it",
+      "pages": [
+        {
+          "title": "Roadmap",
+          "description": "The phases, what is done, and the issue for each piece of work",
+          "plan": false,
+          "file": "docs/roadmap.md",
+          "path": "/docs/roadmap"
+        },
+        {
+          "title": "Phase 1 plan",
+          "description": "The work before Pitu can do Caddy's job on a Sokmo server, slice by slice",
+          "plan": false,
+          "file": "docs/plans/phase-1.md",
+          "path": "/docs/plans/phase-1"
+        },
+        {
+          "title": "Feature inventory",
+          "description": "Every feature with its priority and phase",
+          "plan": true,
+          "file": "docs/features.md",
+          "path": "/docs/features"
+        },
+        {
+          "title": "Benchmarks",
+          "description": "What is measured, how, and the targets",
+          "plan": false,
+          "file": "docs/benchmarks.md",
+          "path": "/docs/benchmarks"
+        },
+        {
+          "title": "Changelog",
+          "description": "What changed",
+          "plan": false,
+          "file": "CHANGELOG.md",
+          "path": null
+        }
+      ]
+    },
+    {
+      "title": "Understand it",
+      "pages": [
+        {
+          "title": "Architecture",
+          "description": "How a request, a reload and a release switch work",
+          "plan": false,
+          "file": "docs/architecture.md",
+          "path": "/docs/architecture"
+        },
+        {
+          "title": "RFC 0001",
+          "description": "Why Pitu exists, and the alternatives",
+          "plan": false,
+          "file": "docs/rfcs/0001-pitu.md",
+          "path": "/docs/rfcs/0001-pitu"
+        },
+        {
+          "title": "RFC 0002",
+          "description": "Why it is built on hyper",
+          "plan": false,
+          "file": "docs/rfcs/0002-engine.md",
+          "path": "/docs/rfcs/0002-engine"
+        },
+        {
+          "title": "RFC 0004",
+          "description": "The settings of a site",
+          "plan": true,
+          "file": "docs/rfcs/0004-site-settings.md",
+          "path": "/docs/rfcs/0004-site-settings"
+        },
+        {
+          "title": "Existing servers",
+          "description": "What twelve other servers do, with sources",
+          "plan": false,
+          "file": "docs/research/existing-servers.md",
+          "path": "/docs/research/existing-servers"
+        },
+        {
+          "title": "Engine prototypes",
+          "description": "The evidence behind RFC 0002",
+          "plan": false,
+          "file": "docs/research/engine-prototypes.md",
+          "path": "/docs/research/engine-prototypes"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,132 @@
+.charts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: 52px 7%;
+  align-items: start;
+}
+.chart-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 2px 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--edge);
+}
+.chart-head span,
+.home .chart-note {
+  font-size: 14px;
+  color: var(--quiet);
+}
+.home .chart-note {
+  margin-top: 18px;
+  line-height: 1.5;
+}
+.chart-group,
+.failures {
+  margin-top: 18px;
+}
+.chart h4 {
+  font-size: 14px;
+  font-weight: 550;
+  margin-bottom: 6px;
+}
+.chart dl > div {
+  display: grid;
+  grid-template-columns: 114px minmax(0, 1fr);
+  align-items: center;
+  min-height: 28px;
+}
+.chart dt {
+  font-size: 14px;
+  color: var(--muted);
+}
+.chart .ours dt {
+  color: var(--ink);
+}
+.chart dd {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 94px;
+  align-items: center;
+}
+.track {
+  border-left: 1px solid var(--line);
+  padding-block: 5px;
+}
+.bar {
+  display: block;
+  height: 14px;
+  min-width: 2px;
+  border-radius: 0 4px 4px 0;
+  background: color-mix(in srgb, var(--quiet) 72%, var(--bg));
+  transform-origin: left;
+}
+.ours .bar {
+  background: var(--brand);
+}
+.value {
+  text-align: right;
+  white-space: nowrap;
+  color: var(--muted);
+}
+.value.lead {
+  color: var(--ink);
+  font-weight: 640;
+}
+.value small {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--quiet);
+}
+.failures > div + div {
+  margin-top: 14px;
+}
+/* The slant of the logo, as in the roadmap. */
+.slips {
+  display: flex;
+  gap: 3px;
+  min-height: 32px;
+  align-items: center;
+  border-left: 1px solid var(--line);
+  padding-left: 5px;
+}
+.slips i {
+  flex: 0 1 5px;
+  height: 24px;
+  transform: skewX(-10deg);
+  background: var(--warn);
+}
+:is(.armed, .play) .bar {
+  animation: grow 0.6s var(--ease) both;
+}
+:is(.armed, .play) .chart-group:nth-of-type(3) .bar {
+  animation-delay: 80ms;
+}
+.armed .bar {
+  animation-play-state: paused;
+}
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+@media (max-width: 540px) {
+  .charts {
+    row-gap: 36px;
+  }
+  .chart dl > div {
+    grid-template-columns: 102px minmax(0, 1fr);
+  }
+  .chart dt {
+    font-size: 13px;
+  }
+  .chart dd {
+    grid-template-columns: minmax(0, 1fr) 86px;
+  }
+  .slips {
+    gap: 2px;
+  }
+  .value {
+    font-size: 15px;
+  }
+}

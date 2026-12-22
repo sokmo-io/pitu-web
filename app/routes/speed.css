@@ -1,0 +1,100 @@
+.speed-intro {
+  padding-top: clamp(40px, 5vw, 76px);
+}
+.speed-intro p {
+  max-width: 62ch;
+}
+.speed-intro .lede {
+  margin: 20px 0 14px;
+}
+.speed > .block:last-child {
+  padding-bottom: clamp(72px, 9vw, 128px);
+}
+.targets :is(th, td) {
+  width: 33.3%;
+}
+.results :is(td, thead th:not(:first-child)) {
+  width: 22%;
+}
+.figure {
+  font-size: 18px;
+  color: var(--ink);
+  margin-right: 10px;
+  white-space: nowrap;
+}
+.figure small {
+  font-size: 14px;
+  color: var(--muted);
+}
+.figure.lead {
+  font-weight: 640;
+}
+.range {
+  display: block;
+  margin-top: 3px;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--quiet);
+}
+.facts {
+  margin-top: 36px;
+}
+.facts > div {
+  display: grid;
+  grid-template-columns: 130px minmax(0, 1fr);
+  gap: 4px 24px;
+  padding-block: 14px;
+  border-bottom: 1px solid var(--edge);
+  font-size: 16px;
+  line-height: 1.55;
+}
+.facts dt {
+  color: var(--quiet);
+}
+.facts dd {
+  color: var(--muted);
+}
+.facts pre {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  font-size: 14px;
+  line-height: 1.75;
+  color: var(--ink);
+  margin-bottom: 10px;
+}
+@media (max-width: 760px) {
+  .facts > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* Three columns of text do not fit: each target becomes a small group. */
+  .targets,
+  .targets :is(tbody, tr, th, td) {
+    display: block;
+    width: auto;
+  }
+  .targets thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .targets tr {
+    padding-block: 14px;
+    border-bottom: 1px solid var(--edge);
+  }
+  .targets :is(tbody th, td) {
+    padding: 0 0 3px;
+    border: 0;
+  }
+}
+.result {
+  color: var(--ink);
+  margin-right: 10px;
+}
+.missed:not(svg) {
+  color: var(--warn);
+}
+.mark.missed :is(circle, .sign) {
+  stroke: var(--warn);
+}

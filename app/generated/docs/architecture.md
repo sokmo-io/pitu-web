@@ -1,0 +1,377 @@
+# Pitu architecture
+
+Pitu will sit between the internet and the Laravel sites on one Sokmo server.
+Each site runs its own application server. The Sokmo agent assigns ports,
+starts releases and tells Pitu where to send requests.
+
+```mermaid
+flowchart LR
+    client[Client] -->|HTTPS| pitu["Pitu<br/>TLS · routing · metrics"]
+    pitu -->|HTTP| app["Laravel site<br/>127.0.0.1:port"]
+    agent[Sokmo agent] -->|Configuration and release API| pitu
+```
+
+Today, [pitu-config](../crates/pitu-config/src/lib.rs) defines and validates
+the schema. [pitu](../crates/pitu/src/lib.rs) provides a configuration checker,
+request checks, a router, header rules for the proxy, limits on time and size,
+atomic reload, in-memory metrics and an experimental [server](../crates/pitu/src/server.rs) for
+development. It speaks HTTP/1.1 and HTTP/2, has [TLS](#tls-and-http2) with certificates from disk and
+runs [one runtime for each core](#cores). The rest of this document describes the intended server. It uses
+hyper and rustls, as decided in [RFC 0002](rfcs/0002-engine.md). The
+[phase 1 plan](plans/phase-1.md) lists what works and what comes next.
+
+## Request lifecycle
+
+1. **Accept the connection.** Pitu selects a certificate using the TLS server
+   name. The certificate manager will obtain certificates for configured names,
+   including redirects, via ACME HTTP-01 or TLS-ALPN-01. It will use each
+   certificate's lifetime to schedule renewal, including for short-lived
+   [six-day certificates](features.md#tls-and-certificates).
+2. **Resolve the site.** For each request, read the HTTP/1.1 `Host` header
+   or the HTTP/2 or HTTP/3 `:authority`. The [router](../crates/pitu/src/routing.rs)
+   ignores ASCII case, an optional final dot and a valid port. An unknown
+   host never falls through to the first site. The [request checks](#request-checks)
+   refuse malformed or conflicting authorities first.
+3. **Redirect or proxy.** For a name in `redirect_from`, use the configured
+   primary name and retain the path and query. An alias serves the site
+   directly. Apply the site's size limits and timeouts, then forward to
+   `127.0.0.1` on the active release's port. Derive the client address and
+   scheme from the connection and replace untrusted forwarding headers.
+   Accept forwarded details only from the site's trusted proxies. For
+   Cloudflare, check the peer against the ranges in the configuration before
+   accepting `CF-Connecting-IP`.
+4. **Finish the request.** Stream the response, account for the status,
+   bytes and elapsed time, and write an access log entry. A request keeps
+   its chosen upstream even if the agent switches releases mid-response.
+
+### Request checks
+
+[`proxy::decide`](../crates/pitu/src/proxy.rs) takes the parsed request and
+facts about the connection. It returns the site, a redirect or a refusal. It
+does no input or output and does not depend on the engine.
+
+| Request | Answer |
+| --- | --- |
+| No host, more than one `Host` header, or no `Host` header in HTTP/1.1 | 400 |
+| A malformed host or port, or a target and `Host` header that differ | 400 |
+| `Content-Length` that is repeated, not a number, or sent with `Transfer-Encoding` | 400 |
+| `Transfer-Encoding` in HTTP/1.0 or HTTP/2 | 400 |
+| Any transfer coding except a single `chunked` | 501 |
+| A `Connection` header that names `Host`, `Content-Length` or `Transfer-Encoding` | 400 |
+| A target that is not a path or a full URL | 400 |
+| `CONNECT` | 501 |
+| A scheme other than `http` or `https`, or `https` on a connection without TLS | 400, 421 |
+| A well-formed host that no site uses | 421 |
+| A host that does not belong on [this TLS connection](#names-on-a-tls-connection) | 421 |
+| More than 100 headers. The parts of a split `Cookie` header count as one. | 431 |
+| A `Content-Length` above the limit of the site | 413 |
+
+Over HTTP/1.1 the connection closes after a refused request. Over HTTP/2 it stays
+open, because the frames show where a request ends. An engine may settle some of
+these cases before Pitu sees them. The plan records what hyper does over
+[HTTP/1.1](plans/phase-1.md#raw-socket-cases) and
+[HTTP/2](plans/phase-1.md#http2-cases).
+
+For an accepted request, Pitu removes hop-by-hop headers and everything the
+client said about its own address, scheme or host. It then sets `Host`,
+`Forwarded` and `X-Forwarded-For`, `-Host`, `-Port` and `-Proto`. The host is
+sent in lower case without a final dot. Names with `_` in place of `-` are
+removed too, because an application that reads headers as CGI variables cannot
+tell them apart.
+
+### Limits
+
+The [configuration reference](configuration.md#limits-of-a-site) lists the limits.
+They work at three places:
+
+- **The client's socket** reports each read and write. From that, one timer knows
+  how long a connection may stay unused, send its headers or leave a response
+  unread.
+- **The request body** is counted on its way to the application. It is cut off
+  when it is too large or slower than 500 bytes per second. The application then
+  sees a broken connection, never a body that looks complete.
+- **The way to the application** has a limit to connect, to take the request and to
+  start its answer.
+
+When the application refuses the connection, the request waits and Pitu tries
+again every 250 ms, spread so that waiting requests do not all return at once. Pitu hands over a request only on a connection that stands.
+
+The decisions are [pure functions](../crates/pitu/src/limits.rs) that get the time
+as an argument. Every slot belongs to a [guard](../crates/pitu/src/load.rs) that
+gives it back when the request ends, in whichever way.
+
+## TLS and HTTP/2
+
+[`certificates`](../crates/pitu/src/certificates.rs) reads the files and
+[`tls`](../crates/pitu/src/tls.rs) turns them into settings for rustls, once for each
+revision. A handshake only looks up the name. The certificates belong to the
+revision with the routes, so a reload replaces both in one step. An open connection
+keeps the certificate that it started with.
+
+- **Files.** A key that other users can use is refused. So is a pipe, a file above
+  256 KiB, a key that does not belong to its certificate, and a key in the file with
+  the certificate. The site then keeps the certificate that worked, or has no HTTPS.
+  The other sites do not notice. Messages name the file and the reason, and never
+  repeat text from a file.
+- **Versions.** TLS 1.3 and 1.2, with the cipher suites of rustls. ALPN offers `h2`
+  and then `http/1.1`.
+- **Key exchange.** X25519 for every client that knows it, then the post-quantum
+  X25519MLKEM768, then P-256. P-384 is not offered, because it made handshakes
+  [much slower](research/engine-prototypes.md#p-384-makes-rustls-handshakes-slow).
+  rustls ranks the groups by itself, so Pitu holds two settings for each
+  certificate and picks one when it has seen the client's list.
+- **Session tickets.** A returning visitor skips a part of the handshake. All cores
+  share one set of keys, which changes every six hours. A ticket works for twelve
+  hours at most, and also after a reload. The keys are only in memory, so a restart
+  of Pitu ends them. Early data (0-RTT) is off.
+
+### Names on a TLS connection
+
+The client checked the certificate for one name, but a request can state another.
+[RFC 9110](https://www.rfc-editor.org/rfc/rfc9110#section-7.4) wants a server to
+refuse a host that it does not serve on that connection, and
+[RFC 9113](https://www.rfc-editor.org/rfc/rfc9113#section-9.1.1) lets browsers use one
+connection for every name in a certificate. Pitu's rule:
+
+| Host of the request | Answer |
+| --- | --- |
+| The name of the handshake | Served |
+| Another name of the same site that the certificate covers | Served, also for a redirect |
+| A name of the same site that the certificate does not cover | 421 |
+| A name of another site, even if the certificate covers it | 421 |
+| A name that no site uses | 421 |
+
+After 421 a browser opens a new connection and asks again. So one connection never
+reaches two sites, and rules for one site cannot be avoided with the certificate of
+another. A handshake without a name, or with an unknown one, is refused with a TLS
+error. There is no default site.
+
+### Limits over HTTP/2
+
+One connection carries many requests, so [each request](../crates/pitu/src/server/secured.rs)
+has the limits that a connection has over HTTP/1.1. When a limit of one request
+passes, only that request is reset. These limits are for the
+[whole connection](../crates/pitu/src/streams.rs):
+
+| What | Limit |
+| --- | --- |
+| Open requests | 100. More are refused, and the client can send them again. |
+| Data held for one request | 64 KiB of its body, and 64 KiB of its response |
+| Request bodies held for the connection | 1 MiB |
+| Headers of a request | `header_kib` |
+| A head or another frame that is not complete, with no request open | `header_seconds` |
+| Time without an open request | `idle_seconds`. A `PING` does not count as use. |
+| Requests that the client drops in a row | 200. Each complete one earns one back. |
+| Requests that the client drops before Pitu has seen them | 20 |
+| Requests that break the rules of HTTP/2 | 100 |
+
+Before Pitu closes a connection it says so (`GOAWAY`) and waits 5 seconds, so that a
+request on its way is not lost.
+
+Connections to applications are separate for HTTP/1.1 and HTTP/2 clients. For HTTP/2
+they read at most 64 KiB at once, because one client can have 100 responses open. This
+is also the largest size for the headers of such a response.
+
+HTTP/2 remembers recent header values for as long as the connection is open. hyper
+hands these out as parts of its read buffer, so every value kept a whole buffer in
+memory. That was the [memory problem](research/engine-prototypes.md#memory-grows-with-busy-http2-connections)
+of the prototype. Pitu copies the values of a response before it hands them to HTTP/2.
+HTTP/1.1 remembers nothing, so it needs no copy. A
+[test](../crates/pitu/tests/server/command.rs) watches the memory of the process.
+
+Trailers, the fields after a body, are dropped in both directions and over both
+protocols. They arrive when every decision has been made.
+
+## Cores
+
+Pitu runs one thread with its own single-threaded runtime for each CPU core that
+the system gives it. A connection stays on one core for its whole life, with its
+requests, timers and connections to applications. So a request never waits for a
+lock or a thread of another core.
+
+The main thread only listens for signals, loads revisions and accepts
+connections. It gives each new connection to the core that has the
+[fewest open connections](../crates/pitu/src/cores.rs).
+
+### Why one thread accepts
+
+Linux can also spread connections itself, over one listener for each core with
+`SO_REUSEPORT`. It picks a listener from a hash of the addresses and ports, and
+does not look at how busy a core is. That is even for thousands of short
+connections, but not for a few long ones. The goal is that two cores differ by
+less than 15%. This is how often a random spread reaches it, by calculation:
+
+| Long connections | 2 cores | 4 cores | 8 cores |
+| --- | --- | --- | --- |
+| 8 | 27% | 4% | less than 1% |
+| 200 | 77% | 16% | less than 1% |
+
+With one thread that counts, new connections differ by at most one between cores.
+Other reasons for this choice:
+
+- **It is the same on Linux and macOS.** On macOS, `SO_REUSEPORT` does not balance
+  connections, so development would run different code from a server.
+- **A used address stays an error.** With `SO_REUSEPORT`, a second Pitu of the same
+  user could start by mistake and quietly take a part of the connections.
+- **The cap on connections needs no share for each core.** One place takes the slot,
+  and refuses the connection if there is none.
+- **A connection never waits behind a busy core** in the queue of its listener, and no
+  queue is lost when Pitu stops.
+- **systemd can hand over a socket later**, because Pitu needs only one for each
+  address.
+
+It costs one step from thread to thread for each new connection, and nothing for
+each request. One thread can also accept only so many connections per second. On
+two cores that is [not the main limit](research/engine-prototypes.md#one-runtime-for-each-core):
+a listener for each core that gives connections away when it has too many took 5%
+more new connections per second, and `SO_REUSEPORT` alone took 6% fewer. Servers
+with more cores are not measured.
+
+Two limits remain. Pitu counts connections and not their work, so one very busy
+connection weighs as much as a quiet one. And a connection never moves, so cores
+can differ after many connections of one core close. New ones fill that gap first.
+
+### What cores share
+
+| Shared by all cores | Own for each core |
+| --- | --- |
+| Slots for connections, requests and connections to applications | Client connections |
+| Places in the queue of a restarting application | Unused connections to applications |
+| The revision in use and its version, with the certificates | A reference to that revision |
+| The keys for session tickets | |
+
+Slots are atomic numbers, so every limit is exact for the whole process. Each
+number has its own cache line, so two cores do not slow each other down by
+changing different ones.
+
+- **Connections to applications.** Each core keeps its own unused ones, at most
+  30 seconds. A quiet site can thus have one unused connection for each core in
+  place of one. All together never pass `max_connections`. When a core needs a
+  slot, Pitu closes the connection that has been unused for the longest time, on
+  whichever core it is.
+- **Reload.** Pitu publishes the new revision and then a new version number. A core
+  compares the number at every request, and a request keeps the revision that it
+  started with. After a reload has finished, no core starts a request with the old
+  revision.
+- **Stop.** All cores drain at the same time, within one limit of 30 seconds.
+- **Failure.** Pitu opens every address and starts every core before it accepts a
+  connection, and exits if one of them fails. A panic in a request ends only its
+  connection. If a core itself stops, the process exits with an error, so that a
+  service manager can start it again. It never goes on with fewer cores.
+
+Pitu uses fewer cores if it may open very few files: one for every 64.
+
+## Switching releases
+
+Suppose the current release listens on port 8001. The agent starts a
+candidate on 8101 before requesting a switch. Both processes must remain
+available while Pitu decides which port should receive new requests.
+
+```mermaid
+sequenceDiagram
+    participant Agent as Sokmo agent
+    participant Pitu
+    participant Old as Current release (8001)
+    participant New as Candidate (8101)
+    Agent->>Pitu: Switch example.com to 8101
+    Pitu->>Old: Begin draining idle connections
+    Pitu->>New: GET /up with Host example.com
+    alt Healthy
+        New-->>Pitu: 200 OK
+        Pitu->>Pitu: Switch new requests to 8101
+        Old-->>Pitu: Finish outstanding responses
+        Pitu->>New: Verify /up through the active route
+        alt Verification succeeds
+            Pitu-->>Agent: Switched and drained, safe to stop 8001
+        else Verification fails
+            Pitu->>Pitu: Restore 8001 for new requests
+            Pitu-->>Agent: Rolled back, report failed check
+        end
+    else Unhealthy or timed out
+        Pitu->>Pitu: Resume normal use of 8001
+        Pitu-->>Agent: Switch rejected, 8001 still active
+    end
+```
+
+Draining starts by retiring idle upstream connections. The current release
+continues to accept requests until the candidate passes its check. At that
+point Pitu publishes the new port in one step and stops assigning work to
+the old release. It never retries an in-flight write against the new one.
+
+A drain timeout must leave the old process running and tell the agent that
+requests are still active. The agent owns process shutdown. After rollback,
+the same rule protects requests already sent to the candidate.
+
+## Configuration flow
+
+The [example file](../examples/pitu.toml) describes two independent sites.
+The first entry adds an alias and a name that redirects.
+
+```toml
+[[sites]]
+host = "example.com"
+aliases = ["example.org"]
+redirect_from = ["www.example.com"]
+port = 8001
+```
+
+`example.com` and `example.org` both select port 8001. Only
+`www.example.com` redirects. Both lists can be left out. The schema accepts a
+port between 1 and 65535. It has no field for a remote address.
+
+Run `cargo run -p pitu -- --check examples/pitu.toml` to validate the
+complete file. The checker rejects unknown fields, empty site lists,
+numbers outside their range, invalid DNS names and name collisions, including
+names that redirect.
+An error gives the file, line and column.
+It looks at the certificates on disk and prints every problem with them. It does not
+contact upstreams, check DNS or request certificates.
+
+For a reload, the agent will write a complete TOML revision to a temporary
+file, validate it and rename it into place. Pitu will then call
+[`Live::reload`](../crates/pitu/src/live.rs), which parses the revision and
+builds a complete routing table before publishing it. If any site fails, the
+previous revision stays active and the agent receives the error. Existing
+requests finish using the revision they started with. The experimental server
+reloads on `SIGHUP` and prints the result. A reload cannot change the addresses
+that Pitu listens on, because opening and closing them can fail halfway.
+The agent must persist a successful release's port so a restart uses the
+same upstream.
+
+## Metrics
+
+Each [`SiteMetrics`](../crates/pitu/src/metrics.rs) instance covers one site
+for one observation period. The primary name identifies the site. Aliases
+and redirects share its counters. Unknown hosts must never create a new
+series based on a client-supplied name.
+
+The current types count completed requests, responses by status code and
+response body bytes. The latency histogram records one observation per
+response in disjoint buckets with inclusive limits from 100 µs to 1 s and
+a final overflow bucket.
+
+The planned local endpoint will aggregate worker counts over the last
+minute and hour. To estimate p50, p95 and p99, sum corresponding buckets
+across workers and time intervals, then find the bucket containing each
+rank. Averaging worker percentiles would give quiet workers the same
+weight as busy ones.
+
+## Security model
+
+- **Process privileges.** Prefer systemd socket activation for ports 80 and
+  443 so Pitu can start as its own unprivileged user. Where Pitu binds
+  directly, grant only `CAP_NET_BIND_SERVICE` for binding, drop that
+  capability and handle traffic as the dedicated Pitu user.
+- **Local control.** Restrict the configuration files and release API to
+  Pitu and the Sokmo agent. The proposed API uses a Unix socket with file
+  permissions. Public listeners expose neither release controls nor metrics.
+- **Site boundaries.** Only the agent assigns application ports. Loopback
+  alone cannot distinguish a site from another local service. The agent
+  must verify port ownership before requesting a switch. Certificate keys are
+  in `/var/lib/pitu/certs`, outside site directories. Pitu refuses a key that other
+  users can use, and no message contains any part of one.
+- **Rust code.** Both crates inherit `unsafe_code = "forbid"`. This covers
+  Pitu's own code. Dependencies need separate review and advisory checks.
+
+See [RFC 0001](rfcs/0001-pitu.md) for the alternatives, rollout criteria
+and unresolved details.

@@ -1,0 +1,417 @@
+.docs-top .wrap,
+.docs-layout {
+  width: min(1380px, 93%);
+  margin: auto;
+}
+.docs-name {
+  padding-left: 18px;
+  border-left: 1px solid var(--line);
+  line-height: 28px;
+  color: var(--muted);
+}
+.repo-link {
+  margin-left: auto;
+  gap: 8px;
+  font-size: 15px;
+}
+.docs-layout {
+  display: grid;
+  grid-template-columns: 232px minmax(0, 720px) 200px;
+  gap: 5%;
+  justify-content: space-between;
+  padding-block: 56px 100px;
+}
+.docs-layout > :is(aside, .toc) {
+  position: sticky;
+  top: var(--anchor-offset);
+  align-self: start;
+  max-height: calc(100dvh - var(--anchor-offset) - 24px);
+  overflow-y: auto;
+}
+.docs-layout nav:not(.pager),
+.docs-top nav {
+  display: grid;
+  align-content: start;
+  gap: 0;
+}
+.docs-layout nav strong,
+.docs-top nav strong {
+  display: block;
+  font-weight: 600;
+  color: var(--ink);
+  margin-block: 20px 6px;
+}
+.docs-layout aside nav a,
+.docs-top nav a,
+.toc a {
+  display: flex;
+  line-height: 1.4;
+  padding-block: 7px;
+  min-height: 44px;
+}
+.docs-layout aside nav a,
+.docs-top nav a {
+  border-left: 1px solid var(--line);
+  padding-left: 14px;
+}
+.docs-layout a[aria-current],
+.docs-top a[aria-current] {
+  color: var(--accent);
+  border-left-color: var(--brand);
+}
+.docs-layout nav a:focus-visible,
+.docs-top nav a:focus-visible {
+  outline-offset: -2px;
+}
+.docs-layout .toc strong {
+  margin-top: 10px;
+}
+.toc .h3 {
+  margin-left: 12px;
+}
+.mobile-toc {
+  display: none;
+}
+.docs-layout main {
+  min-width: 0;
+  font-size: 17px;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+.docs-layout h1 {
+  font-size: clamp(36px, 3.6vw, 50px);
+  letter-spacing: -0.05em;
+  font-weight: 640;
+  line-height: 1.09;
+}
+.docs-layout :is(h2, h3) {
+  font-weight: 610;
+  line-height: 1.25;
+  letter-spacing: -0.035em;
+  margin: 2em 0 0.65em;
+  font-size: 28px;
+}
+.docs-layout h3 {
+  font-size: 21px;
+}
+.docs-layout :is(p, li) {
+  color: color-mix(in srgb, var(--ink) 40%, var(--muted));
+}
+.docs-layout .lede {
+  font-size: 20px;
+  line-height: 1.55;
+  color: var(--muted);
+  margin: 20px 0 32px;
+}
+.docs-layout article :is(p, ul, ol, .code) {
+  margin-block: 1.1em;
+}
+.docs-layout article :is(ul, ol) {
+  padding-left: 1.45em;
+  list-style: disc;
+}
+.docs-layout article ol {
+  list-style: decimal;
+}
+.docs-layout li {
+  padding-left: 5px;
+  margin-block: 0.6em;
+}
+.docs-layout li::marker {
+  color: var(--accent);
+}
+.docs-layout article strong {
+  color: var(--ink);
+  font-weight: 610;
+}
+.docs-layout article a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.docs-layout :not(pre) > code {
+  background: var(--raised);
+  box-shadow: 0 0 0 1px var(--edge);
+  border-radius: 4px;
+  padding: 0.09em 0.28em;
+  color: var(--ink);
+  font-size: 0.87em;
+}
+.table-scroll {
+  margin-block: 1.1em;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+.table-scroll table {
+  width: 100%;
+  text-align: left;
+}
+.table-scroll :is(th, td) {
+  min-width: 12ch;
+  vertical-align: top;
+  border-bottom: 1px solid var(--line);
+  padding: 10px 14px;
+}
+.pager {
+  margin-top: 28px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+  align-items: start;
+}
+.pager a {
+  display: block;
+  flex: 1;
+}
+.pager .next {
+  text-align: right;
+}
+.docs-layout .pager strong {
+  margin-top: 2px;
+  font-size: 16px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .pager a:hover strong {
+    color: var(--accent);
+  }
+}
+@media (max-width: 1140px) {
+  .docs-layout {
+    grid-template-columns: 218px minmax(0, 1fr);
+  }
+  .docs-layout > nav.toc {
+    display: none;
+  }
+  .mobile-toc {
+    display: block;
+    border-bottom: 1px solid var(--edge);
+    margin-bottom: 28px;
+    font-size: 16px;
+  }
+  .mobile-toc summary {
+    padding-block: 10px;
+    min-height: 48px;
+    font-weight: 550;
+  }
+  .mobile-toc summary::marker {
+    color: var(--accent);
+  }
+  .mobile-toc nav {
+    padding-bottom: 12px;
+  }
+}
+@media (max-width: 900px) {
+  .docs-layout {
+    display: block;
+    width: min(89%, 690px);
+    padding-block: 8px 56px;
+  }
+  .docs-top .wrap {
+    width: 89%;
+  }
+  .docs-layout > aside,
+  .repo-link span {
+    display: none;
+  }
+  .repo-link,
+  .docs-name {
+    min-height: 44px;
+  }
+  .repo-link {
+    width: 44px;
+    justify-content: center;
+  }
+  .docs-name {
+    border-left: none;
+    font-size: 14px;
+    padding: 0;
+    display: grid;
+    align-items: center;
+  }
+  .pager {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    padding-top: 0;
+    border-top: none;
+  }
+  .pager a {
+    padding: 14px 18px;
+    background: var(--panel);
+    border: 1px solid var(--edge);
+    border-radius: 12px;
+  }
+  .docs-layout .pager strong {
+    margin-bottom: 0;
+  }
+  .docs-layout main {
+    font-size: 16px;
+  }
+  .docs-layout .lede {
+    font-size: 18px;
+  }
+  .docs-layout h2 {
+    font-size: 24px;
+  }
+}
+@media (max-width: 375px) {
+  .docs-top .repo-link {
+    display: none;
+  }
+  .docs-top .sheet-trigger {
+    margin-left: auto;
+  }
+}
+
+/* Pitu's documents */
+:is(.docs-layout, .sheet-content) nav small {
+  margin-left: 8px;
+  font-size: 13px;
+  color: var(--quiet);
+}
+.docs-layout aside nav a svg,
+.docs-top nav a svg {
+  margin: 3px 0 0 8px;
+  color: var(--quiet);
+}
+.docs-layout article > :first-child {
+  margin-top: 0;
+}
+.docs-layout article h2 {
+  padding-top: 0.2em;
+}
+.docs-layout article li:has(> .task) {
+  list-style: none;
+  margin-left: -1.45em;
+  padding-left: 28px;
+}
+.task {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  margin: 0 6px 0 -28px;
+  vertical-align: -3px;
+  border: 1px solid var(--quiet);
+  border-radius: 5px;
+}
+.task.done {
+  color: var(--on-action);
+  background: var(--action);
+  border-color: transparent;
+}
+kbd {
+  font: 0.85em var(--mono);
+  padding: 0.1em 0.45em;
+  border: 1px solid var(--line);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  color: var(--ink);
+}
+.table-scroll {
+  font-size: 15.5px;
+  line-height: 1.5;
+}
+.table-scroll th {
+  font-weight: 600;
+  white-space: nowrap;
+}
+.table-scroll :is(th, td):first-child {
+  padding-left: 0;
+}
+/* "anywhere" lets a narrow column split a word. "break-word" keeps words whole. */
+.table-scroll :is(th, td, code) {
+  overflow-wrap: break-word;
+}
+/* Tables with many columns fit the page on a desktop and scroll on a phone. */
+.table-scroll table:has(th:nth-child(4)) {
+  min-width: 700px;
+}
+.table-scroll table:has(th:nth-child(4)) :is(th, td) {
+  min-width: 0;
+  padding-inline: 0 16px;
+}
+.docs-index .table-scroll thead {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.docs-index .table-scroll td:first-child {
+  width: 38%;
+  font-weight: 550;
+}
+.diagram {
+  margin-block: 1.6em;
+  padding: 8px 24px;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  background: var(--panel);
+}
+.docs-layout article .diagram :is(ol, ul) {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.docs-layout article .diagram li {
+  padding: 12px 0;
+  margin: 0;
+  border-bottom: 1px solid var(--edge);
+  line-height: 1.5;
+}
+.docs-layout article .diagram li:last-child {
+  border-bottom: 0;
+}
+.diagram .who,
+.diagram .what {
+  display: block;
+}
+.diagram .who {
+  font-size: 14px;
+  color: var(--quiet);
+}
+.diagram .to {
+  font-size: 0;
+}
+.diagram .to::after {
+  content: "→";
+  margin-inline: 7px;
+  font-size: 14px;
+  color: var(--accent);
+}
+.diagram .what {
+  color: var(--ink);
+}
+.docs-layout article .diagram .branch > strong {
+  font-size: 15px;
+  color: var(--accent);
+}
+.docs-layout article .diagram .branch > ol {
+  margin-top: 6px;
+  padding-left: 18px;
+  border-left: 2px solid var(--line);
+}
+.docs-layout .source {
+  margin-top: 48px;
+  font-size: 14px;
+  color: var(--quiet);
+}
+.source a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@media (max-width: 900px) {
+  .docs-top .docs-name {
+    margin-right: auto;
+  }
+  .source a {
+    display: inline-block;
+    padding-block: 10px;
+    margin-block: -10px;
+  }
+}
+@media (max-width: 540px) {
+  .diagram {
+    padding-inline: 16px;
+  }
+}

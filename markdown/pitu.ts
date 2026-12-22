@@ -1,0 +1,70 @@
+import { existsSync, readFileSync } from "node:fs";
+import { posix, relative } from "node:path";
+import type { Root as HastRoot } from "hast";
+import type { Root } from "mdast";
+import type { VFile } from "vfile";
+import { valueToEstree } from "estree-util-value-to-estree";
+import { toString } from "hast-util-to-string";
+import { define } from "unist-util-mdx-define";
+import { visit } from "unist-util-visit";
+import { diagram } from "./diagram.ts";
+
+const root = "app/generated";
+const github = "https://github.com/sokmo-io/pitu";
+const load = (file: string) => {
+  if (!existsSync(`${root}/${file}`)) throw new Error("Run `npm run sync -- <path to the Pitu repository>` first.");
+  return JSON.parse(readFileSync(`${root}/${file}`, "utf8"));
+};
+
+/** Where a relative link in a document leads: a page of this site, or the file on GitHub. */
+function resolve(href: string, from: string, tree: Set<string>) {
+  const [path, hash] = href.split("#");
+  const file = posix.join(posix.dirname(from), path).replace(/\/$/, "");
+  const suffix = hash ? "#" + hash : "";
+  if (file === "docs/README.md" || file === "docs") return "/docs" + suffix;
+  if (/^docs\/.*\.md$/.test(file) && tree.has(file)) return "/" + file.slice(0, -3) + suffix;
+  if (tree.has(file)) return `${github}/blob/main/${file}${suffix}`;
+  if ([...tree].some((f) => f.startsWith(file + "/"))) return `${github}/tree/main/${file}${suffix}`;
+  throw new Error(`${from}: "${href}" leads to nothing in the repository`);
+}
+
+/** Links, diagrams and the few inline HTML tags in Pitu's documents. */
+export function remarkPitu() {
+  return (tree: Root, vfile: VFile) => {
+    const from = relative(root, vfile.path);
+    if (!from.startsWith("docs/")) return;
+    const files = new Set<string>(load("tree.json"));
+    visit(tree, ["link", "definition"], (node) => {
+      if ("url" in node && !/^([a-z]+:|#)/i.test(node.url)) node.url = resolve(node.url, from, files);
+    });
+    visit(tree, "code", (node) => {
+      if (node.lang !== "mermaid") return;
+      const drawn = diagram(node.value);
+      if (!drawn) return console.warn(`${from}: this Mermaid diagram is shown as source`);
+      node.data = { hName: "figure", hProperties: { className: ["diagram"] }, hChildren: [drawn] };
+      node.lang = null;
+      Object.assign(node, { type: "diagram" });
+    });
+    visit(tree, "html", (node, index, parent) => {
+      if (/^<!--/.test(node.value)) return;
+      if (node.value !== "<kbd>") throw new Error(`${from}: HTML that the site does not know: ${node.value}`);
+      const end = parent!.children.findIndex((n, i) => i > index! && n.type === "html" && n.value === "</kbd>");
+      if (end < 0) throw new Error(`${from}: <kbd> is not closed`);
+      const inner = parent!.children.slice(index! + 1, end);
+      const kbd = { type: "emphasis", data: { hName: "kbd" }, children: inner };
+      parent!.children.splice(index!, end - index! + 1, kbd as never);
+    });
+  };
+}
+
+/** Exports the headings with the exact IDs from rehype-slug, for "On this page". */
+export function rehypeHeadings() {
+  return (tree: HastRoot, file: VFile) => {
+    const headings = tree.children.flatMap((node) =>
+      node.type === "element" && /^h[23]$/.test(node.tagName)
+        ? [{ id: String(node.properties.id), label: toString(node), level: node.tagName }]
+        : [],
+    );
+    define(tree, file, { handle: valueToEstree({ headings }) });
+  };
+}
