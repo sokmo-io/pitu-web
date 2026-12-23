@@ -37,7 +37,7 @@ The [phase 1 plan](plans/phase-1.md) describes each slice.
 - [ ] Access rules and rate limits ([#20](https://github.com/sokmo-io/pitu/issues/20), [#21](https://github.com/sokmo-io/pitu/issues/21))
 - [ ] Response rules ([#22](https://github.com/sokmo-io/pitu/issues/22))
 - [ ] Maintenance mode ([#23](https://github.com/sokmo-io/pitu/issues/23))
-- [ ] HTTP/3 ([#24](https://github.com/sokmo-io/pitu/issues/24))
+- [ ] HTTP/3 ([#24](https://github.com/sokmo-io/pitu/issues/24), [design](rfcs/0006-http3.md))
 - [ ] Every parity check on a test server ([#25](https://github.com/sokmo-io/pitu/issues/25))
 
 ## Phase 2: Sokmo integration
@@ -59,7 +59,8 @@ The [phase 1 plan](plans/phase-1.md) describes each slice.
 ## Phase 3: Beyond Caddy
 
 - [ ] Faster than nginx at proxying ([#9](https://github.com/sokmo-io/pitu/issues/9)). [So far](research/engine-prototypes.md#https-against-nginx-and-apache) with few connections, not with 1,000 over HTTP/2. A quiet HTTP/1.1 connection [needs less memory](research/engine-prototypes.md#quiet-connections-give-their-memory-back) than in nginx. Busy connections need more, up to eight times as much with large answers
-- [ ] `pitu-http`, an engine of our own that takes over from hyper [one part at a time](rfcs/0003-pitu-http.md), first the client that talks to the application ([#71](https://github.com/sokmo-io/pitu/issues/71)). [Measured](rfcs/0003-pitu-http.md#result-for-part-1): it is not the default yet, because uploads over HTTP/1.1 are 5% slower
+- [ ] `pitu-http`, an engine of our own that takes over from hyper [one part at a time](rfcs/0003-pitu-http.md), first the client that talks to the application ([#71](https://github.com/sokmo-io/pitu/issues/71)). [Measured](rfcs/0003-pitu-http.md#result-for-part-1): more requests in every case at full load, with less memory. It is not the default yet, because one of 18 cases missed the limit for memory
+- [ ] `pitu-http` for visitors over HTTP/1.1 ([#100](https://github.com/sokmo-io/pitu/issues/100)). It works with [a setting](configuration.md#the-engine-for-visitors) and passes every test of the server. The [measurement](rfcs/0003-pitu-http.md#when-a-part-is-kept) and a review from outside come before it can be the default
 - [ ] Apache in the benchmarks, and a Benchmarks page on the website ([#68](https://github.com/sokmo-io/pitu/issues/68)). The [common run](research/engine-prototypes.md#four-servers-in-one-run) of nginx, Pitu, Apache and Caddy is done, the page is not
 - [x] Memory goes back to the system after a load ([#70](https://github.com/sokmo-io/pitu/issues/70))
 - [x] Fuzz targets for TLS handshakes and records ([#73](https://github.com/sokmo-io/pitu/issues/73))

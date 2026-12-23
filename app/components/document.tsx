@@ -27,7 +27,8 @@ export function Kind({ page }: { page: Pick<Page, "kind" | "state" | "progress" 
   if (!page.kind) return null;
   const { kind, state, progress, plan } = page;
   const [mark, name] = kinds[kind as Kind];
-  const open = state?.startsWith("Proposed");
+  // A draft or a proposal is not decided yet.
+  const open = state && !state.startsWith("Accepted");
   return (
     <span className="kind">
       <Mark state={open ? "planned" : mark} />

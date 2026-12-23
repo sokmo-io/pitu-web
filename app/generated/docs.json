@@ -1,6 +1,6 @@
 {
-  "commit": "69cbe1c0588a9ce37c3e3f294499759ecca47d17",
-  "date": "2026-12-23",
+  "commit": "0cb5576630d1fb108a9ae3bdf07ca43d657b29ed",
+  "date": "2026-12-24",
   "groups": [
     {
       "title": "Use it",
@@ -33,7 +33,7 @@
           "kind": "plan",
           "progress": {
             "done": 12,
-            "all": 52,
+            "all": 53,
             "of": "items"
           },
           "file": "docs/roadmap.md",
@@ -111,7 +111,7 @@
           "description": "How an engine of our own takes over, one part at a time",
           "plan": false,
           "kind": "decision",
-          "state": "Accepted for part 1",
+          "state": "Accepted",
           "file": "docs/rfcs/0003-pitu-http.md",
           "path": "/docs/rfcs/0003-pitu-http"
         },
@@ -123,6 +123,33 @@
           "state": "Accepted",
           "file": "docs/rfcs/0004-site-settings.md",
           "path": "/docs/rfcs/0004-site-settings"
+        },
+        {
+          "title": "RFC 0005",
+          "description": "HTTP/2 for visitors in our own engine: memory, fairness and limits",
+          "plan": false,
+          "kind": "decision",
+          "state": "Draft",
+          "file": "docs/rfcs/0005-http2-for-visitors.md",
+          "path": "/docs/rfcs/0005-http2-for-visitors"
+        },
+        {
+          "title": "RFC 0006",
+          "description": "HTTP/3: the library for QUIC, our own layer above it, and the limits",
+          "plan": false,
+          "kind": "decision",
+          "state": "Draft",
+          "file": "docs/rfcs/0006-http3.md",
+          "path": "/docs/rfcs/0006-http3"
+        },
+        {
+          "title": "RFC 0007",
+          "description": "HTTP/1.1 for visitors: what a request may look like, and where the engine ends and Pitu begins",
+          "plan": false,
+          "kind": "decision",
+          "state": "Draft",
+          "file": "docs/rfcs/0007-http1-for-visitors.md",
+          "path": "/docs/rfcs/0007-http1-for-visitors"
         },
         {
           "title": "Existing servers",

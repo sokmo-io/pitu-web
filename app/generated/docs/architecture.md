@@ -15,7 +15,7 @@ flowchart LR
     route -.->|"FastCGI (planned)"| php["PHP site<br/>PHP-FPM"]
 ```
 
-The client [`pitu-http`](rfcs/0003-pitu-http.md) works with [a setting](configuration.md#the-client-for-applications), and hyper stays the default: [measured](rfcs/0003-pitu-http.md#result-for-part-1), `pitu-http` is faster and smaller in most cases, but slower with uploads over HTTP/1.1.
+The client [`pitu-http`](rfcs/0003-pitu-http.md) works with [a setting](configuration.md#the-client-for-applications), and hyper is still the default: [measured](rfcs/0003-pitu-http.md#result-for-part-1), `pitu-http` answers more requests and needs less memory at full load, but one case missed the limit for memory. The part of it that reads visitors over HTTP/1.1 has [a setting of its own](configuration.md#the-engine-for-visitors), for tests.
 
 Today, [pitu-config](../crates/pitu-config/src/lib.rs) defines and validates
 the schema. [pitu](../crates/pitu/src/lib.rs) provides a configuration checker,
@@ -72,9 +72,13 @@ does no input or output and does not depend on the engine.
 | A `Content-Length` above the limit of the site | 413 |
 
 Over HTTP/1.1 the connection closes after a refused request. Over HTTP/2 it stays
-open, because the frames show where a request ends. An engine may settle some of
-these cases before Pitu sees them. The plan records what hyper does over
-[HTTP/1.1](plans/phase-1.md#raw-socket-cases) and
+open, because the frames show where a request ends.
+
+The engine that reads the request settles some of these cases before Pitu sees
+them. hyper does so today: equal repeated lengths count as one, and with
+`Transfer-Encoding: chunked` it reads the chunks, drops the length and closes the
+connection after the answer. The application always gets one clear length. The
+plan records every case over [HTTP/1.1](plans/phase-1.md#raw-socket-cases) and
 [HTTP/2](plans/phase-1.md#http2-cases).
 
 For an accepted request, Pitu removes hop-by-hop headers and everything the
@@ -143,7 +147,9 @@ more. Pitu holds little memory for them.
   Pitu therefore starts hyper when the first bytes arrive, and
   [takes the socket back](../crates/pitu/src/early.rs) when nothing happened for 250 ms
   after a complete answer. Bytes of a next request that are there already are kept. The
-  next bytes start hyper again.
+  next bytes start hyper again. With [`visitor_engine`](configuration.md#the-engine-for-visitors)
+  `= "pitu-http"` there is nothing to take back, because that engine has no buffer between
+  two requests.
 - **HTTP/2.** A connection has state that both sides share, such as the table of recent
   headers, and hyper offers no way to take it out and put it back. So hyper stays, with
   its buffers. The [measurement](research/engine-prototypes.md#quiet-connections-give-their-memory-back)
@@ -327,6 +333,12 @@ changing different ones.
   check every 5 seconds. Until then there can be more than `max_connections`. The
   same check closes connections that were unused for 30 seconds, that the application
   closed, and those to a port that no site has any more.
+- **Turns with `pitu-http`.** Requests over HTTP/1.1 let the others that are ready go
+  first, once before they are written to the application and once before the answer.
+  So requests that arrive together leave together, and
+  [one wake-up of the application serves several](research/engine-prototypes.md#small-answers-over-http11).
+  With more than 128 client connections for each core, and over HTTP/2, this would
+  only cost time, and nobody waits.
 - **Reload.** Pitu publishes the new revision and then a new version number. A core
   compares the number at every request, and a request keeps the revision that it
   started with. After a reload has finished, no core starts a request with the old
@@ -448,7 +460,7 @@ weight as busy ones.
   must verify port ownership before requesting a switch. Certificate keys are
   in `/var/lib/pitu/certs` and `/var/lib/pitu/acme`, outside site directories. Pitu refuses a key that other
   users can use, and no message contains any part of one.
-- **Rust code.** Both crates inherit `unsafe_code = "forbid"`. This covers
+- **Rust code.** Every crate inherits `unsafe_code = "forbid"`. This covers
   Pitu's own code. Dependencies need separate review and advisory checks.
 
 See [RFC 0001](rfcs/0001-pitu.md) for the alternatives, rollout criteria
