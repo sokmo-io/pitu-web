@@ -1,15 +1,19 @@
 import { Code } from "~/components/code";
 import { Icon } from "./icons";
-import start from "~/generated/start.json";
+import Ask from "~/generated/start/ask.md";
+import App from "~/generated/start/app.md";
+import Build from "~/generated/start/build.md";
+import Serve from "~/generated/start/serve.md";
+import Site from "~/generated/start/site.md";
 
 const steps = [
-  { title: "Build it", text: "Rust 1.85 or newer, on Linux or macOS.", code: [start.build] },
-  { title: "Start an app", text: "Any program that answers HTTP. This one serves a folder.", code: [start.app] },
-  { title: "Describe the site", text: "Save this as pitu.toml.", code: [start.site] },
+  { title: "Build it", text: "Rust 1.85 or newer, on Linux or macOS.", code: [Build] },
+  { title: "Start an app", text: "Any program that answers HTTP. This one serves a folder.", code: [App] },
+  { title: "Describe the site", text: "Save this as pitu.toml.", code: [Site] },
   {
     title: "Serve it, and ask",
     text: "Run the second command in another terminal.",
-    code: [start.serve, start.ask],
+    code: [Serve, Ask],
   },
 ];
 
@@ -28,11 +32,10 @@ export function Start() {
               Show it <span className="sr-only">: {title}</span>
               <Icon name="chevron" size={16} />
             </summary>
-            {code.map((block, n) => (
-              <Code key={n} label={`Copy ${code.length > 1 ? `command ${n + 1}` : "the code"} of step ${i + 1}`}>
-                <code>{block}</code>
-              </Code>
-            ))}
+            {code.map((Block, n) => {
+              const label = `Copy ${code.length > 1 ? `command ${n + 1}` : "the code"} of step ${i + 1}`;
+              return <Block key={n} components={{ pre: ({ children }) => <Code label={label}>{children}</Code> }} />;
+            })}
           </details>
         </li>
       ))}

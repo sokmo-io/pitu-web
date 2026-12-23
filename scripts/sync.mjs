@@ -107,13 +107,16 @@ write(join(out, "example.md"), example + "\n");
 const guide = text("docs/getting-started.md");
 const step = (heading, language) =>
   must(section(guide, heading).match(new RegExp("^```" + language + "\\n([\\s\\S]*?)```$", "m")), `the block of "${heading}"`)[1].trimEnd();
-json("start.json", {
+const blocks = {
   build: step("## 1. Build it", "sh"),
   app: step("## 2. Start an application", "sh"),
   site: step("## 3. Describe the site", "toml"),
   serve: must(step("## 4. Serve it", "console").match(/^\$ (.+)$/m), "the command that serves")[1],
   ask: must(section(guide, "## 4. Serve it").match(/^\| `(curl [^`]+)`/m), "the first request")[1],
-});
+};
+// As Markdown, so the build colours them like the documents.
+for (const [name, block] of Object.entries(blocks))
+  write(join(out, `start/${name}.md`), "```" + (name === "site" ? "toml" : "sh") + "\n" + block + "\n```\n");
 
 // The logo and the banner.
 for (const [from, to] of [
