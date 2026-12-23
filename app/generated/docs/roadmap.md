@@ -57,7 +57,8 @@ The [phase 1 plan](plans/phase-1.md) describes each slice.
 
 ## Phase 3: Beyond Caddy
 
-- [ ] Faster than nginx at proxying ([#9](https://github.com/sokmo-io/pitu/issues/9))
+- [ ] Faster than nginx at proxying ([#9](https://github.com/sokmo-io/pitu/issues/9)). [So far](research/engine-prototypes.md#https-against-nginx-and-apache) with few connections, not with 1,000 over HTTP/2. A quiet HTTP/1.1 connection [needs less memory](research/engine-prototypes.md#quiet-connections-give-their-memory-back) than in nginx, one over HTTP/2 still needs more
+- [ ] Apache in the benchmarks, and a Benchmarks page on the website ([#68](https://github.com/sokmo-io/pitu/issues/68))
 - [ ] What nginx cannot do, or charges for ([#27](https://github.com/sokmo-io/pitu/issues/27))
 - [ ] Cached public responses, cleared by tag ([#51](https://github.com/sokmo-io/pitu/issues/51))
 - [ ] Numbers and controls for each site ([#38](https://github.com/sokmo-io/pitu/issues/38))
@@ -66,11 +67,15 @@ The [phase 1 plan](plans/phase-1.md) describes each slice.
 - [ ] A second certificate issuer ([#41](https://github.com/sokmo-io/pitu/issues/41))
 - [ ] Memory limits under any load ([#42](https://github.com/sokmo-io/pitu/issues/42))
 - [ ] The reload benchmark with open WebSockets ([#43](https://github.com/sokmo-io/pitu/issues/43))
+- [ ] Trying a new release with real requests ([#77](https://github.com/sokmo-io/pitu/issues/77))
+- [ ] Tests from the security fixes of nginx ([#76](https://github.com/sokmo-io/pitu/issues/76))
 - [ ] An outside review ([#44](https://github.com/sokmo-io/pitu/issues/44))
 
 ## Phase 4: Stable
 
 - [ ] Pitu 1.0, recommended by Sokmo beside Caddy and nginx ([#45](https://github.com/sokmo-io/pitu/issues/45))
+- [ ] Several applications behind one site ([#78](https://github.com/sokmo-io/pitu/issues/78))
+- [ ] Sign-in before a staging site or a dashboard, still to be decided ([#79](https://github.com/sokmo-io/pitu/issues/79))
 - [ ] Options that can come later ([#46](https://github.com/sokmo-io/pitu/issues/46))
 
 ## Suggest something
