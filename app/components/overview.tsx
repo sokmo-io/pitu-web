@@ -55,10 +55,6 @@ function Against({
       <ul>
         {rows.map(({ name, detail, percent, label, range, ahead }) => {
           const end = position(percent);
-          // The label stands past the bar and past the range.
-          const edge = [end, ...(range ?? []).map(position)].reduce((a, b) =>
-            end < line ? Math.min(a, b) : Math.max(a, b),
-          );
           return (
             <li key={name + detail} className={"against-row " + (ahead?.toLowerCase() ?? "level")}>
               <span className="against-name">
@@ -76,9 +72,8 @@ function Against({
                   height="12"
                   rx="2"
                 />
-                {range && <line className="rounds" x1={at(range[0])} x2={at(range[1])} y1="50%" y2="50%" />}
                 <text
-                  x={`${edge.toFixed(2)}%`}
+                  x={at(percent)}
                   y="50%"
                   dx={end < line ? -7 : 7}
                   dy="5"
@@ -144,7 +139,7 @@ export function Overview({ heading, folded }: { heading: "h2" | "h3"; folded?: b
           rows={speed}
           position={linear}
           ticks={[75, 100, 125, 150]}
-          note="Pitu in percent of nginx, which is the line at 100%. The thin line goes from the lowest to the highest round."
+          note="Pitu in percent of nginx, which is the line at 100%."
         />
       </Fold>
       <Fold folded={folded} title="Memory" text={ahead(memory, "nginx")}>

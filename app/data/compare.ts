@@ -64,17 +64,20 @@ if (ahead !== 6 || speed.length !== 8 || behind.join() !== "h2:1:1000:1" || !slo
   throw new Error("The introduction of the Benchmarks page does not fit the figures any more.");
 
 export function speedVerdict({ pituOfNginx }: SpeedCase) {
-  const [middle, low, high] = pituOfNginx.map(Number);
+  const middle = Number(pituOfNginx[0]);
+  const apart = Math.abs(middle - 100);
   const lead =
     middle >= 100 + level
       ? "Pitu is ahead of nginx."
       : middle <= 100 - level
         ? "nginx is ahead of Pitu."
         : "Pitu and nginx are level.";
-  const both = low < 100 && high > 100 ? ", so some rounds went the other way" : "";
   return {
     lead,
-    text: `Pitu answers ${middle}% of the requests of nginx. The rounds are between ${low}% and ${high}%${both}.`,
+    text:
+      apart < level
+        ? `The difference is ${apart}%, which is too small to count.`
+        : `Pitu answers ${apart}% ${middle > 100 ? "more" : "fewer"} requests than nginx.`,
   };
 }
 

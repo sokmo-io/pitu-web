@@ -55,17 +55,6 @@
   height: 16px;
   background: var(--server);
 }
-.spread {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-.spread line {
-  stroke: var(--ink);
-  stroke-width: 2;
-}
 .home .verdict {
   margin-top: 20px;
   font-size: 16px;
@@ -168,10 +157,6 @@
 }
 .nginx-line {
   stroke: var(--quiet);
-  stroke-width: 1.5;
-}
-.rounds {
-  stroke: var(--ink);
   stroke-width: 1.5;
 }
 .against-scale svg {

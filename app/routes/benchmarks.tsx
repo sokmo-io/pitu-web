@@ -122,8 +122,8 @@ export default function Benchmarks() {
           <header>
             <h2>Requests per second</h2>
             <p>
-              Each server alone, at full load. The bar is the middle of the rounds, and the thin line goes from the
-              lowest to the highest one. Bars compare the servers within one case, not one case with another.
+              How many requests each server answers when it works alone at full load. Every case ran several times, and
+              the bar shows the middle result. The table below has the lowest and the highest one too.
             </p>
           </header>
           <div className="chooser surface">

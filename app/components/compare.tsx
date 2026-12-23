@@ -16,7 +16,7 @@ export function ServerName({ name }: { name: string }) {
 
 /**
  * One bar for each server, from zero, with the name before it and the figure after it. The groups of a chart
- * share one scale. The thin line goes from the lowest to the highest round.
+ * share one scale. The lowest and the highest round are in the tables.
  */
 export function CompareBars({
   title,
@@ -31,7 +31,7 @@ export function CompareBars({
   groups: Group[];
   children?: ReactNode;
 }) {
-  const top = Math.max(...groups.flatMap((g) => g.figures.flatMap((f) => f.map(value))));
+  const top = Math.max(...groups.flatMap((g) => g.figures.map(([middle]) => value(middle))));
   const share = (figure: string) => `${((value(figure) / top) * 100).toFixed(2)}%`;
   return (
     <section className="chart versus">
@@ -47,7 +47,7 @@ export function CompareBars({
               {label && <h4>{label}</h4>}
               <dl>
                 {servers.map((server, i) => {
-                  const [middle, low, high] = figures[i];
+                  const [middle] = figures[i];
                   return (
                     <div key={server} className={server.toLowerCase()}>
                       <dt>
@@ -56,11 +56,6 @@ export function CompareBars({
                       <dd>
                         <span className="track">
                           {value(middle) > 0 && <span className="bar" style={{ width: share(middle) }} />}
-                          {high && low !== high && (
-                            <svg className="spread" aria-hidden="true">
-                              <line x1={share(low)} x2={share(high)} y1="50%" y2="50%" />
-                            </svg>
-                          )}
                         </span>
                         <span className={server === lead ? "value lead" : "value"}>
                           {middle}
