@@ -84,6 +84,9 @@
         false,
         false,
         false,
+        false,
+        false,
+        false,
         false
       ]
     },
@@ -94,6 +97,8 @@
       "state": "Planned",
       "hash": "#phase-4-stable",
       "items": [
+        false,
+        false,
         false,
         false
       ]
