@@ -7,9 +7,9 @@ const columns = [
   {
     title: "Pitu",
     links: [
+      ["Features", "/#works"],
+      ["Benchmarks", "/benchmarks"],
       ["Release switch", "/#switch"],
-      ["Configuration", "/#configuration"],
-      ["Speed", "/speed"],
       ["Roadmap", "/#roadmap"],
     ],
   },

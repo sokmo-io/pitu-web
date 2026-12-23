@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { posix, relative } from "node:path";
-import type { Root as HastRoot } from "hast";
+import type { Element, Root as HastRoot } from "hast";
 import type { Root } from "mdast";
 import type { VFile } from "vfile";
 import { valueToEstree } from "estree-util-value-to-estree";
@@ -57,14 +57,29 @@ export function remarkPitu() {
   };
 }
 
-/** Tables scroll sideways on a phone, so each one is a region with its own name for screen readers. */
+/**
+ * Tables scroll sideways on a phone, so each one is a region with its own name for screen readers. A table with three
+ * columns or more and with sentences in it becomes rows there, so each cell gets the name of its column.
+ */
 export function rehypeTables() {
   return (tree: HastRoot) => {
     let heading = "";
     let number = 0;
     visit(tree, "element", (node) => {
       if (/^h[1-6]$/.test(node.tagName)) heading = toString(node);
-      if (node.tagName === "table") node.properties.ariaLabel = `Table ${++number}: ${heading}`;
+      if (node.tagName !== "table") return;
+      node.properties.ariaLabel = `Table ${++number}: ${heading}`;
+      const names: string[] = [];
+      const cells: Element[][] = [];
+      visit(node, "element", (row) => {
+        if (row.tagName !== "tr") return;
+        const own = row.children.filter((cell) => cell.type === "element");
+        if (own[0]?.tagName === "th") names.push(...own.map((cell) => toString(cell)));
+        else cells.push(own);
+      });
+      if (names.length < 3 || !cells.some((row) => row.slice(1).some((cell) => toString(cell).length > 28))) return;
+      node.properties.dataRows = "";
+      for (const row of cells) row.forEach((cell, i) => i && (cell.properties.dataLabel = names[i]));
     });
   };
 }

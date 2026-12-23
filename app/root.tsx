@@ -1,4 +1,5 @@
-import { isRouteErrorResponse, Links, Meta, Outlet, Scripts, ScrollRestoration } from "react-router";
+import { ViewTransition } from "react";
+import { isRouteErrorResponse, Links, Meta, Outlet, Scripts, ScrollRestoration, useLocation } from "react-router";
 
 import type { Route } from "./+types/root";
 import "./app.css";
@@ -33,12 +34,17 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
 export default function App() {
   useSectionLinks();
+  const { pathname } = useLocation();
+  // The documents share one frame, and docs.tsx fades from one text to the next.
+  const page = pathname.startsWith("/docs") ? "docs" : pathname;
   return (
     <>
       <a className="skip" href="#main">
         Skip to content
       </a>
-      <Outlet />
+      <ViewTransition key={page} update="none">
+        <Outlet />
+      </ViewTransition>
     </>
   );
 }

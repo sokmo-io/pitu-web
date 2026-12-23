@@ -1,0 +1,88 @@
+.benchmarks .speed-intro p {
+  max-width: 68ch;
+}
+.benchmarks .overview {
+  margin-top: clamp(28px, 3vw, 40px);
+}
+.ahead {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  margin-top: 20px;
+}
+.home .ahead h2 {
+  font-size: 20px;
+  letter-spacing: -0.02em;
+}
+/* The heading and its text begin at the same height. */
+.benchmarks .block > header {
+  align-items: start;
+}
+@media (min-width: 761px) {
+  .benchmarks .block > header h2 {
+    margin-top: -4px;
+  }
+}
+.home .table-note {
+  max-width: 76ch;
+  margin-bottom: 10px;
+  font-size: 15px;
+}
+#repeat .facts {
+  margin-top: 0;
+}
+#repeat > .facts {
+  margin-bottom: 20px;
+}
+#repeat .facts > div:last-child {
+  border-bottom: 0;
+}
+#repeat .facts > div:first-child {
+  padding-top: 0;
+}
+.benchmarks .closed p:not(.table-note) {
+  margin-bottom: 12px;
+}
+.benchmarks .closed .code pre {
+  margin-bottom: 0;
+}
+.ruled.open code {
+  font-weight: 500;
+}
+@media (max-width: 760px) {
+  .benchmarks .overview,
+  .ahead {
+    gap: 14px;
+  }
+  .ahead {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 14px;
+  }
+}
+/* On a phone the overview, the charts and the tables have these figures already. */
+@media (max-width: 540px) {
+  .ahead {
+    display: none;
+  }
+  .benchmarks .block > header {
+    gap: 6px;
+    padding-top: 18px;
+    margin-bottom: 16px;
+  }
+  .benchmarks .block {
+    padding-top: 32px;
+  }
+  .benchmarks > .speed-intro {
+    padding-top: 28px;
+  }
+  .benchmarks.speed > .block:last-child {
+    padding-bottom: 40px;
+  }
+  #repeat > .facts {
+    margin-bottom: 0;
+  }
+  .benchmarks .ruled > div {
+    padding-block: 14px;
+    gap: 4px;
+  }
+}

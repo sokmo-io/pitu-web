@@ -12,6 +12,7 @@ const documents = groups
 export default [
   index("routes/home.tsx"),
   route("speed", "routes/speed.tsx"),
+  route("benchmarks", "routes/benchmarks.tsx"),
   route("docs", "routes/docs.tsx", [index("generated/docs/README.md"), ...documents]),
   route("*", "routes/not-found.tsx"),
 ] satisfies RouteConfig;

@@ -42,6 +42,10 @@ const paths = {
   arrow: "M5 12h14m-6-6 6 6-6 6",
   copy: "M8 8h12v13H8zM4 15V3h11",
   check: "m4 12 5 5L20 6",
+  lock: "M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3",
+  warning: "M12 4 21 19.5H3zM12 10v4.5M12 17v.1",
+  cross: "m6 6 12 12M18 6 6 18",
+  down: "M12 5v14m-6-6 6 6 6-6",
   replay: "M4 5v5h5M4.6 10a8 8 0 1 1-.5 4",
 };
 

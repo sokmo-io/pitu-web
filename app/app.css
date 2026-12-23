@@ -12,13 +12,28 @@
   --quiet: #929ca9;
   --accent: #43d6bd;
   --brand: #2bcbb4;
-  --wall: #59626d;
-  --light: #2bcbb41f;
   --action: #42d6bb;
   --on-action: #05251e;
   --warn: #eebb70;
   --shadow: 0 16px 40px #0003;
+  /* Surfaces: light from above, an edge, and a shadow. */
+  --card: linear-gradient(180deg, #1a2026, #12161b);
+  --lift: inset 0 1px #ffffff14, inset 0 0 0 1px #ffffff14, 0 1px 2px #00000080, 0 16px 32px -14px #000000b3;
+  --sheet: linear-gradient(180deg, #12161b, #0d1014 220px);
+  --sheet-lift: inset 0 1px #ffffff0f, 0 1px 2px #00000066, 0 24px 48px -28px #000000cc;
+  --core: linear-gradient(180deg, #123430, #0c1c1b 46%, #0a1415);
+  --core-lift:
+    inset 0 1px #ffffff26, inset 0 0 0 1px #2bcbb452, 0 1px 2px #00000080, 0 44px 110px -30px #2bcbb46b,
+    0 18px 40px -18px #000000cc;
+  --step: linear-gradient(180deg, #ffffff0d, #ffffff05);
+  --step-solid: #11201f;
+  --shine: #ffffff14;
+  --spark: #c9fff4;
+  /* One family of motion: a reaction, a change of state, an arrival. */
   --ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --quick: 160ms;
+  --move: 240ms;
+  --arrive: 520ms;
   --bar-height: 76px;
   --anchor-offset: calc(var(--bar-height) + 16px);
   --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
@@ -39,13 +54,21 @@
     --muted: #4c5763;
     --quiet: #596775;
     --brand: #028779;
-    --wall: #697683;
-    --light: #0287791c;
     --action: #02796d;
     --accent: #007567;
     --on-action: white;
     --warn: #96540b;
     --shadow: 0 16px 40px #1726350d;
+    --card: linear-gradient(180deg, #ffffff, #fbfcfd);
+    --lift: 0 0 0 1px #15223721, 0 1px 2px #15223714, 0 14px 28px -16px #15223740;
+    --sheet: linear-gradient(180deg, #ffffff, #f8fafb 220px);
+    --sheet-lift: 0 1px 2px #1522370d, 0 22px 44px -30px #15223738;
+    --core: linear-gradient(180deg, #d9f1ec, #e9f6f3 46%, #f0f8f6);
+    --core-lift: inset 0 1px #ffffff, inset 0 0 0 1px #0287796b, 0 34px 80px -34px #02877973;
+    --step: linear-gradient(180deg, #ffffffd9, #ffffff8c);
+    --step-solid: #ffffff;
+    --shine: #ffffff;
+    --spark: #028779;
   }
 }
 body {
@@ -89,8 +112,12 @@ summary {
 }
 :is(button, .button, .pager a) {
   transition:
-    transform 160ms var(--ease),
-    opacity 160ms var(--ease);
+    transform var(--quick) var(--ease),
+    opacity var(--quick) var(--ease),
+    border-color var(--quick) ease;
+}
+:is(nav a, .repo-link) {
+  transition: color var(--quick) ease;
 }
 :is(a, button, summary):active {
   opacity: 0.74;
@@ -223,9 +250,16 @@ nav a,
     opacity: 0.9;
   }
 }
+/* An arrow at the end of a link moves a little in its direction. */
+:is(.text-link, .source, .help a) svg:last-child {
+  transition: transform var(--quick) var(--ease);
+}
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .button:hover:not(:active) {
-    transform: translateY(-2px);
+    transform: translateY(-1px);
+  }
+  :is(.text-link, .source, .help a):hover svg:last-child {
+    transform: translateX(3px);
   }
 }
 .text-link {
@@ -465,7 +499,7 @@ dialog[data-closing] .sheet-content > nav > * {
   position: relative;
   border: 1px solid var(--edge);
   background: var(--panel);
-  border-radius: 10px;
+  border-radius: 12px;
 }
 .code pre {
   font-size: 14px;
@@ -511,6 +545,40 @@ dialog[data-closing] .sheet-content > nav > * {
 }
 .footer-brand .brand {
   color: var(--ink);
+}
+/* What comes later on a page arrives once. arrive.ts sets "waiting", so nothing is hidden without it. */
+.arrive {
+  transition:
+    opacity var(--arrive) var(--ease),
+    transform var(--arrive) var(--ease);
+}
+@media screen {
+  .arrive.waiting {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+.arrive:nth-child(2 of .arrive) {
+  transition-delay: 50ms;
+}
+.arrive:nth-child(3 of .arrive) {
+  transition-delay: 100ms;
+}
+.arrive:nth-child(4 of .arrive) {
+  transition-delay: 150ms;
+}
+.arrive:nth-child(5 of .arrive) {
+  transition-delay: 200ms;
+}
+/* From one page to the next: root.tsx inside the app, this rule for a full load. */
+@view-transition {
+  navigation: auto;
+}
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: var(--move);
+  animation-timing-function: var(--ease);
 }
 @keyframes enter {
   from {
@@ -561,6 +629,11 @@ dialog[data-closing] .sheet-content > nav > * {
   *::after {
     animation: none !important;
     transition: none !important;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
   dialog::backdrop {
     transition: none;
@@ -709,6 +782,12 @@ dialog[data-closing] .sheet-content > nav > * {
 @media (max-width: 1080px) and (min-width: 901px) {
   .stage {
     display: none;
+  }
+  .top .wrap > nav {
+    margin-left: auto;
+  }
+  .top .wrap > .header-gh {
+    margin-inline: 24px;
   }
 }
 @media (width < 480px) {

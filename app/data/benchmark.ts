@@ -1,4 +1,4 @@
-// Every speed figure on the site comes from this file.
+// Every figure on the speed page comes from this file.
 //
 // When a newer run is published, replace `run` and `variants`, and set `result` on the targets it answers.
 // The page marks the best figure of each row, whoever has it.
@@ -146,7 +146,7 @@ const chart = (title: string, ...parts: [measure: string, label?: string][]): Ch
   rows: parts.map(([measure, label]) => ({ label, row: row(measure) })),
 });
 
-/** The charts above the table. The first one is also on the front page. */
+/** The charts above the table. */
 export const requests = chart(
   "Requests per second",
   ["Requests per second, HTTP/1.1", "HTTP/1.1"],
