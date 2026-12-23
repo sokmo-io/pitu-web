@@ -5,13 +5,15 @@ import tailwindcss from "@tailwindcss/vite";
 import rehypeSlug from "rehype-slug";
 import gfm from "remark-gfm";
 import { defineConfig } from "vite";
+import { rehypeDocument, remarkLabels } from "./markdown/document.ts";
+import { languages, output } from "./markdown/output.ts";
 import { rehypeHeadings, rehypeTables, remarkPitu } from "./markdown/pitu.ts";
 
 export default defineConfig({
   plugins: [
     mdx({
       providerImportSource: "@mdx-js/react",
-      remarkPlugins: [gfm, remarkPitu],
+      remarkPlugins: [gfm, remarkLabels, remarkPitu],
       rehypePlugins: [
         // Highlight at build time; colours come from CSS variables, so no highlighter ships to the browser.
         [
@@ -19,11 +21,13 @@ export default defineConfig({
           {
             themes: { light: "github-light-default", dark: "github-dark-default" },
             defaultColor: false,
+            langs: [...languages, output],
           },
         ],
         rehypeSlug,
         rehypeHeadings,
         rehypeTables,
+        rehypeDocument,
       ],
     }),
     tailwindcss(),

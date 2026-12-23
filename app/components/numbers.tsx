@@ -1,12 +1,11 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router";
 import { Pair } from "~/components/compare";
-import { best, memoryCase, of, overviews, reload, run, speed as cases, speedCase, value, type Figure } from "~/data/compare";
+import { against, best, memoryCase, of, reload, run, speed as cases, speedCase, value, type Figure } from "~/data/compare";
 import { longDate } from "~/docs/library";
 import { Icon } from "./icons";
 
-const speed = overviews.speed;
-const ahead = speed.filter((row) => row.ahead === "Pitu").length;
+const ahead = against.filter((row) => row.ahead === "Pitu").length;
 const closed = reload("Connections closed, HTTP/1.1");
 const empty = memoryCase("none").now;
 const load = memoryCase("busy-1");
@@ -33,11 +32,11 @@ function Cases() {
   const scale = 0.92;
   return (
     <svg className="cases-chart" viewBox="0 0 200 64" preserveAspectRatio="xMinYMid" aria-hidden="true">
-      {speed.map(({ percent, ahead, name, detail }, i) => {
+      {against.map(({ percent, ahead, cell }, i) => {
         const height = Math.abs(percent - 100) * scale;
         return (
           <rect
-            key={name + detail}
+            key={cell}
             className={ahead?.toLowerCase() ?? "level"}
             x={i * 25.6}
             y={percent > 100 ? 44 - height : 45.5}
@@ -103,7 +102,7 @@ const cards: { figure: ReactNode; title: string; text: string; to: string; sourc
   {
     figure: (
       <>
-        {ahead} <small>of {speed.length}</small>
+        {ahead} <small>of {against.length}</small>
       </>
     ),
     title: "speed cases ahead of nginx",

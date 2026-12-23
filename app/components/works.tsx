@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 import { Link } from "react-router";
 import { memoryCase, of } from "~/data/compare";
 import project from "~/generated/project.json";
+import Answer from "~/snippets/answer.md";
+import Request from "~/snippets/request.md";
 import { Icon } from "./icons";
 
 /** Two certificates of one site on one line of time. The second one arrives while the first is valid. */
@@ -38,21 +40,15 @@ function Malformed() {
   return (
     <div className="wire-text">
       <p className="wire-head">Request</p>
-      <pre>
-        <span>POST /orders HTTP/1.1</span>
-        <span>Host: example.com</span>
-        <span className="bad">Content-Length: 5</span>
-        <span className="bad">Content-Length: 7</span>
-      </pre>
+      <div className="wire request">
+        <Request />
+      </div>
       <p className="wire-head">
         Answer <Icon name="down" size={14} />
       </p>
-      <pre className="answer">
-        <span>
-          HTTP/1.1 <b>400 Bad Request</b>
-        </span>
-        <span>connection: close</span>
-      </pre>
+      <div className="wire answer">
+        <Answer />
+      </div>
       <p className="wire-app">
         <span>Your application</span> gets nothing
       </p>

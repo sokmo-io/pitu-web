@@ -8,6 +8,7 @@ import { toString } from "hast-util-to-string";
 import { define } from "unist-util-mdx-define";
 import { visit } from "unist-util-visit";
 import { diagram } from "./diagram.ts";
+import { languages, output } from "./output.ts";
 
 const root = "app/generated";
 const github = "https://github.com/sokmo-io/pitu";
@@ -32,6 +33,12 @@ function resolve(href: string, from: string, tree: Set<string>) {
 export function remarkPitu() {
   return (tree: Root, vfile: VFile) => {
     const from = relative(root, vfile.path);
+    visit(tree, "code", (node) => {
+      if (node.lang === "mermaid") return;
+      if (node.lang === "text" || node.lang === "console") node.lang = output.name;
+      else if (!(languages as readonly (string | null | undefined)[]).includes(node.lang))
+        throw new Error(`${from}: a block of code without a language that the site can colour: ${node.lang ?? "none"}`);
+    });
     if (!from.startsWith("docs/")) return;
     const files = new Set<string>(load("tree.json"));
     visit(tree, ["link", "definition"], (node) => {
@@ -39,9 +46,8 @@ export function remarkPitu() {
     });
     visit(tree, "code", (node) => {
       if (node.lang !== "mermaid") return;
-      const drawn = diagram(node.value);
-      if (!drawn) return console.warn(`${from}: this Mermaid diagram is shown as source`);
-      node.data = { hName: "figure", hProperties: { className: ["diagram"] }, hChildren: [drawn] };
+      const { kind, children } = diagram(node.value);
+      node.data = { hName: "figure", hProperties: { className: ["diagram", kind] }, hChildren: children };
       node.lang = null;
       Object.assign(node, { type: "diagram" });
     });
@@ -77,7 +83,11 @@ export function rehypeTables() {
         if (own[0]?.tagName === "th") names.push(...own.map((cell) => toString(cell)));
         else cells.push(own);
       });
-      if (names.length < 3 || !cells.some((row) => row.slice(1).some((cell) => toString(cell).length > 28))) return;
+      const longest = Math.max(...cells.flatMap((row) => row.slice(1).map((cell) => toString(cell).length)));
+      const first = Math.max(...cells.map((row) => toString(row[0]).length));
+      // With two columns the second one needs no name, but it needs the whole width when either has much to say.
+      if (names.length < 3 && (longest > 80 || first > 34)) node.properties.dataRows = "two";
+      if (names.length < 3 || longest <= 28) return;
       node.properties.dataRows = "";
       for (const row of cells) row.forEach((cell, i) => i && (cell.properties.dataLabel = names[i]));
     });

@@ -53,14 +53,14 @@ export function speedCase(protocol: string, answer: string, few: boolean) {
 export const level = 10;
 
 // The first sentences of the page say this in words. A new run that changes it stops the build.
-const ahead = speed.filter((c) => Number(c.pituOfNginx[0]) >= 100 + level).length;
+const leads = speed.filter((c) => Number(c.pituOfNginx[0]) >= 100 + level).length;
 const behind = speed.filter((c) => Number(c.pituOfNginx[0]) <= 100 - level).map((c) => c.cell);
 const slower = speed.every((c) =>
   (["Apache", "Caddy"] as const).every((s) =>
     (["Pitu", "nginx"] as const).every((t) => value(of(c.requests, s)) < value(of(c.requests, t))),
   ),
 );
-if (ahead !== 6 || speed.length !== 8 || behind.join() !== "h2:1:1000:1" || !slower)
+if (leads !== 6 || speed.length !== 8 || behind.join() !== "h2:1:1000:1" || !slower)
   throw new Error("The introduction of the Benchmarks page does not fit the figures any more.");
 
 export function speedVerdict({ pituOfNginx }: SpeedCase) {
@@ -182,52 +182,93 @@ export function memoryVerdict({ now, later }: MemoryCase) {
   };
 }
 
-/** Pitu in percent of nginx, for one case, with the best cases of nginx first. Only the speed runs have a published range of this. */
-export interface Overview {
-  name: string;
-  detail: string;
-  percent: number;
-  label: string;
-  range?: [number, number];
-  ahead?: "Pitu" | "nginx";
+/** Pitu against nginx, for the columns on the front page. The case where nginx is furthest ahead comes first. */
+export const against = speed
+  .map((c) => {
+    const percent = Number(c.pituOfNginx[0]);
+    return { cell: c.cell, percent, ahead: ahead(percent, "higher") };
+  })
+  .sort((a, b) => a.percent - b.percent);
+
+function ahead(percent: number, better: "higher" | "lower") {
+  if (Math.abs(percent - 100) < level) return undefined;
+  return percent > 100 === (better === "higher") ? ("Pitu" as const) : ("nginx" as const);
 }
 
-function ofNginx(figures: Figure[]) {
-  const percent = (value(of(figures, "Pitu")) / value(of(figures, "nginx"))) * 100;
-  // Two digits are as much as the published figures carry here.
-  return { percent, label: `${percent >= 200 ? Math.round(percent / 10) * 10 : Math.round(percent)}%` };
+/** One everyday situation: what happens in it, and what the figures of Pitu and nginx mean in words. */
+export interface Situation {
+  title: string;
+  detail: string;
+  figures: Figure[];
+  ahead?: "Pitu" | "nginx";
+  /** What Pitu does, with nginx as the measure. */
+  words: string;
 }
-const memoryOverview = (name: string, detail: string, figures: Figure[]): Overview => {
-  const { percent, label } = ofNginx(figures);
+
+const speedSituation = (title: string, answer: string, few: boolean): Situation => {
+  const found = speedCase("HTTP/2", answer, few);
+  const percent = Number(found.pituOfNginx[0]);
+  const winner = ahead(percent, "higher");
   return {
-    name,
-    detail,
-    percent,
-    label,
-    ahead: percent >= 100 + level ? "nginx" : percent <= 100 - level ? "Pitu" : undefined,
+    title,
+    detail: `${answer}, ${found.connections} connections`,
+    figures: found.requests,
+    ahead: winner,
+    words: winner ? `Pitu answers ${Math.abs(percent - 100)}% ${percent > 100 ? "more" : "fewer"}` : "About the same",
   };
 };
-export const overviews: Record<"speed" | "memory", Overview[]> = {
-  speed: speed
-    .map((c): Overview => {
-      const [percent, low, high] = c.pituOfNginx.map(Number);
-      return {
-        name: `${c.protocol}, ${c.answer}`,
-        detail: `${c.connections} connections`,
-        percent,
-        label: `${percent}%`,
-        range: [low, high],
-        ahead: percent >= 100 + level ? "Pitu" : percent <= 100 - level ? "nginx" : undefined,
-      };
-    })
-    .sort((a, b) => a.percent - b.percent),
-  memory: memory
-    .flatMap((m) => [
-      memoryOverview(m.short[0], m.short[1], m.now),
-      ...(m.later ? [memoryOverview(m.short[0], "one minute later", m.later)] : []),
-    ])
-    .sort((a, b) => b.percent - a.percent),
+const ofNginx = (figures: Figure[]) => (value(of(figures, "Pitu")) / value(of(figures, "nginx"))) * 100;
+const memorySituation = (title: string, detail: string, figures: Figure[]): Situation => {
+  const percent = ofNginx(figures);
+  const winner = ahead(percent, "lower");
+  const apart = Math.round(Math.abs(percent - 100));
+  return {
+    title,
+    detail,
+    figures,
+    ahead: winner,
+    words: !winner
+      ? "About the same"
+      : percent >= 195
+        ? `Pitu needs ${(percent / 100).toFixed(1)} times as much`
+        : `Pitu needs ${apart}% ${percent > 100 ? "more" : "less"}`,
+  };
 };
+
+const largest = memoryCase("busy-100");
+export const situations = {
+  speed: [
+    speedSituation("Small answers, few connections", "1 KB", true),
+    speedSituation("Small answers, many connections", "1 KB", false),
+    speedSituation("Large answers, few connections", "100 KB", true),
+    speedSituation("Large answers, many connections", "100 KB", false),
+  ],
+  memory: [
+    memorySituation("Nothing to do", "one site, no connection", memoryCase("none").now),
+    memorySituation("Many open connections that wait", "1,000 connections", memoryCase("quiet-2").now),
+    memorySituation("Many connections load large answers", "100 KB, 1,000 connections", largest.now),
+    memorySituation("One minute after that", "100 KB, 1,000 connections", largest.later!),
+  ],
+};
+
+const more = against.filter((c) => c.ahead === "Pitu").map((c) => c.percent - 100);
+const fewer = against.filter((c) => c.ahead === "nginx").map((c) => 100 - c.percent);
+const underLoad = memory.filter((m) => m.state === "busy").map((m) => ofNginx(m.now));
+const afterwards = memory.flatMap((m) => (m.later ? [100 - ofNginx(m.later)] : []));
+if (Math.min(...underLoad) <= 100 || Math.min(...afterwards) <= 0)
+  throw new Error("The summary of the memory does not fit the figures any more.");
+/** The figures of the summary, worked out from the run. */
+const few = speedCase("HTTP/2", "1 KB", true);
+export const summary = {
+  few: { connections: few.connections, streams: few.streams },
+  cases: speed.length,
+  ahead: more.length,
+  more: [Math.min(...more), Math.max(...more)],
+  fewer: fewer[0], // one case, checked above
+  underLoad: Math.max(...underLoad) / 100,
+  afterwards: Math.round(Math.min(...afterwards)),
+};
+
 export function reload(measure: string) {
   const row = run.reload.find((r) => r.measure === measure);
   if (!row) throw new Error(`No figures for: ${measure}`);

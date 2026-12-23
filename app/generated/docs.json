@@ -1,5 +1,5 @@
 {
-  "commit": "527221b69322e1fc3cec89ff652fdf22e43f27f5",
+  "commit": "69cbe1c0588a9ce37c3e3f294499759ecca47d17",
   "date": "2026-12-23",
   "groups": [
     {
@@ -9,6 +9,7 @@
           "title": "Getting started",
           "description": "Build Pitu, serve a site on your own machine and reload it",
           "plan": false,
+          "kind": "today",
           "file": "docs/getting-started.md",
           "path": "/docs/getting-started"
         },
@@ -16,6 +17,7 @@
           "title": "Configuration",
           "description": "Every setting that works today, the errors, and the command line",
           "plan": false,
+          "kind": "today",
           "file": "docs/configuration.md",
           "path": "/docs/configuration"
         }
@@ -28,6 +30,12 @@
           "title": "Roadmap",
           "description": "The phases, what is done, and the issue for each piece of work",
           "plan": false,
+          "kind": "plan",
+          "progress": {
+            "done": 12,
+            "all": 52,
+            "of": "items"
+          },
           "file": "docs/roadmap.md",
           "path": "/docs/roadmap"
         },
@@ -35,6 +43,12 @@
           "title": "Phase 1 plan",
           "description": "The work before Pitu can do Caddy's job on a Sokmo server, slice by slice",
           "plan": false,
+          "kind": "plan",
+          "progress": {
+            "done": 7,
+            "all": 18,
+            "of": "slices"
+          },
           "file": "docs/plans/phase-1.md",
           "path": "/docs/plans/phase-1"
         },
@@ -42,6 +56,7 @@
           "title": "Feature inventory",
           "description": "Every feature with its priority and phase",
           "plan": true,
+          "kind": "plan",
           "file": "docs/features.md",
           "path": "/docs/features"
         },
@@ -49,6 +64,7 @@
           "title": "Benchmarks",
           "description": "What is measured, how, and the targets",
           "plan": false,
+          "kind": "plan",
           "file": "docs/benchmarks.md",
           "path": "/docs/benchmarks"
         },
@@ -68,6 +84,7 @@
           "title": "Architecture",
           "description": "How a request, a reload and a release switch work",
           "plan": false,
+          "kind": "partly",
           "file": "docs/architecture.md",
           "path": "/docs/architecture"
         },
@@ -75,6 +92,8 @@
           "title": "RFC 0001",
           "description": "Why Pitu exists, and the alternatives",
           "plan": false,
+          "kind": "decision",
+          "state": "Proposed",
           "file": "docs/rfcs/0001-pitu.md",
           "path": "/docs/rfcs/0001-pitu"
         },
@@ -82,6 +101,8 @@
           "title": "RFC 0002",
           "description": "Why it is built on hyper",
           "plan": false,
+          "kind": "decision",
+          "state": "Accepted",
           "file": "docs/rfcs/0002-engine.md",
           "path": "/docs/rfcs/0002-engine"
         },
@@ -89,6 +110,8 @@
           "title": "RFC 0003",
           "description": "How an engine of our own takes over, one part at a time",
           "plan": false,
+          "kind": "decision",
+          "state": "Accepted for part 1",
           "file": "docs/rfcs/0003-pitu-http.md",
           "path": "/docs/rfcs/0003-pitu-http"
         },
@@ -96,6 +119,8 @@
           "title": "RFC 0004",
           "description": "The settings of a site",
           "plan": true,
+          "kind": "decision",
+          "state": "Accepted",
           "file": "docs/rfcs/0004-site-settings.md",
           "path": "/docs/rfcs/0004-site-settings"
         },
@@ -103,6 +128,7 @@
           "title": "Existing servers",
           "description": "What twelve other servers do, with sources",
           "plan": false,
+          "kind": "research",
           "file": "docs/research/existing-servers.md",
           "path": "/docs/research/existing-servers"
         },
@@ -110,6 +136,7 @@
           "title": "Engine prototypes",
           "description": "The evidence behind RFC 0002",
           "plan": false,
+          "kind": "research",
           "file": "docs/research/engine-prototypes.md",
           "path": "/docs/research/engine-prototypes"
         }

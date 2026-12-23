@@ -98,3 +98,50 @@
 .mark.missed :is(circle, .sign) {
   stroke: var(--warn);
 }
+
+/* The way to the newest figures, before anything else */
+.earlier {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 28px;
+  margin-bottom: clamp(28px, 4vw, 48px);
+  padding: 15px 20px;
+  border-radius: 14px;
+  background: var(--core);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--brand) 36%, transparent);
+  line-height: 1.5;
+  color: var(--muted);
+}
+.earlier strong {
+  font-weight: 600;
+  color: var(--ink);
+}
+.earlier-to {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.speed .charts {
+  gap: 20px;
+  align-items: stretch;
+}
+.speed .surface :is(.targets, .results) tr:last-child > :is(th, td) {
+  border-bottom: 0;
+}
+@media (max-width: 760px) {
+  .speed .charts {
+    gap: 14px;
+  }
+  .speed .surface > .targets tr:first-child {
+    padding-top: 0;
+  }
+  .speed .surface > .targets tr:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+}

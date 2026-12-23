@@ -1,10 +1,12 @@
-import { ViewTransition, type ComponentProps } from "react";
+import { useMemo, ViewTransition, type ComponentProps } from "react";
 import { MDXProvider } from "@mdx-js/react";
 import { Link, NavLink, Outlet, useLocation, useMatches } from "react-router";
 import { Code } from "~/components/code";
+import { DocBody, DocCards, DocHead, FeatureFilter, Progress, Shown, type Heading } from "~/components/document";
 import { Footer } from "~/components/footer";
 import { Header } from "~/components/header";
 import { Icon } from "~/components/icons";
+import { Phases } from "~/components/phases";
 import { commit, date, groups, longDate, pages } from "~/docs/library";
 import { breadcrumbs, canonical, organization, pageMeta, repo } from "~/seo";
 import type { Route } from "./+types/docs";
@@ -40,21 +42,20 @@ export function meta({ location }: Route.MetaArgs) {
   ]);
 }
 
-function Sidebar({ label = "All documents" }: { label?: string }) {
+function Sidebar() {
   const { pathname } = useLocation();
   return (
-    <nav aria-label={label}>
+    <nav aria-label="All documents">
       <Link to="/docs" aria-current={find(pathname) ? undefined : "page"}>
         All documents
       </Link>
       {groups.map((group) => (
         <div key={group.title}>
-          <strong>{group.title}</strong>
+          <p>{group.title}</p>
           {group.pages.map((p) =>
             p.path ? (
               <NavLink key={p.file} to={p.path}>
                 {p.title}
-                {p.plan && <small>plan</small>}
               </NavLink>
             ) : (
               <a key={p.file} href={`${repo}/blob/main/${p.file}`}>
@@ -100,75 +101,72 @@ function Task({ checked }: ComponentProps<"input">) {
   );
 }
 
-const components = { pre: Code, table: Table, a: Anchor, input: Task };
+const components = {
+  pre: Code,
+  table: Table,
+  a: Anchor,
+  input: Task,
+  DocHead,
+  DocBody,
+  DocCards,
+  FeatureFilter,
+  Phases,
+  Progress,
+};
+const none: Heading[] = [];
 
 export default function Docs() {
   const { pathname } = useLocation();
-  const handle = useMatches().at(-1)?.handle as { headings?: { id: string; label: string; level: string }[] } | undefined;
+  const handle = useMatches().at(-1)?.handle as { headings?: Heading[] } | undefined;
   const page = find(pathname);
   const position = page ? pages.indexOf(page) : -1;
   const previous = page && (pages[position - 1] ?? { title: "All documents", path: "/docs" });
   const next = pages[position + 1];
   const file = page?.file ?? "docs/README.md";
-  const links = (handle?.headings ?? []).map((h) => (
-    <a key={h.id} className={h.level} href={"#" + h.id}>
-      {h.label}
-    </a>
-  ));
+  const headings = handle?.headings ?? none;
+  const shown = useMemo(
+    () => ({ page, group: groups.find((g) => g.pages.some((p) => p.file === file))?.title, headings }),
+    [page, file, headings],
+  );
   return (
     <>
-      <Header sidebar={<Sidebar label="Documentation menu" />} />
-      <div className="docs-layout">
-        <aside aria-label="List of documents">
+      <Header documents />
+      <div className="docs wrap">
+        <aside aria-label="Documents">
           <Sidebar />
         </aside>
         <main id="main">
-          {links.length > 0 && (
-            <details className="mobile-toc" key={pathname}>
-              <summary>On this page</summary>
-              <nav
-                className="toc"
-                aria-label="On this page, compact"
-                onClick={(event) => {
-                  if ((event.target as Element).closest("a"))
-                    event.currentTarget.closest("details")?.removeAttribute("open");
-                }}
-              >
-                {links}
-              </nav>
-            </details>
-          )}
-          <ViewTransition key={file} update="none">
-            <article className={page ? undefined : "docs-index"}>
-              <MDXProvider components={components}>
-                <Outlet />
-              </MDXProvider>
-            </article>
-          </ViewTransition>
-          <p className="source">
-            From{" "}
-            <a href={`${repo}/blob/${commit}/${file}`}>
-              {file} at {commit.slice(0, 7)}
-            </a>
-            , {longDate(date)}. <a href={`${repo}/edit/main/${file}`}>Suggest a change</a>
-          </p>
-          <nav className="pager" aria-label="Previous and next document">
-            {previous && (
-              <Link to={previous.path}>
-                Previous<strong>{previous.title}</strong>
-              </Link>
-            )}
-            {next && (
-              <Link to={next.path} className="next">
-                Next<strong>{next.title}</strong>
-              </Link>
-            )}
-          </nav>
+          <Shown value={shown}>
+            <ViewTransition key={file} update="none">
+              <article key={file} className={page ? undefined : "docs-index"}>
+                <MDXProvider components={components}>
+                  <Outlet />
+                </MDXProvider>
+              </article>
+            </ViewTransition>
+          </Shown>
+          <div className="doc-end">
+            <p className="doc-source">
+              From{" "}
+              <a href={`${repo}/blob/${commit}/${file}`}>
+                {file} at {commit.slice(0, 7)}
+              </a>
+              , {longDate(date)}. <a href={`${repo}/edit/main/${file}`}>Suggest a change</a>
+            </p>
+            <nav className="pager" aria-label="Previous and next document">
+              {previous && (
+                <Link to={previous.path}>
+                  Previous<strong>{previous.title}</strong>
+                </Link>
+              )}
+              {next && (
+                <Link to={next.path} className="next">
+                  Next<strong>{next.title}</strong>
+                </Link>
+              )}
+            </nav>
+          </div>
         </main>
-        <nav className="toc" aria-label="On this page">
-          {links.length > 0 && <strong>On this page</strong>}
-          {links}
-        </nav>
       </div>
       <Footer />
     </>

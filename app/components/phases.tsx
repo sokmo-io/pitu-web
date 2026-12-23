@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 import project from "~/generated/project.json";
 import { Icon } from "./icons";
+import "./phases.css";
 
 /** Five phases on one line. The length of the filled part of each is the share of its work that is done. */
 export function Phases() {
