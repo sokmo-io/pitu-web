@@ -1,119 +1,77 @@
 import type { ReactNode } from "react";
-import { overviews, type Overview as Row } from "~/data/compare";
+import { of, situations, summary, value, type Situation } from "~/data/compare";
 import { Icon } from "./icons";
 import "./bars.css";
 import "./compare.css";
 
-const { speed, memory } = overviews;
+const { speed, memory } = situations;
+const both = ["Pitu", "nginx"] as const;
 
-/**
- * Pitu against nginx in every case, on one line where nginx is 100%. nginx is always on the left and Pitu on the
- * right, so the side of a bar says who is ahead, for speed and for memory.
- */
-function Against({
-  heading: Heading,
+/** One situation: who is ahead and by how much, in words, and two bars from zero with the measured figures. */
+function Against({ situation, unit, heading: Heading }: { situation: Situation; unit?: string; heading: "h3" | "h4" }) {
+  const { title, detail, figures, ahead, words } = situation;
+  const top = Math.max(...both.map((server) => value(of(figures, server))));
+  return (
+    <li>
+      <Heading>{title}</Heading>
+      <p className="against-detail">{detail.replaceAll(" KB", "\u00a0KB")}</p>
+      <p className={"against-words " + (ahead?.toLowerCase() ?? "level")}>
+        {ahead && <span>{ahead} is ahead</span>} <strong>{words}</strong>
+      </p>
+      <dl>
+        {both.map((server) => (
+          <div key={server} className={server.toLowerCase()}>
+            <dt>{server}</dt>
+            <dd>
+              <span className="track">
+                <span className="bar" style={{ width: `${((value(of(figures, server)) / top) * 100).toFixed(2)}%` }} />
+              </span>
+              <span className={server === ahead ? "value lead" : "value"}>
+                {of(figures, server)}
+                {unit && <small> {unit}</small>}
+              </span>
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </li>
+  );
+}
+
+function Board({
   title,
-  better,
-  sides,
+  text,
   rows,
-  position,
-  ticks,
-  minor = [],
-  note,
+  unit,
+  heading: Heading,
 }: {
-  heading: "h2" | "h3";
   title: string;
-  better: string;
-  sides: [string, string];
-  rows: Row[];
-  position: (percent: number) => number;
-  ticks: number[];
-  /** Without a place on a narrow screen. */
-  minor?: number[];
-  note: string;
+  text: string;
+  rows: Situation[];
+  unit?: string;
+  heading: "h2" | "h3";
 }) {
-  const at = (percent: number) => `${position(percent).toFixed(2)}%`;
-  const line = position(100);
   return (
     <section className="chart against">
-      <div className="chart-head">
-        <Heading>{title}</Heading>
-        <span>{better}</span>
-      </div>
-      <div className="against-row against-sides">
-        <div>
-          <p className="nginx" style={{ width: at(100) }}>
-            <strong>nginx is ahead</strong>
-            <span>{sides[0]}</span>
-          </p>
-          <p className="pitu">
-            <strong>Pitu is ahead</strong>
-            <span>{sides[1]}</span>
-          </p>
-        </div>
-      </div>
+      <Heading>{title}</Heading>
+      <p>{text}</p>
       <ul>
-        {rows.map(({ name, detail, percent, label, range, ahead }) => {
-          const end = position(percent);
-          return (
-            <li key={name + detail} className={"against-row " + (ahead?.toLowerCase() ?? "level")}>
-              <span className="against-name">
-                {name.replace(" KB", "\u00a0KB")} <small>{detail}</small>
-              </span>
-              <span className="sr-only">
-                Pitu: {label} of nginx{range && `, rounds from ${range[0]}% to ${range[1]}%`}
-              </span>
-              <svg aria-hidden="true">
-                <line className="nginx-line" x1={at(100)} x2={at(100)} y1="0" y2="100%" />
-                <rect
-                  x={`${Math.min(end, line).toFixed(2)}%`}
-                  width={`${Math.abs(end - line).toFixed(2)}%`}
-                  y="50%"
-                  height="12"
-                  rx="2"
-                />
-                <text
-                  x={at(percent)}
-                  y="50%"
-                  dx={end < line ? -7 : 7}
-                  dy="5"
-                  textAnchor={end < line ? "end" : "start"}
-                >
-                  {label}
-                </text>
-              </svg>
-            </li>
-          );
-        })}
+        {rows.map((situation) => (
+          <Against key={situation.title} situation={situation} unit={unit} heading={Heading === "h2" ? "h3" : "h4"} />
+        ))}
       </ul>
-      <div className="against-row against-scale" aria-hidden="true">
-        <svg>
-          {ticks.map((tick) => (
-            <text
-              key={tick}
-              className={minor.includes(tick) ? "minor" : undefined}
-              x={at(tick)}
-              y="14"
-              textAnchor="middle"
-            >
-              {tick}%
-            </text>
-          ))}
-        </svg>
-      </div>
-      <p className="chart-note">{note}</p>
     </section>
   );
 }
 
-const linear = (percent: number) => ((percent - 45) / 135) * 100;
-// Half as much and twice as much are equally far from the line. Less memory is on the right.
-const doubling = (percent: number) => ((5.1 - Math.log2(percent / 100)) / 9.7) * 100;
+const count = (rows: Situation[]) =>
+  both
+    .map((server) => [server, rows.filter((row) => row.ahead === server).length] as const)
+    .filter(([, n]) => n)
+    .map(([server, n]) => `${server} is ahead in ${n}`)
+    .join(", ") + ` of ${rows.length}`;
 
-const ahead = (rows: typeof speed, server: "Pitu" | "nginx") =>
-  `${server} is ahead in ${rows.filter((row) => row.ahead === server).length} of ${rows.length} cases`;
-
-/** On the front page of a phone each chart opens on a tap (front.css). */
+/** On the front page of a phone each board opens on a tap (front.css). */
 function Fold({ folded, title, text, children }: { folded?: boolean; title: string; text: string; children: ReactNode }) {
   if (!folded) return children;
   return (
@@ -129,32 +87,20 @@ function Fold({ folded, title, text, children }: { folded?: boolean; title: stri
 
 export function Overview({ heading, folded }: { heading: "h2" | "h3"; folded?: boolean }) {
   return (
-    <div className="overview">
-      <Fold folded={folded} title="Requests per second" text={ahead(speed, "Pitu")}>
-        <Against
-          heading={heading}
-          title="Requests per second"
-          better="More is better"
-          sides={["Pitu answers fewer", "Pitu answers more"]}
-          rows={speed}
-          position={linear}
-          ticks={[75, 100, 125, 150]}
-          note="Pitu in percent of nginx, which is the line at 100%."
-        />
-      </Fold>
-      <Fold folded={folded} title="Memory" text={ahead(memory, "nginx")}>
-        <Against
-          heading={heading}
-          title="Memory"
-          better="Less is better"
-          sides={["Pitu needs more", "Pitu needs less"]}
-          rows={memory}
-          position={doubling}
-          ticks={[800, 400, 200, 100, 50, 25]}
-          minor={[800, 200, 50]}
-          note="Pitu in percent of nginx. Each step of the scale is half or twice as much. All but the first site have 1,000 connections."
-        />
-      </Fold>
-    </div>
+    <>
+      <div className="overview">
+        <Fold folded={folded} title="Speed" text={count(speed)}>
+          <Board heading={heading} title="Speed" text="Requests answered in one second. Longer is better. The percentages compare the two round by round, so they can differ a little from the bars." rows={speed} />
+        </Fold>
+        <Fold folded={folded} title="Memory" text={count(memory)}>
+          <Board heading={heading} title="Memory" text="Memory in use. Shorter is better. Each figure is the middle of several rounds." rows={memory} unit="MiB" />
+        </Fold>
+      </div>
+      <p className="overview-note">
+        Everything here is over HTTP/2, which browsers use on HTTPS sites. The connections come from a test program, not
+        from visitors: “many” is 1,000, and “few” is {summary.few.connections} with {summary.few.streams} requests at a
+        time in each.
+      </p>
+    </>
   );
 }

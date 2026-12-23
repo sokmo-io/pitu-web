@@ -179,7 +179,7 @@ export function Closed({
   );
 }
 
-/** The figures of one table: the middle, and below it the lowest and the highest round. */
+/** The figures of one table: the middle, then the lowest and the highest round. */
 export function FigureTable({
   label,
   first,
@@ -192,7 +192,7 @@ export function FigureTable({
   return (
     <>
       <p className="table-note">
-        The middle of the rounds, with the lowest and the highest beside it. The best of each row is bold.
+        The middle of the rounds, then the lowest and the highest. The best of each row is bold.
       </p>
       <section className="table-scroll" aria-label={label} tabIndex={0}>
         <table className="four">

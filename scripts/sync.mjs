@@ -4,7 +4,7 @@
 import { execFileSync } from "node:child_process";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, posix } from "node:path";
-import { must, section, table } from "./document.mjs";
+import { must, section, slices, table, tasks } from "./document.mjs";
 
 const [repo, ref = "HEAD"] = process.argv.slice(2);
 if (!repo) throw new Error("Usage: npm run sync -- <path to the Pitu repository> [git ref]");
@@ -28,6 +28,38 @@ const link = (md) => md.match(/\[([^\]]+)\]\(([^)]+)\)/)?.slice(1);
 
 // Documents: the index decides the groups, the order and the descriptions.
 const index = text("docs/README.md");
+must(
+  index.includes("Pages marked **plan** describe what it will do. Everything else describes what it does today."),
+  "the meaning of the marks in docs/README.md",
+);
+
+/**
+ * The mark of a document: works today, partly, plan, research or decision. The index and the folder decide. Where the
+ * document itself limits what the index says, the sentence stands here, and the script stops when it is gone.
+ */
+const limits = {
+  "docs/architecture.md": ["partly", "The rest of this document describes the intended server."],
+  "docs/benchmarks.md": ["plan", "Every Pitu figure below is a target until a published run says otherwise."],
+};
+const count = (done) => ({ done: done.filter(Boolean).length, all: done.length });
+function mark(file, plan) {
+  if (!file.startsWith("docs/")) return {};
+  const source = text(file);
+  if (file.startsWith("docs/rfcs/")) {
+    const state = must(source.split("\n")[2].match(/^\*\*([^*]+)\*\*/), `the state of ${file}`)[1];
+    return { kind: "decision", state };
+  }
+  if (file.startsWith("docs/research/")) return { kind: "research" };
+  if (file === "docs/roadmap.md") return { kind: "plan", progress: { ...count(tasks(source)), of: "items" } };
+  if (file.startsWith("docs/plans/"))
+    return { kind: "plan", progress: { ...count(slices(source).map((s) => s.done)), of: "slices" } };
+  if (limits[file]) {
+    const [kind, sentence] = limits[file];
+    must(source.replace(/\s+/g, " ").includes(sentence), `"${sentence}" in ${file}`);
+    return { kind };
+  }
+  return { kind: plan ? "plan" : "today" };
+}
 const files = tree.filter((f) => /^docs\/.*\.md$/.test(f));
 const groups = index
   .split(/^## /m)
@@ -45,6 +77,7 @@ const groups = index
           title: name,
           description: plain(description),
           plan: /·\s*plan/.test(page),
+          ...mark(file, /·\s*plan/.test(page)),
           file,
           path: file.startsWith("docs/") ? "/" + file.slice(0, -3) : null,
         };
@@ -115,8 +148,10 @@ const blocks = {
   ask: must(section(guide, "## 4. Serve it").match(/^\| `(curl [^`]+)`/m), "the first request")[1],
 };
 // As Markdown, so the build colours them like the documents.
-for (const [name, block] of Object.entries(blocks))
-  write(join(out, `start/${name}.md`), "```" + (name === "site" ? "toml" : "sh") + "\n" + block + "\n```\n");
+const block = (name, language, code) => write(join(out, `start/${name}.md`), "```" + language + "\n" + code + "\n```\n");
+for (const [name, code] of Object.entries(blocks)) block(name, name === "site" ? "toml" : "sh", code);
+// The mistake that the front page shows below the file.
+block("mistake", "text", step("## 5. Change it while it runs", "text").split("\n")[0]);
 
 // The logo and the banner.
 for (const [from, to] of [

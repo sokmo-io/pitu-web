@@ -15,6 +15,7 @@ import { Start } from "~/components/start";
 import { PlannedForLaravel, ReleaseSwitch } from "~/components/switch";
 import { Works, WorksIntro } from "~/components/works";
 import Example from "~/generated/example.md";
+import Mistake from "~/generated/start/mistake.md";
 import project from "~/generated/project.json";
 import { organization, pageMeta, repo, site } from "~/seo";
 import "./home.css";
@@ -104,18 +105,18 @@ export default function Home() {
           <Routing>
             <Example components={{ pre: Code }} />
           </Routing>
-          <p className="mistake arrive">
-            <code>pitu.toml:5:8: Site 1: choose a port between 1 and 65535.</code>
-            <span>Pitu names the line and column of a mistake, and keeps the file that worked.</span>
-          </p>
+          <div className="mistake arrive">
+            <Mistake />
+            <p>Pitu names the line and column of a mistake, and keeps the file that worked.</p>
+          </div>
         </section>
 
         <section id="speed" className="wrap block">
           <header>
-            <h2>Every case against nginx</h2>
+            <h2>Speed and memory against nginx</h2>
             <p>
-              One machine, one application, over HTTPS. The <Link to="/benchmarks">Benchmarks page</Link> adds Apache,
-              Caddy and waiting times.
+              The same application on the same small server. The <Link to="/benchmarks">Benchmarks page</Link> has every
+              test, with Apache, Caddy and waiting times.
             </p>
           </header>
           <Overview heading="h3" folded />

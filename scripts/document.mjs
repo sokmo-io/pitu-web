@@ -27,3 +27,17 @@ export function tables(source, what) {
 }
 
 export const table = (source, what) => tables(source, what)[0];
+
+/** The state of each item in the task lists of a text. */
+export const tasks = (source) => must(source.match(/^- \[[x ]\] .+$/gm), "the task lists").map((l) => l[3] === "x");
+
+/** The slices of a phase plan, with the features that each one completes. */
+export function slices(source) {
+  const { head, rows } = table(section(source, "## Slices"), "the slices");
+  must(head.join() === "#,Slice,Status,Features it completes,Done when", "the columns of the slices");
+  return rows.map(([number, , status, features]) => ({
+    number,
+    done: /^\[?Done\b/.test(status),
+    features: features === "None" ? [] : features.replace(/ \(both phase 0\)$/, "").split(", "),
+  }));
+}

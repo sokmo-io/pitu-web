@@ -1,7 +1,16 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Icon } from "./icons";
 
-export function Code({ children, label = "Copy code" }: { children?: ReactNode; label?: string }) {
+export function Code({
+  children,
+  label = "Copy code",
+  "data-label": name,
+}: {
+  children?: ReactNode;
+  label?: string;
+  /** The file or the place that the block belongs to. The build of the documents knows it. */
+  "data-label"?: string;
+}) {
   const pre = useRef<HTMLPreElement>(null);
   const [status, setStatus] = useState("");
   useEffect(() => {
@@ -32,7 +41,8 @@ export function Code({ children, label = "Copy code" }: { children?: ReactNode; 
     }
   }
   return (
-    <div className="code">
+    <div className={name ? "code named" : "code"}>
+      {name && <p className="code-name">{name}</p>}
       <pre ref={pre} tabIndex={0}>
         {children}
       </pre>

@@ -5,6 +5,7 @@ import { must, section, table } from "./document.mjs";
 
 const root = "app/generated/";
 const file = "app/data/common-run.json";
+const commandsFile = "app/data/commands.md";
 const source = "docs/research/engine-prototypes.md";
 const heading = "### Four servers in one run";
 
@@ -108,11 +109,34 @@ const data = {
 // One line for each list of figures keeps a change easy to review.
 const json = JSON.stringify(data, null, 2).replace(/\[\s+((?:"[^"]*",?\s*)+)\]/g, (_, list) => `[${list.trim().replace(/\s*\n\s*/g, " ")}]`) + "\n";
 
+// The commands with the names of these cases for the scripts in bench/https, as Markdown, so the build colours them.
+const names = "nginx,pitu-main,apache,caddy";
+const cells = cases.map((c) =>
+  [c.protocol === "HTTP/2" ? "h2" : "h1", parseInt(c.answer), c.connections.replace(",", ""), c.streams].join(":"),
+);
+const commands = `\`\`\`sh
+# speed: 5 rounds, 3 s to warm up, 6 s to measure
+python3 run.py speed.jsonl 5 3 6 ${names} \\
+  ${cells.join(",")}
+python3 report.py speed.jsonl nginx
+
+# memory: one round
+python3 memory.py memory.jsonl ${names} \\
+  sites:1,idle:h1:1000,idle:h2:1000,full:h2:1:1000:1,full:h2:100:1000:1
+
+# reloads: 3 rounds
+python3 reload.py reload.jsonl 3 ${names} \\
+  h1:1:100:1:2000,h2:1:100:1:2000
+\`\`\`
+`;
+const outputs = [[file, json], [commandsFile, commands]];
+
 if (process.argv.includes("--check")) {
-  if (!existsSync(file) || readFileSync(file, "utf8") !== json)
-    throw new Error(`${file} and ${source} differ. Run \`npm run benchmarks\` and look at the change.`);
+  for (const [name, content] of outputs)
+    if (!existsSync(name) || readFileSync(name, "utf8") !== content)
+      throw new Error(`${name} and ${source} differ. Run \`npm run benchmarks\` and look at the change.`);
   console.log(`${file} has the figures of the document.`);
 } else {
-  writeFileSync(file, json);
+  for (const [name, content] of outputs) writeFileSync(name, content);
   console.log(`${file}: ${cases.length} cases for speed, ${data.memory.length} for memory, ${data.reload.length} rows for reloads.`);
 }

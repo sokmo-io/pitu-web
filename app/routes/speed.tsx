@@ -79,15 +79,22 @@ export default function Speed() {
       <Header />
       <main id="main" className="home speed">
         <div className="wrap speed-intro">
-          <h1>Speed</h1>
+          <Link to="/benchmarks" className="earlier">
+            <span>
+              <strong>These are earlier runs.</strong> They measured a prototype. The newest run measures Pitu itself.
+            </span>
+            <span className="earlier-to">
+              Benchmarks <Icon name="arrow" size={16} />
+            </span>
+          </Link>
+          <h1>Speed of the prototype</h1>
           <p className="lede">
             The goal is to be faster than nginx. The first prototype is not there yet, and a tuned one is ahead over
             HTTP/1.1.
           </p>
           <p>
             These are figures of a small prototype of Pitu’s engine, not of Pitu itself. They were measured on{" "}
-            {longDate(run.date)} with load from a second machine. Pitu itself has been measured over HTTPS since then:
-            see <Link to="/benchmarks">Benchmarks</Link>.
+            {longDate(run.date)} with load from a second machine.
           </p>
         </div>
 
@@ -114,8 +121,8 @@ export default function Speed() {
           <header>
             <h2>After tuning</h2>
             <p>
-              One runtime for each processor, fewer allocations and link-time optimisation. nginx ran again beside it.
-              Over HTTP/2 the two are level. This work now goes into Pitu.
+              One runtime for each processor, fewer allocations and link-time optimisation. nginx ran again beside the
+              tuned prototype. Over HTTP/2 the two are level. This work now goes into Pitu.
             </p>
           </header>
           <Bars {...tuned} servers={variants.servers} />
@@ -155,60 +162,64 @@ export default function Speed() {
               <Link to="/docs/benchmarks">benchmark plan</Link> describes each scenario.
             </p>
           </header>
-          <table className="targets">
-            <thead>
-              <tr>
-                <th scope="col">Measure</th>
-                <th scope="col">Target</th>
-                <th scope="col">Prototype</th>
-              </tr>
-            </thead>
-            <tbody>
-              {targets.map((t) => (
-                <tr key={t.metric}>
-                  <th scope="row">{t.metric}</th>
-                  <td>{t.target}</td>
-                  <td>
-                    <Result met={t.met}>{t.result}</Result>
-                  </td>
+          <div className="surface">
+            <table className="targets">
+              <thead>
+                <tr>
+                  <th scope="col">Measure</th>
+                  <th scope="col">Target</th>
+                  <th scope="col">Prototype</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {targets.map((t) => (
+                  <tr key={t.metric}>
+                    <th scope="row">{t.metric}</th>
+                    <td>{t.target}</td>
+                    <td>
+                      <Result met={t.met}>{t.result}</Result>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </section>
 
         <section className="wrap block" id="figures">
           <header>
             <h2>All figures</h2>
-            <p>The median, with the full range below it. The best figure of each row is bold.</p>
+            <p>The median, then the full range. The best figure of each row is bold.</p>
           </header>
-          <section className="table-scroll" aria-label="All figures" tabIndex={0}>
-            <table className="results stack">
-              <thead>
-                <tr>
-                  <th scope="col">Measure</th>
-                  {run.servers.map((server) => (
-                    <th scope="col" key={server}>
-                      {server}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((row) => (
-                  <tr key={row.measure}>
-                    <th scope="row">
-                      {row.measure}
-                      {row.note && <span className="range">{row.note}</span>}
-                    </th>
-                    {row.figures.map((figure, i) => (
-                      <Value key={run.servers[i]} figure={figure} row={row} lead={best(row) === i} />
+          <div className="surface">
+            <section className="table-scroll" aria-label="All figures" tabIndex={0}>
+              <table className="results stack">
+                <thead>
+                  <tr>
+                    <th scope="col">Measure</th>
+                    {run.servers.map((server) => (
+                      <th scope="col" key={server}>
+                        {server}
+                      </th>
                     ))}
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </section>
+                </thead>
+                <tbody>
+                  {rows.map((row) => (
+                    <tr key={row.measure}>
+                      <th scope="row">
+                        {row.measure}
+                        {row.note && <span className="range">{row.note}</span>}
+                      </th>
+                      {row.figures.map((figure, i) => (
+                        <Value key={run.servers[i]} figure={figure} row={row} lead={best(row) === i} />
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </section>
+          </div>
           <dl className="facts">
             <div>
               <dt>Machines</dt>

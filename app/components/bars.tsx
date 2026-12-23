@@ -2,6 +2,7 @@ import { useRef } from "react";
 import { best, format, type Chart, type Row } from "~/data/benchmark";
 import { usePlayOnce } from "./seen";
 import "./bars.css";
+import "./compare.css";
 
 function Head({ title, better }: { title: string; better: Row["better"] }) {
   return (
@@ -21,7 +22,7 @@ export function Bars({ title, rows, servers }: Chart & { servers: string[] }) {
   usePlayOnce(chart, 0.4);
   const top = Math.max(...rows.flatMap(({ row }) => row.figures.map((figure) => figure?.median ?? 0)));
   return (
-    <section className="chart" ref={chart}>
+    <section className="chart surface" ref={chart}>
       <Head title={title} better={rows[0].row.better} />
       {rows.map(({ label, row }) => (
         <div className="chart-group" key={row.measure}>
@@ -62,7 +63,7 @@ export function Bars({ title, rows, servers }: Chart & { servers: string[] }) {
 /** One mark for each failed request. */
 export function Failures({ title, row, servers }: { title: string; row: Row; servers: string[] }) {
   return (
-    <section className="chart">
+    <section className="chart surface">
       <Head title={title} better="lower" />
       <dl className="failures">
         {row.figures.map(

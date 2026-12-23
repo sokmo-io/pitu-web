@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Link, NavLink, useLocation } from "react-router";
+import { NavLink, useLocation } from "react-router";
 import { Brand, Github, Icon } from "./icons";
+import { groups as library } from "~/docs/library";
 import { repo } from "~/seo";
 
 // Two bars that turn into an X. The header shows it closed; the menu's own copy starts closed
@@ -113,26 +114,35 @@ const sections = [
   ["roadmap", "Roadmap"],
 ];
 
-function MenuGroups({ current }: { current: string }) {
+function MenuGroups({ current, documents }: { current: string; documents?: boolean }) {
   const groups: [string, [string, string][]][] = [
     ["Pitu", [...sections.map(([id, title]): [string, string] => ["/#" + id, title]), ["/benchmarks", "Benchmarks"]]],
-    [
-      "Documentation",
-      [
-        ["/docs/getting-started", "Getting started"],
-        ["/docs", "All documents"],
-        [repo + "/blob/main/CHANGELOG.md", "Changelog"],
-      ],
-    ],
+    ...(documents
+      ? library.map((group): [string, [string, string][]] => [
+          group.title,
+          group.pages.map((page) => [page.path ?? `${repo}/blob/main/${page.file}`, page.title]),
+        ])
+      : [
+          [
+            "Documentation",
+            [
+              ["/docs/getting-started", "Getting started"],
+              ["/docs", "All documents"],
+              [repo + "/blob/main/CHANGELOG.md", "Changelog"],
+            ],
+          ] as [string, [string, string][]],
+        ]),
   ];
+  // On a page of the documents they come first.
+  if (documents) groups.push(groups.shift()!);
   return (
-    <nav aria-label="Main menu" className="menu-groups">
+    <nav aria-label="Main menu" className={documents ? "menu-groups documents" : "menu-groups"}>
       {groups.map(([title, items]) => (
         <div key={title} className="menu-group">
           <h2>{title}</h2>
           {items.map(([href, label]) =>
             href.startsWith("/") && !href.includes("#") ? (
-              <NavLink key={href} to={href} className="menu-row">
+              <NavLink key={href} to={href} end className="menu-row">
                 {label}
                 <Icon name="chevron" size={18} />
               </NavLink>
@@ -154,7 +164,8 @@ function MenuGroups({ current }: { current: string }) {
   );
 }
 
-export function Header({ sidebar }: { sidebar?: ReactNode }) {
+/** `documents`: the menu of a phone lists every document. */
+export function Header({ documents }: { documents?: boolean }) {
   const header = useRef<HTMLElement>(null);
   const { pathname } = useLocation();
   const [current, setCurrent] = useState("");
@@ -202,37 +213,25 @@ export function Header({ sidebar }: { sidebar?: ReactNode }) {
         </a>
       ))}
       <NavLink to="/benchmarks">Benchmarks</NavLink>
-      <Link to="/docs">Docs</Link>
+      <NavLink to="/docs">Docs</NavLink>
     </nav>
   );
 
   return (
-    <header ref={header} className={sidebar ? "top docs-top" : "top"}>
+    <header ref={header} className="top">
       <div className="wrap flex items-center justify-between">
         <Brand />
-        {!sidebar && <span className="stage">In development</span>}
-        {sidebar ? (
-          <>
-            <Link to="/docs" className="docs-name">
-              Documentation
-            </Link>
-            <a href={repo} className="repo-link" aria-label="View Pitu on GitHub">
-              <Github />
-              <span>GitHub</span>
-            </a>
-          </>
-        ) : (
-          <>
-            {links("Main")}
-            <a href={repo} className="repo-link header-gh" aria-label="Pitu on GitHub">
-              <Github />
-            </a>
-            <NavLink className="button primary small" to="/docs/getting-started">
-              Get started
-            </NavLink>
-          </>
-        )}
-        <Sheet label={sidebar ? "Documentation menu" : "Main menu"}>{sidebar ?? <MenuGroups current={current} />}</Sheet>
+        <span className="stage">In development</span>
+        {links("Main")}
+        <a href={repo} className="repo-link header-gh" aria-label="Pitu on GitHub">
+          <Github />
+        </a>
+        <NavLink className="button primary small" to="/docs/getting-started">
+          Get started
+        </NavLink>
+        <Sheet label="Main menu">
+          <MenuGroups current={current} documents={documents} />
+        </Sheet>
       </div>
     </header>
   );

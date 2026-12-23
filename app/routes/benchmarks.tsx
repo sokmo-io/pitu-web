@@ -1,21 +1,19 @@
-import type { ReactNode } from "react";
 import { Link } from "react-router";
 import { Code } from "~/components/code";
-import { Choices, Closed, CompareBars, FigureTable, Pair, Verdict } from "~/components/compare";
+import { Choices, Closed, CompareBars, FigureTable, Verdict } from "~/components/compare";
 import { Footer } from "~/components/footer";
 import { Header } from "~/components/header";
 import { Icon } from "~/components/icons";
 import { Overview } from "~/components/overview";
+import Commands from "~/data/commands.md";
 import {
   memory,
-  memoryCase,
   memoryVerdict,
   reload,
   run,
   speed,
-  speedCase,
   speedVerdict,
-  type Figure,
+  summary,
 } from "~/data/compare";
 import { longDate } from "~/docs/library";
 import { breadcrumbs, pageMeta, repo } from "~/seo";
@@ -38,36 +36,7 @@ export function meta() {
 }
 
 const document = "/docs/research/engine-prototypes";
-const manyConnections = speedCase("HTTP/2", "1 KB", false);
-const fewConnections = speedCase("HTTP/1.1", "100 KB", true);
-const large = memoryCase("busy-100");
-const files = memoryCase("busy-h1");
 const closed = reload("Connections closed, HTTP/1.1");
-
-/** Both sides have the same size, whoever is ahead. */
-function Ahead({ who, children }: { who: "Pitu" | "nginx"; children: ReactNode }) {
-  return (
-    <section className="surface">
-      <h2>Where {who} is ahead</h2>
-      {children}
-    </section>
-  );
-}
-
-const servers = "nginx,pitu-main,apache,caddy";
-const commands = `# speed: 5 rounds, 3 s to warm up, 6 s to measure
-python3 run.py speed.jsonl 5 3 6 ${servers} \\
-  ${speed.map((c) => c.cell).join(",")}
-python3 report.py speed.jsonl nginx
-
-# memory: one round
-python3 memory.py memory.jsonl ${servers} \\
-  sites:1,idle:h1:1000,idle:h2:1000,full:h2:1:1000:1,full:h2:100:1000:1
-
-# reloads: 3 rounds
-python3 reload.py reload.jsonl 3 ${servers} \\
-  h1:1:100:1:2000,h2:1:100:1:2000
-`;
 
 const reloadRow = (measure: string, name: string, better?: "lower") => ({ name, better, figures: reload(measure) });
 
@@ -79,54 +48,34 @@ export default function Benchmarks() {
         <div className="wrap speed-intro">
           <h1>Benchmarks</h1>
           <p className="lede">
-            We measured four web servers as an HTTPS proxy on one small server: Pitu answers more requests than nginx in
-            six of eight cases, and nginx is ahead with 1,000 busy HTTP/2 connections and small answers, and needs less
-            memory under load.
+            Pitu answers {summary.more[0]}% to {summary.more[1]}% more requests than nginx in {summary.ahead} of{" "}
+            {summary.cases} tests. nginx is ahead when 1,000 HTTP/2 connections ask for small answers: there Pitu
+            answers {summary.fewer}% fewer.
+          </p>
+          <p className="lede">
+            Under load Pitu needs more memory, up to {summary.underLoad.toFixed(1)} times as much as nginx. One minute
+            after a load over HTTP/2 it needs at least {summary.afterwards}% less.
           </p>
           <p>
-            Measured on {longDate(run.date)}. Apache and Caddy answer fewer requests than both in every case. Pitu is in
-            development, and this page belongs to it, so <a href="#repeat">repeat the run</a> before you rely on it.
+            Measured on {longDate(run.date)} over HTTPS, on one small server. Apache and Caddy answer fewer requests than
+            both in every test. Pitu is in development, and this page belongs to it, so{" "}
+            <a href="#repeat">repeat the run</a> before you rely on it.
           </p>
           <Overview heading="h2" />
-          <div className="ahead">
-            <Ahead who="nginx">
-              <Pair
-                first="nginx"
-                what="Requests a second, 1,000 busy HTTP/2 connections, 1 KB"
-                figures={manyConnections.requests}
-              />
-              <Pair
-                first="nginx"
-                what="Memory while 1,000 HTTP/1.1 connections load 100 KB"
-                unit="MiB"
-                figures={files.now}
-              />
-            </Ahead>
-            <Ahead who="Pitu">
-              <Pair
-                first="Pitu"
-                what="Requests a second, 16 HTTP/1.1 connections, 100 KB"
-                figures={fewConnections.requests}
-              />
-              <Pair
-                first="Pitu"
-                what="Memory one minute after 1,000 HTTP/2 connections loaded 100 KB"
-                unit="MiB"
-                figures={large.later!}
-              />
-            </Ahead>
-          </div>
         </div>
 
         <section className="wrap block" id="requests">
           <header>
             <h2>Requests per second</h2>
             <p>
-              How many requests each server answers when it works alone at full load. Each bar is the middle of several
-              rounds. The percentage compares Pitu with nginx round by round, so it can differ a little from the bars.
+              How many requests each server answers when it works alone at full load. Each figure is the middle of several
+              rounds. The percentages compare Pitu with nginx round by round, so they can differ a little from the
+              figures.
             </p>
           </header>
-          <div className="chooser surface">
+          <div className="closed surface">
+            <Closed id="choose-requests" title="Choose a test and see all four servers" count="8 tests">
+          <div className="chooser">
             <Choices
               choices={[
                 {
@@ -167,7 +116,7 @@ export default function Benchmarks() {
               ))}
             </div>
           </div>
-          <div className="closed surface">
+            </Closed>
             <Closed id="figures-requests" title="All speed figures" count="8 cases">
               <FigureTable
                 label="Requests per second"
@@ -210,7 +159,9 @@ export default function Benchmarks() {
               soon as it has its answer.
             </p>
           </header>
-          <div className="chooser surface">
+          <div className="closed surface">
+            <Closed id="choose-memory" title="Choose a test and see all four servers" count="6 tests">
+          <div className="chooser">
             <Choices
               choices={[
                 {
@@ -257,7 +208,7 @@ export default function Benchmarks() {
               ))}
             </div>
           </div>
-          <div className="closed surface">
+            </Closed>
             <Closed id="figures-memory" title="All memory figures, in MiB" count="8 cases">
               <FigureTable
                 label="Memory in MiB"
@@ -389,9 +340,7 @@ export default function Benchmarks() {
                 <a href={repo + "/blob/main/bench/README.md#https-on-one-small-server"}>preparation</a>. The build of
                 Pitu is the file <code>pitu-main</code>.
               </p>
-              <Code>
-                <code>{commands}</code>
-              </Code>
+              <Commands components={{ pre: Code }} />
             </Closed>
           </div>
           <div className="links">

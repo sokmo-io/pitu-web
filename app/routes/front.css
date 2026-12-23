@@ -431,8 +431,9 @@
   line-height: 1.85;
   overflow: hidden;
 }
-.wire-text pre span {
-  display: block;
+.wire-text pre .line {
+  display: inline-block;
+  width: 100%;
   padding-inline: 14px;
 }
 .home .wire-app {
@@ -448,19 +449,13 @@
 .wire-app span {
   color: var(--ink);
 }
-.wire-text .bad {
-  color: var(--warn);
+/* The two lengths that do not fit together, and the answer to them */
+.request .line:nth-child(n + 3),
+.answer .line:first-child {
   background: color-mix(in srgb, var(--warn) 11%, transparent);
 }
-.wire-text .answer {
-  color: var(--muted);
-}
-.wire-text .answer b {
-  font-weight: 600;
-  color: var(--warn);
-}
 /* What is left of the height goes in equal parts between the request, the answer and the rest. */
-.wire-text > pre + *,
+.wire-text > .wire + *,
 .wire-text > .wire-app + .wire-head {
   margin-top: auto;
 }
@@ -906,7 +901,7 @@
   font-weight: 600;
   color: var(--ink);
 }
-.home .mistake {
+.mistake {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -914,11 +909,14 @@
   margin-top: 28px;
   font-size: 15px;
 }
-.mistake code {
+.mistake pre {
+  min-width: 0;
   padding: 8px 14px;
   border-radius: 10px;
   font-size: 13.5px;
-  color: var(--warn);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--ink);
   background: color-mix(in srgb, var(--warn) 9%, transparent);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--warn) 22%, transparent);
 }
@@ -1150,111 +1148,6 @@
   color: var(--quiet);
 }
 
-/* Roadmap */
-.phases {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-}
-.phase a {
-  display: block;
-  height: 100%;
-  padding-right: 22px;
-  line-height: 1.45;
-}
-.phase-line {
-  position: relative;
-  display: block;
-  height: 34px;
-  margin-right: -22px;
-}
-.phase-line::before,
-.phase-line i {
-  content: "";
-  position: absolute;
-  top: 15px;
-  left: 0;
-  height: 4px;
-}
-.phase-line::before {
-  right: 0;
-  background: var(--line);
-}
-.phase:last-child .phase-line::before {
-  right: 22px;
-  border-radius: 0 2px 2px 0;
-}
-.phase-line i {
-  left: 34px;
-  max-width: calc(100% - 34px);
-  background: var(--brand);
-  border-radius: 0 2px 2px 0;
-}
-.phase-line b {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  font: 600 14px/1 var(--mono);
-  color: var(--quiet);
-  background: var(--raised);
-  box-shadow:
-    inset 0 0 0 1.5px var(--line),
-    0 0 0 6px var(--bg);
-}
-.phase.done b {
-  color: var(--on-action);
-  background: var(--action);
-}
-.phase.now b {
-  color: var(--accent);
-  background: color-mix(in srgb, var(--brand) 14%, var(--bg));
-  box-shadow:
-    inset 0 0 0 2px var(--accent),
-    0 0 0 6px var(--bg),
-    0 0 34px 4px color-mix(in srgb, var(--brand) 46%, transparent);
-}
-.phase-title {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 4px 9px;
-  margin-top: 18px;
-}
-.phase-title strong {
-  font-size: 18px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  transition: color var(--quick) ease;
-}
-.phase-now {
-  padding: 2px 9px;
-  border-radius: 7px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--on-action);
-  background: var(--action);
-}
-.phase-goal,
-.phase-count {
-  text-wrap: balance;
-  display: block;
-  font-size: 15px;
-  color: var(--muted);
-}
-.phase-goal {
-  margin-top: 4px;
-}
-.phase-count {
-  margin-top: 10px;
-  font-size: 14px;
-  color: var(--quiet);
-}
-.phase.now .phase-count {
-  color: var(--ink);
-}
-
 /* Try it */
 .start {
   display: grid;
@@ -1322,9 +1215,6 @@
   color: var(--quiet);
 }
 @media (hover: hover) and (pointer: fine) {
-  .phase a:hover strong {
-    color: var(--accent);
-  }
   :is(.help, .planned-laravel) a:hover {
     border-color: var(--accent);
   }
@@ -1650,11 +1540,11 @@
     animation: enter var(--move) var(--ease);
   }
 
-  .home .mistake {
+  .mistake {
     margin-top: 16px;
     font-size: 14px;
   }
-  .mistake code {
+  .mistake pre {
     font-size: 12.5px;
     line-height: 1.6;
   }
@@ -1766,58 +1656,6 @@
     font-size: 14px;
   }
 
-  /* The line of the roadmap goes down. */
-  .phases {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .phase a {
-    display: grid;
-    grid-template-columns: 34px minmax(0, 1fr);
-    column-gap: 16px;
-    padding: 0 0 14px;
-  }
-  .phase-line {
-    grid-row: 1 / 4;
-    height: calc(100% + 14px);
-    margin: 0;
-  }
-  .phase:last-child .phase-line {
-    height: 34px;
-  }
-  .phase-line::before {
-    inset: 0 auto 0 15px;
-    width: 4px;
-    height: 100%;
-  }
-  .phase-line i {
-    display: none;
-  }
-  .phase.done .phase-line::before {
-    background: var(--brand);
-  }
-  .phase-title {
-    margin-top: 4px;
-  }
-  .phase a {
-    grid-template-columns: 34px minmax(0, 1fr) auto;
-    min-height: 58px;
-  }
-  .phase-count {
-    grid-area: 1 / 3;
-    margin-top: 7px;
-  }
-  .phase-goal {
-    grid-column: 2 / -1;
-    margin-top: 2px;
-    font-size: 14px;
-  }
-  .phase-count span {
-    display: none;
-  }
-  .phase.later .phase-goal {
-    display: none;
-  }
-
   .start {
     grid-template-columns: minmax(0, 1fr);
     gap: 10px;
@@ -1898,5 +1736,10 @@
   }
   .home .number {
     font-size: 36px;
+  }
+}
+@media (prefers-color-scheme: light) {
+  .wire-text pre {
+    background: var(--raised);
   }
 }
