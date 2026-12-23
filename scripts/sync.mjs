@@ -4,6 +4,7 @@
 import { execFileSync } from "node:child_process";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, posix } from "node:path";
+import { must, section, table } from "./document.mjs";
 
 const [repo, ref = "HEAD"] = process.argv.slice(2);
 if (!repo) throw new Error("Usage: npm run sync -- <path to the Pitu repository> [git ref]");
@@ -22,24 +23,6 @@ function write(file, content) {
 }
 const json = (file, value) => write(join(out, file), JSON.stringify(value, null, 2) + "\n");
 
-function must(value, what) {
-  if (!value || value.length === 0) throw new Error(`Cannot find ${what}. Did the document change?`);
-  return value;
-}
-/** The text under a heading, up to the next heading of the same or a higher level. */
-function section(source, heading) {
-  const level = heading.match(/^#+/)[0].length;
-  const lines = source.split("\n");
-  const start = lines.indexOf(heading);
-  must(start >= 0, `the heading "${heading}"`);
-  const end = lines.findIndex((l, i) => i > start && new RegExp(`^#{1,${level}} `).test(l));
-  return lines.slice(start + 1, end < 0 ? undefined : end).join("\n");
-}
-const cells = (line) => line.split("|").slice(1, -1).map((c) => c.trim());
-function table(source, what) {
-  const rows = must(source.split("\n").filter((l) => l.startsWith("|")), `the table in ${what}`);
-  return { head: cells(rows[0]), rows: rows.slice(2).map(cells) };
-}
 const plain = (md) => md.replace(/\[([^\]]+)\]\([^)]*\)/g, "$1").replace(/[`*]/g, "");
 const link = (md) => md.match(/\[([^\]]+)\]\(([^)]+)\)/)?.slice(1);
 
@@ -75,6 +58,11 @@ for (const file of files) write(join(out, file), read(file));
 const date = git("show", "-s", "--format=%cs", commit).toString().trim();
 json("docs.json", { commit, date, groups });
 json("tree.json", tree); // Used by the build to check links, never sent to the browser.
+
+// The machine and the versions of the run on the Benchmarks page.
+const common = section(text("docs/research/engine-prototypes.md"), "### Four servers in one run");
+const machines = must(common.match(/bench\/results\/[\w-]+/), "the raw output of the common run")[0] + "/machines.txt";
+write(join(out, machines), read(machines));
 
 // Facts on the front page.
 const readme = text("README.md");
@@ -114,6 +102,18 @@ const example = must(section(text("docs/configuration.md"), "## Sites").match(/^
 const heads = [2, 3, 4, 5, 8, 9].map((n) => example.split("\n")[n].split(" ")[0]).join(" ");
 must(heads === "host aliases redirect_from port host port" || null, "the lines of the example that the home page lights");
 write(join(out, "example.md"), example + "\n");
+
+// The commands under "Try it" on the front page are those of the guide.
+const guide = text("docs/getting-started.md");
+const step = (heading, language) =>
+  must(section(guide, heading).match(new RegExp("^```" + language + "\\n([\\s\\S]*?)```$", "m")), `the block of "${heading}"`)[1].trimEnd();
+json("start.json", {
+  build: step("## 1. Build it", "sh"),
+  app: step("## 2. Start an application", "sh"),
+  site: step("## 3. Describe the site", "toml"),
+  serve: must(step("## 4. Serve it", "console").match(/^\$ (.+)$/m), "the command that serves")[1],
+  ask: must(section(guide, "## 4. Serve it").match(/^\| `(curl [^`]+)`/m), "the first request")[1],
+});
 
 // The logo and the banner.
 for (const [from, to] of [

@@ -1,4 +1,4 @@
-import type { ComponentProps } from "react";
+import { ViewTransition, type ComponentProps } from "react";
 import { MDXProvider } from "@mdx-js/react";
 import { Link, NavLink, Outlet, useLocation, useMatches } from "react-router";
 import { Code } from "~/components/code";
@@ -138,11 +138,13 @@ export default function Docs() {
               </nav>
             </details>
           )}
-          <article key={file} className={page ? undefined : "docs-index"}>
-            <MDXProvider components={components}>
-              <Outlet />
-            </MDXProvider>
-          </article>
+          <ViewTransition key={file} update="none">
+            <article className={page ? undefined : "docs-index"}>
+              <MDXProvider components={components}>
+                <Outlet />
+              </MDXProvider>
+            </article>
+          </ViewTransition>
           <p className="source">
             From{" "}
             <a href={`${repo}/blob/${commit}/${file}`}>

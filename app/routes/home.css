@@ -1,17 +1,17 @@
-.home h1,
-.home h2 {
+/* Shared by the front page, the Benchmarks page, the speed page and the page for a missing address. */
+.home :is(h1, h2) {
   font-weight: 640;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.038em;
 }
 .home h1 {
-  font-size: clamp(40px, 5.4vw, 72px);
+  font-size: clamp(42px, 5.2vw, 70px);
   line-height: 1.03;
 }
 .home h1 span {
   color: var(--quiet);
 }
 .home h2 {
-  font-size: clamp(28px, 3.2vw, 42px);
+  font-size: clamp(28px, 3.1vw, 42px);
   line-height: 1.1;
 }
 .home h3,
@@ -29,10 +29,11 @@
   font-size: clamp(18px, 1.6vw, 20px);
   line-height: 1.55;
 }
-.home :is(p, li, dd) a:not(.button, .text-link, .phases a) {
+.home :is(p, dd) a:not(.button, .text-link, .source) {
   text-decoration: underline;
   text-underline-offset: 4px;
   text-decoration-color: var(--quiet);
+  transition: text-decoration-color var(--quick) ease;
 }
 .mono {
   font-family: var(--mono);
@@ -41,7 +42,7 @@
   color: var(--quiet);
 }
 
-/* Each section: a rule, a heading beside its introduction, then the matter itself. */
+/* Each section: a heading beside its introduction, then the matter itself. Both begin at the same height. */
 .block {
   padding-top: clamp(64px, 6.4vw, 92px);
 }
@@ -49,7 +50,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 16px 7%;
-  align-items: end;
+  align-items: start;
   padding-top: 28px;
   border-top: 1px solid var(--line);
   margin-bottom: clamp(28px, 3vw, 40px);
@@ -65,162 +66,6 @@
 }
 .text-link svg {
   margin-left: 6px;
-}
-
-/* Opening */
-.intro {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.16fr);
-  gap: 40px 5%;
-  align-items: center;
-  padding-top: clamp(32px, 3.4vw, 52px);
-}
-.intro .lede {
-  margin: 26px 0 14px;
-}
-.home .warning {
-  color: var(--warn);
-  border-left: 2px solid;
-  padding-left: 14px;
-  margin-top: 20px;
-}
-
-/* The floor plan: walls, light on the floor, doors with the arc of their swing. */
-.plan svg {
-  width: 100%;
-  height: auto;
-  display: block;
-}
-.plan .plan-small {
-  display: none;
-}
-.plan text {
-  letter-spacing: 0;
-}
-.plan figcaption {
-  margin-top: 16px;
-  padding-left: 18%;
-  font-size: 14px;
-  line-height: 1.5;
-  color: var(--quiet);
-}
-.wall {
-  fill: var(--wall);
-}
-.light {
-  fill: var(--light);
-}
-.window rect {
-  fill: var(--bg);
-  stroke: var(--wall);
-}
-.window path,
-.swing,
-.plan-route {
-  fill: none;
-  stroke: var(--wall);
-}
-.front-door .swing {
-  stroke: color-mix(in srgb, var(--brand) 60%, var(--bg));
-}
-.plan-route {
-  stroke: color-mix(in srgb, var(--brand) 55%, var(--bg));
-  stroke-width: 1.25;
-}
-.plan-leaf {
-  stroke: var(--ink);
-  stroke-width: 2.5;
-  stroke-linecap: round;
-}
-.front-door .plan-leaf {
-  stroke: var(--brand);
-  stroke-width: 5;
-}
-.hinge {
-  fill: var(--ink);
-}
-.front-door .hinge {
-  fill: var(--bg);
-  stroke: var(--brand);
-  stroke-width: 2;
-}
-.room-name {
-  fill: var(--ink);
-  font-family: var(--mono);
-}
-.room-port {
-  fill: var(--muted);
-}
-.arrived,
-.walker {
-  fill: var(--brand);
-}
-.walker {
-  opacity: 0;
-  offset-rotate: 0deg;
-}
-/* Opens once when the page loads. The drawing without motion is the last frame. */
-@media (prefers-reduced-motion: no-preference) {
-  .plan-leaf {
-    animation: open-door 0.7s cubic-bezier(0.77, 0, 0.175, 1) var(--at) backwards;
-  }
-  .plan .light {
-    animation: appear 0.5s ease-out var(--at) backwards;
-  }
-  .walker {
-    animation: travel 0.95s cubic-bezier(0.45, 0.05, 0.55, 0.95) var(--at) both;
-  }
-  .arrived {
-    animation: appear 0.16s ease-out var(--at) backwards;
-  }
-}
-@keyframes open-door {
-  from {
-    transform: rotate(var(--closed));
-  }
-}
-
-/* Where it stands */
-.standing {
-  display: grid;
-  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.35fr) minmax(0, 1fr);
-  gap: 24px 5%;
-  margin-top: clamp(40px, 4.5vw, 64px);
-  padding-top: 24px;
-  border-top: 1px solid var(--line);
-}
-.home .standing h2 {
-  font-size: 20px;
-  letter-spacing: -0.025em;
-}
-.home .standing p {
-  margin-top: 6px;
-  font-size: 14px;
-  color: var(--quiet);
-}
-.home .standing h3 {
-  font-size: 14px;
-  font-weight: 500;
-  letter-spacing: 0;
-  color: var(--quiet);
-  margin-bottom: 10px;
-}
-.standing ul {
-  display: grid;
-  gap: 8px;
-}
-.standing li {
-  display: grid;
-  grid-template-columns: 20px 1fr;
-  gap: 10px;
-  line-height: 1.45;
-}
-.standing .standing-next {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  color: var(--muted);
-}
-.standing .mark {
-  margin-top: 1.5px;
 }
 
 /* Yes, partly, no and planned differ in shape, not only in colour. */
@@ -253,486 +98,7 @@
 .mark.planned .sign {
   stroke: var(--accent);
 }
-.intro .actions {
-  margin-top: 30px;
-}
-/* Release switch */
-.switch {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 40px 7%;
-  align-items: center;
-}
-.switch-steps {
-  counter-reset: step;
-  display: grid;
-  gap: 26px;
-}
-.switch-steps li {
-  counter-increment: step;
-  position: relative;
-  padding-left: 46px;
-}
-.switch-steps li::before {
-  content: counter(step);
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 26px;
-  height: 26px;
-  border: 1px solid var(--accent);
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  font: 600 13px/1 var(--mono);
-  color: var(--accent);
-}
-.switch-steps p {
-  margin-top: 4px;
-}
-.fails {
-  margin-top: 28px;
-  padding: 18px 0 0 46px;
-  border-top: 1px solid var(--edge);
-}
-.fails strong {
-  color: var(--ink);
-  font-weight: 600;
-}
-.switch-drawing {
-  max-width: 450px;
-  width: 100%;
-  margin-inline: auto;
-}
-.switch-drawing svg[role="img"] {
-  width: 100%;
-  height: auto;
-  display: block;
-  overflow: visible;
-}
-.switch-drawing text {
-  fill: var(--ink);
-  font-size: 13px;
-  letter-spacing: 0;
-}
-.switch-drawing .label,
-.switch-drawing .mono {
-  fill: var(--muted);
-}
-.switch-drawing .mono {
-  font-size: 12.5px;
-}
-.switch-drawing :is(.end, .route) {
-  text-anchor: end;
-}
-.switch-drawing .route {
-  fill: var(--accent);
-}
-.switch-drawing .name {
-  font-weight: 600;
-}
-.switch-drawing .state {
-  fill: var(--muted);
-  font-size: 13px;
-}
-.switch-drawing .state.live {
-  fill: var(--accent);
-}
-.wire path {
-  fill: none;
-  stroke: var(--line);
-  stroke-width: 1.5;
-}
-.switch-drawing rect {
-  fill: var(--panel);
-  stroke: var(--line);
-}
-.switch-drawing rect.pitu {
-  fill: color-mix(in srgb, var(--bg) 90%, var(--brand));
-  stroke: color-mix(in srgb, var(--bg) 35%, var(--brand));
-}
-.switch-drawing rect.active {
-  stroke: color-mix(in srgb, var(--bg) 35%, var(--brand));
-}
-.switch-drawing rect.track {
-  fill: var(--line);
-  stroke: none;
-}
-.switch-drawing rect.track-fill {
-  fill: var(--quiet);
-  stroke: none;
-  transform-box: fill-box;
-  transform-origin: left;
-}
-.leaf {
-  stroke: var(--brand);
-  stroke-width: 4;
-  stroke-linecap: round;
-  transform-origin: 180px 148px;
-}
-.pivot {
-  fill: var(--bg);
-  stroke: var(--brand);
-  stroke-width: 2;
-}
-.badge circle {
-  fill: var(--bg);
-  stroke: var(--accent);
-}
-.switch-drawing .badge text {
-  fill: var(--accent);
-  font: 600 13px/1 var(--mono);
-}
-.dot {
-  fill: var(--brand);
-}
-.probe {
-  fill: var(--bg);
-  stroke: var(--accent);
-  stroke-width: 2;
-}
-.dot,
-.probe {
-  opacity: 0;
-  offset-rotate: 0deg;
-}
-.to-old {
-  offset-path: path("M180 26V148L90 204V222");
-}
-.to-new,
-.probe.public {
-  offset-path: path("M180 26V148L270 204V222");
-}
-.probe {
-  offset-path: path("M180 148L270 204V222");
-}
-.switch-drawing :is(.off, .mid) {
-  opacity: 0;
-}
-.switch-drawing figcaption {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  min-height: 44px;
-  margin-top: 10px;
-  font-size: 14px;
-  color: var(--quiet);
-}
-.replay {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  padding-inline: 12px;
-  margin-right: -12px;
-  color: var(--accent);
-  font-weight: 550;
-}
 
-/* "armed" holds the first frame until the drawing is in view, "play" runs it once. */
-:is(.armed, .play) .dot {
-  animation: travel 0.8s cubic-bezier(0.45, 0.05, 0.55, 0.95) both;
-}
-:is(.armed, .play) .probe {
-  animation: there-and-back 0.9s cubic-bezier(0.45, 0.05, 0.55, 0.95) both;
-}
-:is(.armed, .play) .leaf {
-  animation: swing 0.34s cubic-bezier(0.77, 0, 0.175, 1) both;
-}
-:is(.armed, .play) .on {
-  animation: appear 0.16s ease-out both;
-}
-:is(.armed, .play) .off {
-  animation: vanish var(--for) linear both;
-  animation-timing-function: steps(1, end);
-}
-:is(.armed, .play) .mid {
-  animation: between var(--for) linear both;
-}
-:is(.armed, .play) .track-fill {
-  animation: fill var(--for) linear both;
-}
-:is(.armed, .play) :is(.dot, .probe, .leaf, .on, .off, .mid, .track-fill) {
-  animation-delay: var(--at);
-}
-.armed * {
-  animation-play-state: paused !important;
-}
-@keyframes travel {
-  from {
-    offset-distance: 0%;
-    opacity: 0;
-  }
-  12%,
-  88% {
-    opacity: 1;
-  }
-  to {
-    offset-distance: 100%;
-    opacity: 0;
-  }
-}
-@keyframes there-and-back {
-  from {
-    offset-distance: 0%;
-    opacity: 0;
-  }
-  12%,
-  88% {
-    opacity: 1;
-  }
-  50% {
-    offset-distance: 100%;
-  }
-  to {
-    offset-distance: 0%;
-    opacity: 0;
-  }
-}
-@keyframes swing {
-  from {
-    transform: rotate(116.2deg);
-  }
-}
-@keyframes appear {
-  from {
-    opacity: 0;
-  }
-}
-@keyframes vanish {
-  from {
-    opacity: 1;
-  }
-  to {
-    opacity: 0;
-  }
-}
-@keyframes between {
-  from,
-  to {
-    opacity: 0;
-  }
-  4%,
-  96% {
-    opacity: 1;
-  }
-}
-@keyframes fill {
-  from {
-    transform: scaleX(0);
-  }
-}
-@media (prefers-reduced-motion: reduce), (scripting: none) {
-  .replay {
-    display: none;
-  }
-}
-
-/* Configuration: the request that is pointed at, or else the chosen one, lights its way and its lines. */
-.config {
-  display: grid;
-  grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.4fr);
-  gap: 36px 6%;
-  align-items: start;
-}
-.file > .mono {
-  display: block;
-  font-size: 14px;
-  line-height: 26px;
-  color: var(--quiet);
-  margin-bottom: 12px;
-}
-.file .line {
-  display: inline-block;
-  width: 100%;
-  margin-left: -12px;
-  padding-left: 12px;
-  border-radius: 3px;
-  background: color-mix(in srgb, var(--brand) calc(var(--on, 0) * 20%), transparent);
-  box-shadow: inset 2px 0 color-mix(in srgb, var(--brand) calc(var(--on, 0) * 100%), transparent);
-  transition:
-    background-color 160ms ease,
-    box-shadow 160ms ease;
-}
-.file .line:nth-child(2) {
-  --on: var(--l2);
-}
-.file .line:nth-child(3) {
-  --on: var(--l3);
-}
-.file .line:nth-child(4) {
-  --on: var(--l4);
-}
-.file .line:nth-child(5) {
-  --on: var(--l5);
-}
-.file .line:nth-child(8) {
-  --on: var(--l8);
-}
-.file .line:nth-child(9) {
-  --on: var(--l9);
-}
-.config:is(:not(:has(label:hover)):has([data-request="0"] :checked), :has([data-request="0"]:hover)) {
-  --h0: 1;
-  --a0: 1;
-  --l2: 1;
-  --l5: 1;
-}
-.config:is(:not(:has(label:hover)):has([data-request="1"] :checked), :has([data-request="1"]:hover)) {
-  --h1: 1;
-  --a0: 1;
-  --l3: 1;
-  --l5: 1;
-}
-.config:is(:not(:has(label:hover)):has([data-request="2"] :checked), :has([data-request="2"]:hover)) {
-  --h2: 1;
-  --a1: 1;
-  --l2: 1;
-  --l4: 1;
-}
-.config:is(:not(:has(label:hover)):has([data-request="3"] :checked), :has([data-request="3"]:hover)) {
-  --h3: 1;
-  --a2: 1;
-  --l8: 1;
-  --l9: 1;
-}
-.config:is(:not(:has(label:hover)):has([data-request="4"] :checked), :has([data-request="4"]:hover)) {
-  --h4: 1;
-  --a3: 1;
-}
-.routing {
-  display: grid;
-  grid-template-columns: max-content minmax(14px, 1fr) 12px minmax(14px, 1fr) minmax(0, max-content);
-  row-gap: 12px;
-  min-width: 0;
-}
-.routing legend {
-  position: absolute;
-  clip-path: inset(50%);
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-}
-.routing-head {
-  font-size: 14px;
-  line-height: 26px;
-  color: var(--quiet);
-}
-.routing-logo {
-  grid-column: 2 / 5;
-  justify-self: center;
-}
-.hosts {
-  grid-column: 1;
-  display: grid;
-  grid-template-rows: repeat(5, 52px);
-}
-.hosts label {
-  position: relative;
-  display: grid;
-  grid-template-columns: 1fr 11px;
-  gap: 12px;
-  align-items: center;
-  font-size: 14px;
-  cursor: pointer;
-  color: var(--muted);
-  margin-inline: -10px -8px;
-  padding-inline: 10px 8px;
-  border-radius: 6px;
-}
-.hosts label:has(:focus-visible) {
-  outline: 2px solid var(--accent);
-  outline-offset: -3px;
-}
-.hosts input {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  cursor: pointer;
-}
-.hosts i {
-  width: 11px;
-  height: 11px;
-  border: 1.5px solid var(--quiet);
-  border-radius: 50%;
-}
-.hosts label:has(:checked) {
-  color: var(--ink);
-}
-.hosts label:has(:checked) i {
-  border-color: var(--brand);
-  background: var(--brand);
-}
-.wires {
-  position: relative;
-  height: 260px;
-}
-.wires svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-.wires path {
-  fill: none;
-  stroke: var(--line);
-  stroke-width: 1.5;
-  vector-effect: non-scaling-stroke;
-}
-.wires .lit path {
-  stroke: var(--brand);
-  stroke-width: 2.5;
-}
-.wires .lit {
-  opacity: var(--lit);
-  clip-path: inset(0 calc((1 - var(--lit)) * 100%) 0 0);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .wires .lit {
-    transition: clip-path calc(var(--lit) * 160ms) linear;
-  }
-  .wires-a .lit {
-    transition-delay: calc(var(--lit) * 140ms);
-  }
-}
-/* A wall with one opening. */
-.routing-wall {
-  position: relative;
-  background: linear-gradient(var(--wall) 0 106px, transparent 106px 154px, var(--wall) 154px);
-}
-.routing-wall::after {
-  content: "";
-  position: absolute;
-  inset: 129px 0 auto;
-  height: 2.5px;
-  background: var(--brand);
-}
-.routing-answers {
-  display: grid;
-  grid-template-rows: repeat(4, 1fr);
-  align-items: center;
-}
-.routing-answers li {
-  padding: 7px 14px;
-  border: 1px solid transparent;
-  border-left: 1px solid;
-  border-color: transparent transparent transparent
-    color-mix(in srgb, var(--brand) calc(var(--lit) * 100%), var(--line));
-  font-size: 14px;
-  line-height: 1.35;
-  color: var(--muted);
-}
-.routing-answers .app {
-  background: color-mix(in srgb, var(--brand) calc(var(--lit) * 10%), var(--panel));
-  border-color: color-mix(in srgb, var(--brand) calc(var(--lit) * 100%), var(--line));
-  border-radius: 8px;
-}
-.routing-answers strong {
-  display: block;
-  font-weight: 600;
-  color: var(--ink);
-}
 /* Tables */
 .home table {
   width: 100%;
@@ -762,94 +128,20 @@
   padding-bottom: 10px;
   border-color: var(--line);
 }
-
-/* What it adds: three drawings */
-.additions {
+.table-scroll {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+.cell {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 40px 5%;
+  grid-template-columns: 20px minmax(0, 1fr);
+  gap: 10px;
 }
-.additions svg {
-  width: 100%;
-  max-width: 400px;
-  height: auto;
-  display: block;
-  margin-bottom: 26px;
-}
-.additions text {
-  fill: var(--muted);
-  font-size: 13px;
-  letter-spacing: 0;
-}
-.additions .strong {
-  fill: var(--ink);
-  font-weight: 600;
-}
-.additions .code-text {
-  fill: var(--ink);
-  font-family: var(--mono);
-  font-size: 12.8px;
-}
-.additions :is(.thin, .hollow, .passes, .stopped, .cross, .tally) {
-  fill: none;
-  stroke: var(--wall);
-  stroke-width: 1.5;
-}
-.additions .hollow.accent {
-  stroke: var(--brand);
-}
-.additions .solid {
-  fill: var(--brand);
-}
-.additions .solid.old {
-  fill: var(--wall);
-}
-.additions .ticked circle {
-  fill: var(--bg);
-  stroke: var(--brand);
-  stroke-width: 1.5;
-}
-.additions .ticked path {
-  fill: none;
-  stroke: var(--accent);
-  stroke-width: 1.75;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.additions .passes {
-  stroke: var(--brand);
-}
-.additions .stopped {
-  stroke: var(--quiet);
-}
-.additions .cross {
-  stroke: var(--warn);
-  stroke-width: 2;
-  stroke-linecap: round;
-}
-.additions .tally {
-  stroke: var(--brand);
-  stroke-width: 1.75;
-  stroke-linecap: round;
-}
-.additions p {
-  margin-top: 6px;
-}
-.issues {
-  display: inline-flex;
-  gap: 8px;
-}
-.where {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 10px;
-  font-size: 15px;
-}
-.home .where {
-  color: var(--quiet);
+.cell .mark {
+  margin-top: 1.5px;
 }
 
-/* A ruled list, on the speed page */
+/* A ruled list, on the speed page and the Benchmarks page */
 .ruled > div {
   display: grid;
   grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr) 130px;
@@ -864,208 +156,16 @@
   color: var(--muted);
   line-height: 1.55;
 }
-.ruled .where {
+.where {
   display: flex;
   flex-wrap: wrap;
   gap: 0 10px;
   justify-content: end;
   align-content: start;
   font-size: 15px;
+}
+.home .where {
   color: var(--quiet);
-}
-.table-scroll {
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-}
-.home .compare {
-  margin-top: 56px;
-}
-.compare caption {
-  text-align: left;
-  font-size: 18px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  padding-bottom: 22px;
-}
-.compare :is(td, thead th:not(:first-child)) {
-  width: 20%;
-}
-.cell {
-  display: grid;
-  grid-template-columns: 20px minmax(0, 1fr);
-  gap: 10px;
-}
-.cell .mark {
-  margin-top: 1.5px;
-}
-.compare td:last-child {
-  color: var(--ink);
-}
-.unchecked {
-  color: var(--quiet);
-  margin-left: 2px;
-}
-.legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 24px;
-  margin-top: 18px;
-  font-size: 14px;
-  color: var(--quiet);
-}
-.legend li {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.legend .mark {
-  width: 16px;
-  height: 16px;
-}
-
-/* Roadmap */
-.phases {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-}
-.phases a {
-  display: block;
-  height: 100%;
-  padding-right: 18px;
-}
-.phase-door {
-  display: block;
-  width: 96px;
-  height: 149px;
-  overflow: visible;
-}
-/* The floor that the doors stand on is one line through all phases. */
-.phases li {
-  position: relative;
-}
-.phases li::before {
-  content: "";
-  position: absolute;
-  inset: 124px 0 auto;
-  height: 1px;
-  background: var(--wall);
-}
-.phases a {
-  position: relative;
-}
-.phase-door .light {
-  fill: color-mix(in srgb, var(--brand) 26%, var(--bg));
-}
-.phase-door .frame {
-  fill: none;
-  stroke: var(--wall);
-  stroke-width: 2;
-}
-.phase-door .panel {
-  fill: var(--raised);
-  stroke: var(--quiet);
-  stroke-width: 1.5;
-  stroke-linejoin: round;
-}
-.phase-door:is(.open, .ajar) .panel {
-  stroke: var(--brand);
-}
-.phase-door .handle {
-  stroke: var(--ink);
-  stroke-width: 2;
-  stroke-linecap: round;
-}
-.phase-leaf {
-  transform-origin: 10px 0;
-}
-.phase-leaf path {
-  vector-effect: non-scaling-stroke;
-}
-:is(.armed, .play) .phase-leaf {
-  animation: unfold 0.7s cubic-bezier(0.77, 0, 0.175, 1) var(--at) backwards;
-}
-:is(.armed, .play) .phase-door .light {
-  animation: appear 0.5s ease-out calc(var(--at) + 0.2s) backwards;
-}
-@keyframes unfold {
-  from {
-    transform: scaleX(var(--from));
-  }
-}
-.phase-text {
-  display: block;
-  margin-top: 16px;
-  line-height: 1.45;
-}
-.phase-text > * {
-  display: block;
-}
-.phases strong {
-  font-size: 18px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-}
-.phases strong .mono {
-  color: var(--accent);
-  margin-right: 5px;
-}
-.phase-goal {
-  color: var(--muted);
-  font-size: 15px;
-  margin-top: 4px;
-}
-.phase-state {
-  font-size: 15px;
-  margin: 12px 0 10px;
-}
-.phase-count {
-  margin-top: 8px;
-  font-size: 14px;
-  color: var(--quiet);
-}
-/* One mark for each piece of work, with the slant of the logo. */
-.phases .ticks {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  padding-left: 2px;
-}
-.ticks i {
-  width: 7px;
-  height: 16px;
-  transform: skewX(-10deg);
-  background: var(--line);
-}
-.ticks .done {
-  background: var(--brand);
-}
-@media (hover: hover) and (pointer: fine) {
-  .phases a:hover strong {
-    color: var(--accent);
-  }
-  .home :is(p, li, dd) a:not(.button, .text-link, .phases a):hover {
-    text-decoration-color: var(--accent);
-  }
-}
-
-/* Follow */
-.follow {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 16px 7%;
-  align-items: center;
-  padding-block: 28px clamp(56px, 6.4vw, 92px);
-  border-top: 1px solid var(--line);
-}
-.follow ul {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0 20px;
-}
-.follow a {
-  display: inline-block;
-  padding-block: 10px;
-  font-weight: 550;
 }
 
 .missing {
@@ -1079,28 +179,32 @@
   margin-top: 30px;
 }
 
-@media (max-width: 1000px) {
-  .intro,
-  .config {
-    grid-template-columns: minmax(0, 1fr);
+@media (hover: hover) and (pointer: fine) {
+  .home :is(p, dd) a:not(.button, .text-link, .source):hover {
+    text-decoration-color: var(--accent);
+  }
+}
+@media (pointer: coarse), (max-width: 900px) {
+  .where a {
+    display: inline-block;
+    padding-block: 12px;
+    margin-block: -12px;
   }
 }
 @media (max-width: 760px) {
+  .block {
+    padding-top: 40px;
+  }
   .block > header {
     grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
     padding-top: 22px;
-  }
-  .switch-steps li,
-  .fails {
-    padding-left: 40px;
-  }
-  .fails {
-    padding-left: 0;
+    margin-bottom: 22px;
   }
   .ruled > div {
     grid-template-columns: minmax(0, 1fr);
   }
-  .ruled .where {
+  .where {
     justify-content: start;
   }
   /* The name of a row goes above its values, so no column is out of sight. */
@@ -1140,237 +244,5 @@
     width: auto;
     border: 0;
     padding-right: 0;
-  }
-}
-
-@media (pointer: coarse), (max-width: 900px) {
-  .where a,
-  .home .standing p a,
-  .legend a {
-    display: inline-block;
-    padding-block: 12px;
-    margin-block: -12px;
-  }
-}
-
-
-@media (max-width: 1000px) {
-  .switch {
-    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-    gap: 24px 5%;
-  }
-  .compare .cell {
-    gap: 8px;
-    font-size: 15px;
-  }
-  .home .compare :is(th, td) {
-    padding-right: 10px;
-  }
-  .plan {
-    max-width: 580px;
-    width: 100%;
-    margin-inline: auto;
-  }
-  /* The three drawings stay beside each other, so their text stays readable. The next one looks in from the right. */
-  .additions {
-    grid-template-columns: repeat(3, clamp(288px, 82vw, 340px));
-    gap: 24px;
-    margin-inline: -6.18%;
-    padding: 4px 6.18%;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    scroll-padding-inline: 5.5vw;
-    overscroll-behavior-x: contain;
-  }
-  .additions li {
-    scroll-snap-align: start;
-  }
-  .additions svg {
-    margin-bottom: 14px;
-  }
-  .standing {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  }
-  .standing > div:first-child {
-    grid-column: 1 / -1;
-  }
-}
-@media (max-width: 760px) {
-  .block {
-    padding-top: 40px;
-  }
-  .block > header {
-    gap: 10px;
-    margin-bottom: 22px;
-  }
-  .standing {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 20px;
-    padding-top: 20px;
-  }
-  .switch {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 22px;
-  }
-  .switch-steps {
-    gap: 12px;
-  }
-  .switch-steps p {
-    margin-top: 0;
-  }
-  .fails {
-    margin-top: 18px;
-    padding-top: 14px;
-  }
-  .config {
-    gap: 24px;
-  }
-  .hosts label {
-    font-size: 13px;
-    gap: 6px;
-  }
-  .routing-answers li {
-    padding: 6px 0 6px 10px;
-    font-size: 13px;
-  }
-  .home .compare {
-    margin-top: 34px;
-  }
-  .compare caption {
-    padding-bottom: 14px;
-  }
-  /* A matrix: each mark stands above its words. */
-  .compare :is(td, thead th:not(:first-child)) {
-    width: 21.5%;
-  }
-  .home .compare :is(th, td) {
-    padding: 9px 2px 9px 0;
-  }
-  /* Wide enough for "Experimental". */
-  .home .compare :is(td, thead th):nth-child(2) {
-    width: 24.5%;
-    padding-right: 8px;
-  }
-  .home .compare thead th {
-    padding-top: 0;
-    vertical-align: bottom;
-  }
-  .compare tbody th {
-    font-size: 14px;
-  }
-  .home .compare tbody th {
-    padding-right: 12px;
-  }
-  .compare .cell {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 3px;
-    font-size: 12px;
-    line-height: 1.3;
-  }
-  .compare .cell .mark {
-    margin: 0;
-  }
-  .legend {
-    gap: 6px 16px;
-  }
-  .hosts {
-    grid-template-rows: repeat(5, 46px);
-  }
-  .wires {
-    height: 230px;
-  }
-  .routing-wall {
-    background: linear-gradient(var(--wall) 0 93px, transparent 93px 137px, var(--wall) 137px);
-  }
-  .routing-wall::after {
-    top: 114px;
-  }
-  /* The doors stand under each other, each with its text beside it. */
-  .phases {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 14px;
-  }
-  .phases li::before {
-    inset: 71px 0 auto;
-    width: 56px;
-  }
-  .phases a {
-    display: grid;
-    grid-template-columns: 56px minmax(0, 1fr);
-    gap: 18px;
-    padding: 0;
-  }
-  .phase-door {
-    width: 56px;
-    height: 86px;
-  }
-  .phase-text {
-    margin-top: 0;
-  }
-  .phase-goal {
-    margin-top: 0;
-  }
-  .phase-state {
-    display: inline;
-    margin: 0;
-  }
-  .phase-count {
-    display: inline;
-    margin: 0;
-  }
-  .phase-count::before {
-    content: "· ";
-  }
-  .phases .ticks {
-    margin-top: 6px;
-  }
-  .follow {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 8px;
-    padding-block: 22px 44px;
-  }
-  .phase-text {
-    display: flex;
-    flex-wrap: wrap;
-    align-content: start;
-    column-gap: 6px;
-  }
-  .phase-text > :is(strong, .phase-goal, .ticks) {
-    width: 100%;
-  }
-  .phases .ticks {
-    order: 1;
-  }
-}
-@media (max-width: 560px) {
-  .plan .plan-large {
-    display: none;
-  }
-  .plan .plan-small {
-    display: block;
-  }
-  .plan figcaption {
-    padding-left: 0;
-    margin-top: 12px;
-  }
-}
-@media (max-width: 359px) {
-  .intro .button {
-    font-size: 15px;
-    padding-inline: 10px;
-    white-space: nowrap;
-  }
-  .hosts label,
-  .routing-answers li {
-    font-size: 12px;
-  }
-}
-@media (width < 420px) {
-  .intro .actions {
-    flex-direction: row;
-    flex-wrap: nowrap;
-  }
-  .intro .primary {
-    flex: 1;
   }
 }

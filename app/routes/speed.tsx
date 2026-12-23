@@ -85,8 +85,9 @@ export default function Speed() {
             HTTP/1.1.
           </p>
           <p>
-            These are figures of a small prototype of Pitu’s engine, not of Pitu itself. Pitu got HTTPS after these runs and has not been measured with it yet.
-            Measured on {longDate(run.date)} with load from a second machine.
+            These are figures of a small prototype of Pitu’s engine, not of Pitu itself. They were measured on{" "}
+            {longDate(run.date)} with load from a second machine. Pitu itself has been measured over HTTPS since then:
+            see <Link to="/benchmarks">Benchmarks</Link>.
           </p>
         </div>
 

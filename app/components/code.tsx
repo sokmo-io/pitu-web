@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Icon } from "./icons";
 
-export function Code({ children }: { children?: ReactNode }) {
+export function Code({ children, label = "Copy code" }: { children?: ReactNode; label?: string }) {
   const pre = useRef<HTMLPreElement>(null);
   const [status, setStatus] = useState("");
   useEffect(() => {
@@ -36,7 +36,7 @@ export function Code({ children }: { children?: ReactNode }) {
       <pre ref={pre} tabIndex={0}>
         {children}
       </pre>
-      <button type="button" aria-label="Copy code" title="Copy code" onClick={copy}>
+      <button type="button" aria-label={label} title={label} onClick={copy}>
         <Icon name={status === "Copied" ? "check" : "copy"} size={16} />
       </button>
       <span role="status">{status}</span>

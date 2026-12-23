@@ -108,14 +108,14 @@ function Sheet({ label, children }: { label: string; children: ReactNode }) {
 }
 
 const sections = [
-  ["switch", "Release switch"],
+  ["works", "Features"],
   ["configuration", "Configuration"],
   ["roadmap", "Roadmap"],
 ];
 
 function MenuGroups({ current }: { current: string }) {
   const groups: [string, [string, string][]][] = [
-    ["Pitu", [...sections.map(([id, title]): [string, string] => ["/#" + id, title]), ["/speed", "Speed"]]],
+    ["Pitu", [...sections.map(([id, title]): [string, string] => ["/#" + id, title]), ["/benchmarks", "Benchmarks"]]],
     [
       "Documentation",
       [
@@ -201,7 +201,7 @@ export function Header({ sidebar }: { sidebar?: ReactNode }) {
           {title}
         </a>
       ))}
-      <NavLink to="/speed">Speed</NavLink>
+      <NavLink to="/benchmarks">Benchmarks</NavLink>
       <Link to="/docs">Docs</Link>
     </nav>
   );

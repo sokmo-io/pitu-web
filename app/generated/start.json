@@ -1,0 +1,7 @@
+{
+  "build": "git clone https://github.com/sokmo-io/pitu.git\ncd pitu\ncargo build --locked -p pitu",
+  "app": "python3 -m http.server 8001 --bind 127.0.0.1",
+  "site": "[[sites]]\nhost = \"example.com\"\naliases = [\"example.org\"]\nredirect_from = [\"www.example.com\"]\nport = 8001",
+  "serve": "target/debug/pitu --serve pitu.toml --listen 127.0.0.1:8080",
+  "ask": "curl -i -H 'Host: example.com' http://127.0.0.1:8080/"
+}
