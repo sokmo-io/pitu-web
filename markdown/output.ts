@@ -28,4 +28,4 @@ export const output: LanguageRegistration = {
 };
 
 /** Every language a block may have. A block with another one, or with none, stops the build instead of being plain. */
-export const languages = ["sh", "toml", "json", "http"] as const;
+export const languages = ["rust", "sh", "toml", "json", "http"] as const;

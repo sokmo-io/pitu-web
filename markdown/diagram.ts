@@ -57,6 +57,8 @@ interface Node {
   title: string;
   detail?: string;
   group?: string;
+  /** Written in braces: a question with more than one way on. */
+  question?: boolean;
 }
 interface Edge {
   from: string;
@@ -65,18 +67,136 @@ interface Edge {
   planned: boolean;
 }
 
-/** `flowchart LR`: one chain of nodes, with at most one source and one end beside it. */
+/** The wide and the tall picture have the same words, so a list says them once for everybody who cannot see them. */
+function connections(nodes: Map<string, Node>, edges: Edge[]): Element {
+  const seen = new Set<string>();
+  const name = (id: string) => {
+    const { title, detail } = nodes.get(id)!;
+    if (!detail || seen.has(id)) return title;
+    seen.add(id);
+    return `${title} (${detail})`;
+  };
+  return el("ul", css("steps-list"), ...edges.map((e) => step(name(e.from), name(e.to), e.label ?? "goes on")));
+}
+
+const longest = (id: string, edges: Edge[]): string[] => {
+  const tails = edges.filter((e) => e.from === id).map((e) => longest(e.to, edges));
+  return [id, ...tails.reduce((a, b) => (b.length > a.length ? b : a), [])];
+};
+const longestOf = (ids: string[], edges: Edge[]) =>
+  ids.map((id) => longest(id, edges)).reduce((a, b) => (b.length > a.length ? b : a));
+
+/** One chain of nodes, one way back to an earlier one, and at most one node beside it. */
+function loop(nodes: Map<string, Node>, edges: Edge[], back: Edge): Element[] {
+  const chain = longestOf(
+    [...nodes.keys()],
+    edges.filter((e) => e !== back),
+  );
+  const beside = [...nodes.keys()].filter((id) => !chain.includes(id));
+  const side = edges.find((e) => beside.includes(e.to));
+  if (beside.length > 1 || beside.length !== (side ? 1 : 0) || edges.length !== chain.length + beside.length)
+    throw new Error("Mermaid: a loop of another shape. Extend markdown/diagram.ts.");
+  const place = (id: string) => chain.indexOf(id);
+  const card = (id: string, x: number, y: number, width: number, height: number) => {
+    const { title, detail, question } = nodes.get(id)!;
+    const middle = y + height / 2;
+    return el(
+      "g",
+      css("box"),
+      box(x, y, width, height, "card", question ? height / 2 : 11),
+      write([title], x + width / 2, detail ? middle - 4 : middle + 5, "title"),
+      ...(detail ? [write([detail], x + width / 2, middle + 14, "detail")] : []),
+    );
+  };
+  const h = 58;
+
+  // Wide: from left to right, with the way back above.
+  const top = 46;
+  const low = top + h + 46;
+  const sizes = new Map(
+    [...nodes.values()].map((o) => [
+      o.id,
+      Math.max(wide(o.title, 13.5), wide(o.detail ?? "", 12.5), 48) + (o.question ? 44 : 26),
+    ]),
+  );
+  const xs: number[] = [];
+  let x = 1;
+  const label = (i: number) => edges.find((e) => e.from === chain[i] && e.to === chain[i + 1])?.label;
+  chain.forEach((id, i) => {
+    xs.push(x);
+    x += sizes.get(id)! + (label(i) ? 56 : 34);
+  });
+  const width = xs.at(-1)! + sizes.get(chain.at(-1)!)! + 1;
+  const middle = (id: string) => xs[place(id)] + sizes.get(id)! / 2;
+  const [a, b] = [middle(back.from), middle(back.to)];
+  const row: Element[] = [
+    path(`M${n(a)} ${top}V26Q${n(a)} 14 ${n(a - 12)} 14H${n(b + 12)}Q${n(b)} 14 ${n(b)} 26V${top - 3}`, "line"),
+    head(b, top - 1, "down"),
+    write([back.label ?? ""], a + 9, 32, "label", "start"),
+  ];
+  for (let i = 0; i + 1 < chain.length; i++) {
+    const from = xs[i] + sizes.get(chain[i])!;
+    row.push(path(`M${n(from)} ${top + h / 2}H${n(xs[i + 1] - 3)}`, "line"), head(xs[i + 1] - 1, top + h / 2, "right"));
+    if (label(i)) row.push(write([label(i)!], (from + xs[i + 1]) / 2 - 2, top + h / 2 - 9, "label"));
+  }
+  if (side) {
+    const at = middle(side.from);
+    row.push(
+      path(`M${n(at)} ${top + h}V${low - 3}`, "line"),
+      head(at, low - 1, "down"),
+      write([side.label ?? ""], at + 9, top + h + 27, "label", "start"),
+      card(side.to, at - sizes.get(side.to)! / 2, low, sizes.get(side.to)!, h),
+    );
+  }
+  row.push(...chain.map((id, i) => card(id, xs[i], top, sizes.get(id)!, h)));
+
+  // Narrow: from top to bottom, with the way back at the left.
+  const nw = 142;
+  const nx = 30;
+  const gap = 34;
+  const ys = chain.map((_, i) => 1 + i * (h + gap));
+  const mid = nx + nw / 2;
+  const [c, d] = [ys[place(back.from)] + h / 2, ys[place(back.to)] + h / 2];
+  const tall: Element[] = [
+    path(`M${nx} ${c}H20Q8 ${c} 8 ${c - 12}V${d + 12}Q8 ${d} 20 ${d}H${nx - 3}`, "line"),
+    head(nx - 1, d, "right"),
+    write([back.label ?? ""], 14, c - 34, "label", "start"),
+  ];
+  for (let i = 0; i + 1 < chain.length; i++) {
+    tall.push(path(`M${mid} ${ys[i] + h}V${ys[i + 1] - 3}`, "line"), head(mid, ys[i + 1] - 1, "down"));
+    if (label(i)) tall.push(write([label(i)!], mid + 9, ys[i] + h + 20, "label", "start"));
+  }
+  if (side) {
+    const at = ys[place(side.from)] + h / 2;
+    tall.push(
+      path(`M${nx + nw} ${at}H209`, "line"),
+      head(211, at, "right"),
+      write([side.label ?? ""], nx + nw + 18, at - 9, "label"),
+      card(side.to, 212, at - h / 2, 73, h),
+    );
+  }
+  tall.push(...chain.map((id, i) => card(id, nx, ys[i], nw, h)));
+  return [
+    svg(width, (side ? low : top) + h + 1, "wide", ...row),
+    svg(286, ys.at(-1)! + h + 1, "tall", ...tall),
+    connections(nodes, edges),
+  ];
+}
+
+/** `flowchart LR`: one chain of nodes, with at most one source and one end beside it, or a loop. */
 function flowchart(lines: string[]): Element[] {
   const nodes = new Map<string, Node>();
   const edges: Edge[] = [];
   let group: { id: string; title: string } | undefined;
   let drawn: { id: string; title: string } | undefined;
   const node = (source: string) => {
-    const match = source.match(/^(\w+)(?:\["?(.+?)"?\])?$/);
+    const match = source.match(/^(\w+)(?:\["?(.+?)"?\]|\{"?(.+?)"?\})?$/);
     if (!match) throw new Error(`Mermaid: a node that the site cannot draw: ${source}`);
-    const [, id, label] = match;
+    const [, id, plain, question] = match;
+    const label = plain ?? question;
     const known = nodes.get(id) ?? { id, title: id };
     if (label) [known.title, known.detail] = label.split(/<br\s*\/?>/);
+    if (question) known.question = true;
     if (group && label) known.group = group.id;
     nodes.set(id, known);
     return id;
@@ -97,11 +217,10 @@ function flowchart(lines: string[]): Element[] {
         });
     }
   }
-  const longest = (id: string): string[] => {
-    const tails = edges.filter((e) => e.from === id).map((e) => longest(e.to));
-    return [id, ...tails.reduce((a, b) => (b.length > a.length ? b : a), [])];
-  };
-  const chain = [...nodes.keys()].map(longest).reduce((a, b) => (b.length > a.length ? b : a));
+  const order = [...nodes.keys()];
+  const back = edges.find((e) => !drawn && order.indexOf(e.to) < order.indexOf(e.from));
+  if (back) return loop(nodes, edges, back);
+  const chain = longestOf(order, edges);
   const beside = [...nodes.keys()].filter((id) => !chain.includes(id));
   const source = edges.filter((e) => beside.includes(e.from));
   const sink = edges.filter((e) => beside.includes(e.to));
@@ -207,17 +326,10 @@ function flowchart(lines: string[]): Element[] {
     card(outEdge.to, right, ys.at(-1)!, 113, h),
   );
 
-  const seen = new Set<string>();
-  const name = (id: string) => {
-    const { title, detail } = at(id);
-    if (!detail || seen.has(id)) return title;
-    seen.add(id);
-    return `${title} (${detail})`;
-  };
   return [
     svg(width, low + h + 1, "wide", ...wideChildren),
     svg(286, bottom, "tall", ...tall),
-    el("ul", css("steps-list"), ...edges.map((e) => step(name(e.from), name(e.to), e.label ?? "goes on"))),
+    connections(nodes, edges),
   ];
 }
 
