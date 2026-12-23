@@ -122,8 +122,8 @@ export default function Benchmarks() {
           <header>
             <h2>Requests per second</h2>
             <p>
-              How many requests each server answers when it works alone at full load. Every case ran several times, and
-              the bar shows the middle result. The table below has the lowest and the highest one too.
+              How many requests each server answers when it works alone at full load. Each bar is the middle of several
+              rounds. The percentage compares Pitu with nginx round by round, so it can differ a little from the bars.
             </p>
           </header>
           <div className="chooser surface">
@@ -174,7 +174,7 @@ export default function Benchmarks() {
                 first="Case"
                 rows={speed.map((c) => ({
                   name: c.title,
-                  note: `Pitu: ${c.pituOfNginx[0]}% of nginx (${c.pituOfNginx[1]} to ${c.pituOfNginx[2]})`,
+                  note: `Pitu round by round: ${c.pituOfNginx[0]}% of nginx (${c.pituOfNginx[1]} to ${c.pituOfNginx[2]})`,
                   better: "higher",
                   figures: c.requests,
                 }))}

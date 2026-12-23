@@ -77,7 +77,7 @@ export function speedVerdict({ pituOfNginx }: SpeedCase) {
     text:
       apart < level
         ? `The difference is ${apart}%, which is too small to count.`
-        : `Pitu answers ${apart}% ${middle > 100 ? "more" : "fewer"} requests than nginx.`,
+        : `Round by round, Pitu answers ${apart}% ${middle > 100 ? "more" : "fewer"} requests than nginx.`,
   };
 }
 
