@@ -378,6 +378,7 @@
   "docs/research/existing-servers.md",
   "docs/rfcs/0001-pitu.md",
   "docs/rfcs/0002-engine.md",
+  "docs/rfcs/0003-pitu-http.md",
   "docs/rfcs/0004-site-settings.md",
   "docs/roadmap.md",
   "examples/pitu.toml",

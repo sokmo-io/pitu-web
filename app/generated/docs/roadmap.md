@@ -47,6 +47,7 @@ The [phase 1 plan](plans/phase-1.md) describes each slice.
 - [ ] Moving a server from Caddy to Pitu and back ([#30](https://github.com/sokmo-io/pitu/issues/30))
 - [ ] Wildcard hosts, DNS-01 and uploaded certificates ([#31](https://github.com/sokmo-io/pitu/issues/31))
 - [ ] Files from the public directory ([#32](https://github.com/sokmo-io/pitu/issues/32))
+- [ ] PHP sites through PHP-FPM, built in ([#39](https://github.com/sokmo-io/pitu/issues/39))
 - [ ] Active health checks and a status page ([#33](https://github.com/sokmo-io/pitu/issues/33))
 - [ ] Custom redirects ([#34](https://github.com/sokmo-io/pitu/issues/34))
 - [ ] Load balancers and Unix sockets ([#35](https://github.com/sokmo-io/pitu/issues/35))
@@ -58,11 +59,11 @@ The [phase 1 plan](plans/phase-1.md) describes each slice.
 ## Phase 3: Beyond Caddy
 
 - [ ] Faster than nginx at proxying ([#9](https://github.com/sokmo-io/pitu/issues/9)). [So far](research/engine-prototypes.md#https-against-nginx-and-apache) with few connections, not with 1,000 over HTTP/2. A quiet HTTP/1.1 connection [needs less memory](research/engine-prototypes.md#quiet-connections-give-their-memory-back) than in nginx, one over HTTP/2 still needs more
+- [ ] `pitu-http`, an engine of our own that takes over from hyper [one part at a time](rfcs/0003-pitu-http.md), first the client that talks to the application ([#71](https://github.com/sokmo-io/pitu/issues/71))
 - [ ] Apache in the benchmarks, and a Benchmarks page on the website ([#68](https://github.com/sokmo-io/pitu/issues/68))
 - [ ] What nginx cannot do, or charges for ([#27](https://github.com/sokmo-io/pitu/issues/27))
 - [ ] Cached public responses, cleared by tag ([#51](https://github.com/sokmo-io/pitu/issues/51))
 - [ ] Numbers and controls for each site ([#38](https://github.com/sokmo-io/pitu/issues/38))
-- [ ] PHP sites through PHP-FPM ([#39](https://github.com/sokmo-io/pitu/issues/39))
 - [ ] Retries and buffering ([#40](https://github.com/sokmo-io/pitu/issues/40))
 - [ ] A second certificate issuer ([#41](https://github.com/sokmo-io/pitu/issues/41))
 - [ ] Memory limits under any load ([#42](https://github.com/sokmo-io/pitu/issues/42))

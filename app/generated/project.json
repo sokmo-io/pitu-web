@@ -5,6 +5,7 @@
     "HTTPS with automatic certificates over ACME HTTP-01, or with your own from disk. Both are replaced without closing connections.",
     "Request checks that refuse malformed or ambiguous requests, tested with hostile input and fuzzing in CI.",
     "A configuration check that names the line and column, and a reload that keeps connections open.",
+    "Quiet connections that give their memory back.",
     "Limits on size, time and connections, and requests that wait while an application restarts."
   ],
   "next": "Certificates over port 443 and release switches come next.",
@@ -54,6 +55,7 @@
       "state": "Planned",
       "hash": "#phase-2-sokmo-integration",
       "items": [
+        false,
         false,
         false,
         false,

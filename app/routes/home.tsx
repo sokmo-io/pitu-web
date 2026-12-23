@@ -49,9 +49,10 @@ const works = [
   ["HTTPS with automatic certificates", "Gets and renews HTTPS certificates by itself"],
   ["Request checks that refuse malformed", "Refuses malformed requests"],
   ["A configuration check that names the line", "Reloads its file with connections open"],
+  ["Quiet connections that give their memory back", "Gives memory back when a connection is quiet"],
   ["Limits on size, time and connections", "Limits size, time and connections"],
 ].map(([start, short], i) => {
-  if (!project.works[i]?.startsWith(start) || project.works.length !== 5)
+  if (!project.works[i]?.startsWith(start) || project.works.length !== 6)
     throw new Error("What works today has changed: " + project.works[i]);
   return short;
 });

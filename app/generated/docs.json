@@ -1,5 +1,5 @@
 {
-  "commit": "027cc5646649ec4e3cf6fea5c1f0c0d9ec319a0c",
+  "commit": "66e02e2172a78b6b0830fc7b40adb64016201fee",
   "date": "2026-12-23",
   "groups": [
     {
@@ -84,6 +84,13 @@
           "plan": false,
           "file": "docs/rfcs/0002-engine.md",
           "path": "/docs/rfcs/0002-engine"
+        },
+        {
+          "title": "RFC 0003",
+          "description": "How an engine of our own takes over, one part at a time",
+          "plan": false,
+          "file": "docs/rfcs/0003-pitu-http.md",
+          "path": "/docs/rfcs/0003-pitu-http"
         },
         {
           "title": "RFC 0004",
