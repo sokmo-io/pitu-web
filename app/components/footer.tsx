@@ -61,6 +61,10 @@ export function Footer() {
         </div>
         <div className="footer-bottom">
           <span>© 2026 Sokmo. MIT licence.</span>
+          <span className="footer-legal">
+            <a href="https://sokmo.io/privacy/">Privacy</a>
+            <a href="https://sokmo.io/terms/">Terms</a>
+          </span>
           <span>
             From commit <a href={`${repo}/commit/${commit}`}>{commit.slice(0, 7)}</a>, {longDate(date)}
           </span>
