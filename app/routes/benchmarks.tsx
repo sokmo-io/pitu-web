@@ -298,7 +298,7 @@ export default function Benchmarks() {
                 {run.runs.notCounted} of {run.runs.made} speed runs do not count, because other machines on the same
                 host took more than {run.runs.steal}% of the server’s processor. They are marked in the raw results.{" "}
                 {run.runs.http1} rounds count over HTTP/1.1, and {run.runs.http2} over HTTP/2. Memory and reloads have
-                three rounds.
+                three rounds. The memory for HTTP/1.1 with 100 KB and 1,000 connections comes from the speed runs.
               </dd>
             </div>
           </dl>
