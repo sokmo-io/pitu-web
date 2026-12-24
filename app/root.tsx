@@ -1,4 +1,4 @@
-import { ViewTransition } from "react";
+import { useLayoutEffect, ViewTransition } from "react";
 import { isRouteErrorResponse, Links, Meta, Outlet, Scripts, ScrollRestoration, useLocation } from "react-router";
 
 import type { Route } from "./+types/root";
@@ -35,6 +35,11 @@ export function Layout({ children }: { children: React.ReactNode }) {
 export default function App() {
   useSectionLinks();
   const { pathname } = useLocation();
+  // The build puts the styles of the first page into it (scripts/static.mjs). Each one leaves with its link.
+  useLayoutEffect(() => {
+    for (const style of document.querySelectorAll<HTMLStyleElement>("style[data-file]"))
+      if (!document.querySelector(`link[rel="stylesheet"][href="${style.dataset.file}"]`)) style.remove();
+  }, [pathname]);
   // The documents share one frame, and docs.tsx fades from one text to the next.
   const page = pathname.startsWith("/docs") ? "docs" : pathname;
   return (

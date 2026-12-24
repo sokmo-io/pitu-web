@@ -23,6 +23,19 @@ Cloudflare Pages builds `main` with `npm run build` and serves `build/client`. A
 the same headers in its own configuration. The build writes the script hashes of the content security policy into
 `build/client/_headers`.
 
+### While a new version is published
+
+For about a minute some machines of the host have the new version and others do not.
+
+- Every page has its styles in itself, so it never waits for a style file. `scripts/static.mjs` puts them there.
+- A build on Cloudflare Pages (`CF_PAGES`) brings back the scripts and styles of the version before from the live site, so
+  that a page that is still open finds them. `scripts/files.mjs` compares each file with its hash in `/files.json`. Files
+  stay for a day, or until the next version if that comes later. If the site does not answer, the build goes on without them.
+- `npm run build && npm run check:live` waits until the live site has every page and file of your commit. It only reads,
+  and after three minutes it stops and names what is missing. It sees the machines near you, not all of them.
+
+To try the second point: `KEEP_FROM=http://127.0.0.1:8851 npm run build`, with another version at that address.
+
 ## Licence
 
 [MIT](LICENSE).

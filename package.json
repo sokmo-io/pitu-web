@@ -9,9 +9,10 @@
     "dev": "react-router dev",
     "prebuild": "node scripts/benchmarks.mjs --check",
     "build": "react-router build",
-    "postbuild": "node scripts/static.mjs",
+    "postbuild": "node scripts/static.mjs && node scripts/files.mjs",
     "start": "node scripts/serve.mjs",
     "typecheck": "react-router typegen && tsc",
+    "check:live": "node scripts/check-live.mjs",
     "check:links": "python3 scripts/check_links.py"
   },
   "dependencies": {

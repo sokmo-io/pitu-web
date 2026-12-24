@@ -8,8 +8,25 @@ copyFileSync(join(root, "404/index.html"), join(root, "404.html"));
 rmSync(join(root, "404"), { recursive: true });
 const urls = [];
 const scripts = new Set();
+/**
+ * Puts the styles of a page into the page, so that its look never depends on a second file. The links stay for React,
+ * which looks for them, and `disabled` keeps the browser from loading them. root.tsx removes a style with its link.
+ */
+function withStyles(html, file) {
+  let found = 0;
+  const page = html.replace(/<link rel="stylesheet" href="(\/assets\/[\w.-]+\.css)"\/>/g, (link, href) => {
+    const css = readFileSync(join(root, href), "utf8").trim();
+    // Inside a page, an address in the file would start from the page, and this text would end the element.
+    if (/<\/style|@import|url\((?!["']?(?:data:|\/|#))/i.test(css)) throw new Error(`${href} cannot stand in a page`);
+    found++;
+    return `${link.slice(0, -2)} disabled=""/><style data-file="${href}">${css}</style>`;
+  });
+  if (!found || found !== html.match(/rel="stylesheet"/g).length) throw new Error(`${file} has a style link of a new form`);
+  return page;
+}
 for (const file of globSync("**/*.html", { cwd: root }).sort()) {
-  const html = readFileSync(join(root, file), "utf8");
+  const html = withStyles(readFileSync(join(root, file), "utf8"), file);
+  writeFileSync(join(root, file), html);
   if (file.endsWith("index.html")) {
     const dir = file.replace(/\/?index\.html$/, "");
     const path = dir ? "/" + dir + "/" : "/";
