@@ -73,11 +73,12 @@ const largest = find(
 const closed = table(reload, "the reloads");
 
 const versions = readFileSync(root + find(run, /(bench\/results\/[\w-]+)/, "the raw output")[0] + "/machines.txt", "utf8");
-const [made, notCounted, steal] = find(
+const [made, notCounted, onServer, steal, onLoad, loadSteal] = find(
   trust,
-  /(\d+) speed runs were made and (\d+) of them do not count, because other machines took more than ([\d.]+)% of the server's processor/,
-  "the runs that do not count",
+  /(\d+) speed runs were made and (\d+) of them do not count: in (\d+) other machines took more than ([\d.]+)% of the web server's processor, and in (\d+) more they took more than ([\d.]+)% of the load tool's/,
+  "the runs that do not count, with both limits",
 );
+if (Number(onServer) + Number(onLoad) !== Number(notCounted)) throw new Error("The two reasons do not add up to the runs that do not count");
 const [http1, http2] = find(speed, /(\w+) rounds over HTTP\/1\.1\. Over HTTP\/2 ([\w ]+),/, "the number of rounds");
 const [day, month, year] = find(run, /(\d+) (\w+) (\d{4}), on the server/, "the date");
 
@@ -85,7 +86,7 @@ const data = {
   from: { file: source, heading: heading.slice(4) },
   date: new Date(`${day} ${month} ${year} UTC`).toISOString().slice(0, 10),
   raw: find(run, /(bench\/results\/[\w-]+)/, "the raw output")[0],
-  runs: { made, notCounted, steal, http1, http2 },
+  runs: { made, notCounted, steal, loadSteal, http1, http2 },
   machine: {
     processors: find(versions, /^processors: (\d+)/m, "the processors")[0],
     memory: find(versions, /^memory: (\d+ MiB)/m, "the memory of the machine")[0],
