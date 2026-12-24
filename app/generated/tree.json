@@ -456,6 +456,7 @@
   "crates/pitu/src/server/secured.rs",
   "crates/pitu/src/server/tunnel.rs",
   "crates/pitu/src/server/visitor.rs",
+  "crates/pitu/src/server/visitor/http2.rs",
   "crates/pitu/src/streams.rs",
   "crates/pitu/src/tls.rs",
   "crates/pitu/src/watch.rs",
