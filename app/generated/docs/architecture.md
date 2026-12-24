@@ -121,6 +121,8 @@ keeps the certificate that it started with.
 - **Files.** A key that other users can use is refused. So is a pipe, a file above
   256 KiB, a key that does not belong to its certificate, and a key in the file with
   the certificate. The site then keeps the certificate that worked, or has no HTTPS.
+  A certificate outside its dates does not replace one that is valid. Without a valid
+  one it is used, so that the site does not go back to plain HTTP.
   The other sites do not notice. Messages name the file and the reason, and never
   repeat text from a file.
 - **Versions.** TLS 1.3 and 1.2, with the cipher suites of rustls. ALPN offers `h2`
@@ -236,8 +238,10 @@ HTTP/1.1 remembers nothing, so it needs no copy. A
 [test](../crates/pitu/tests/server/command.rs) watches the memory of the process.
 
 Pitu answers `Expect: 100-continue` itself, as soon as the application is reached,
-and does not pass it on. A `POST`, `PUT` or `PATCH` without a body gets
-`Content-Length: 0`, because some applications answer 411 without it.
+and does not pass it on. Over HTTP/2 only the own visitor engine sends the 100. hyper,
+the default, sends none there, and the visitor sends the body after a moment by itself.
+A `POST`, `PUT` or `PATCH` without a body gets `Content-Length: 0`, because some
+applications answer 411 without it.
 
 Trailers, the fields after a body, are dropped in both directions and over both
 protocols. They arrive when every decision has been made.
