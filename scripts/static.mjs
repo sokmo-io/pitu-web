@@ -24,8 +24,17 @@ function withStyles(html, file) {
   if (!found || found !== html.match(/rel="stylesheet"/g).length) throw new Error(`${file} has a style link of a new form`);
   return page;
 }
+/**
+ * Cloudflare replaces what looks like an email address with "[email protected]", also the example.com addresses that
+ * people copy from the documents. These comments stop it, and React passes over them.
+ */
+function withAddresses(html, file) {
+  const page = html.replace(/<body\b[^>]*>/, "$&<!--email_off-->").replace("</body>", "<!--/email_off--></body>");
+  if (page.split("email_off-->").length !== 3) throw new Error(`${file} has no body to mark`);
+  return page;
+}
 for (const file of globSync("**/*.html", { cwd: root }).sort()) {
-  const html = withStyles(readFileSync(join(root, file), "utf8"), file);
+  const html = withAddresses(withStyles(readFileSync(join(root, file), "utf8"), file), file);
   writeFileSync(join(root, file), html);
   if (file.endsWith("index.html")) {
     const dir = file.replace(/\/?index\.html$/, "");
