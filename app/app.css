@@ -711,6 +711,10 @@ dialog[data-closing] .sheet-content > nav > * {
   border-top: 1px solid var(--edge);
   font-size: 13px;
 }
+.footer-legal {
+  display: flex;
+  gap: 20px;
+}
 .footer-bottom a {
   text-decoration: underline;
   text-underline-offset: 3px;
