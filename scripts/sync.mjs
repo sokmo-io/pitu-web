@@ -38,6 +38,7 @@ must(
  * document itself limits what the index says, the sentence stands here, and the script stops when it is gone.
  */
 const limits = {
+  "docs/status.md": ["partly", "What Pitu does today, what it has to do before Sokmo recommends it"],
   "docs/architecture.md": ["partly", "The rest of this document describes the intended server."],
   "docs/benchmarks.md": ["plan", "Every Pitu figure below is a target until a published run says otherwise."],
 };
@@ -98,10 +99,10 @@ const machines = must(common.match(/bench\/results\/[\w-]+/), "the raw output of
 write(join(out, machines), read(machines));
 
 // Facts on the front page.
-const readme = text("README.md");
-const status = section(readme, "## Status");
+const state = text("docs/status.md");
+const status = section(state, "## Status");
 const roadmap = text("docs/roadmap.md");
-const compared = table(section(readme, "### Compared with other web servers"), "the comparison");
+const compared = table(section(state, "### Compared with other web servers"), "the comparison");
 const column = (name) => {
   const i = compared.head.findIndex((h) => h.startsWith(name));
   must(i >= 0, `the column ${name}`);

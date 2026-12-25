@@ -14,7 +14,7 @@ function stateOf(cell: string) {
   return state;
 }
 
-/** The README compares the goal of Pitu. This says which rows are there already, and why we may say so. */
+/** docs/status.md compares the goal of Pitu. This says which rows are there already, and why we may say so. */
 const now: Record<string, string | false> = {
   "Automatic HTTPS (ACME)": "HTTPS with automatic certificates",
   "HTTP/3": false,

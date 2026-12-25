@@ -407,6 +407,10 @@
   margin-block: 0.5em;
   padding-left: 4px;
 }
+/* The circle of a task stands in place of the dot. */
+.doc-text .task-list-item {
+  list-style: none;
+}
 .doc-text li::marker {
   color: var(--accent);
 }
@@ -531,6 +535,9 @@ kbd {
 }
 .docs .table-scroll code {
   overflow-wrap: break-word;
+}
+.docs .table-scroll table:has(th:nth-child(6)) :is(th, td) {
+  padding-inline: 12px;
 }
 .docs .table-scroll table:has(th:nth-child(4)) {
   min-width: 660px;

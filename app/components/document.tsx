@@ -349,6 +349,7 @@ export function DocBody({ children }: { children?: ReactNode }) {
 
 const signs: Record<string, string> = {
   "docs/getting-started.md": "M5 7l5 5-5 5M13 17h6",
+  "docs/status.md": "M4 6l2 2 3-3M4 16l2 2 3-3M13 7h7M13 17h7",
   "docs/configuration.md": "M6 3h8l4 4v14H6zM9 12h6M9 16h4",
   "docs/roadmap.md": "M3 12h4m4 0h2m4 0h4M9 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM15 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4z",
   "docs/plans/phase-1.md": "M4 5h16v4H4zM4 11h11v4H4zM4 17h7v3H4z",
