@@ -1,3 +1,5 @@
+@reference "../app.css";
+
 /* One colour for each server, on every chart and table. Neighbours stay apart for colour-blind readers. */
 :root {
   --server-pitu: var(--brand);
@@ -5,8 +7,8 @@
   --server-apache: #e76624;
   --server-caddy: #338ced;
 }
-@media (prefers-color-scheme: light) {
-  :root {
+:root {
+  @variant light {
     --server-nginx: #6a4ce2;
     --server-apache: #d9601f;
     --server-caddy: #257de0;
@@ -522,8 +524,8 @@
     forced-color-adjust: none;
   }
 }
-@media (prefers-color-scheme: light) {
-  .against-words > span {
+.against-words > span {
+  @variant light {
     background: color-mix(in srgb, var(--server) 90%, black);
   }
 }
