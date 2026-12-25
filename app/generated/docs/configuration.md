@@ -62,6 +62,10 @@ The table belongs to the `[[sites]]` entry above it.
 
 **Slow uploads.** A request body must arrive at 500 bytes per second or more. A client that falls behind, or stops, has 20 seconds before it gets 408. Time in which the application is slow to read does not count. Over HTTP/2, neither does time in which Pitu holds as much of all uploads on the connection as it can, because then the client may not send. If that lasts for `stream_idle_seconds`, the client gets 504 and not 408. This is not a setting.
 
+**Slow visitors.** While bytes of an answer wait for the visitor, at least 30,000 of them must leave in time. A browser over HTTP/2 says how much it still takes, and when it takes no more, the time is 60 seconds. When the connection itself takes no more, it is 180 seconds, because on a slow line what is already on its way has to arrive first. After that, Pitu gives the answer up: over HTTP/2 this answer alone, and the connection if the visitor holds up all of its answers or does not read at all. While the whole connection is held up, the time of a single answer runs at a tenth of its speed. So an answer that the visitor does not take ends after 10 minutes at the latest, also beside a slow download that goes on. With `visitor_engine = "pitu-http"`, the time of an answer that the visitor would take, and that only waits for its turn, stands still. Hyper does not tell Pitu which answers those are, so with `visitor_engine = "hyper"` they have 10 minutes for their 30,000 bytes too. With 100 pictures at once, that needs a line with at least 5 KB per second. Only time in which something waits for the visitor counts, so a quiet event stream and an application that is slow to answer have all of `stream_idle_seconds`. A WebSocket has that too, whoever is quiet. So a download that somebody pauses ends after one to four minutes if nothing else is on the connection, and the browser has to ask for the rest. This is not a setting. Pitu learns from the system how much has left. On Linux the system keeps about 128 KiB for each connection that it has not sent yet, so it reports that in small steps. But what is already on its way through the network counts only when the visitor's system confirms it. If a fast line suddenly drops to about 4 KB per second, with much on its way, that can take longer than the 180 seconds. Then the download ends although the visitor still reads.
+
+**An answer before the end of the request.** An application can answer while the client still sends. Pitu then passes on the rest of the body, for as long as the application takes some of it within `response_seconds`, or within `stream_idle_seconds` if that is less. After that Pitu closes the connection to the application. Pitu only sees that the application reads when the system has room for more, and that can be once for about 1 MB. So with a short limit, the application has to read at least that much in that time. Until then the request keeps its place in `max_connections`, also when the client has left. A client that sends the rest too slowly is cut off as for any other upload, and `idle_seconds` begins when the answer and the upload are both over. With `visitor_engine = "hyper"`, a request whose first bytes came together with the end of such an upload has `idle_seconds` until its next byte, and `header_seconds` from then on.
+
 ## Server
 
 The `[server]` table holds what Pitu needs before it knows the site.
@@ -77,7 +81,7 @@ max_connections = 10000
 | --- | --- | --- | --- | --- |
 | `http` | `["[::]:80"]` | 1 to 16 addresses | Where Pitu listens without TLS. `[::]` also accepts IPv4. | |
 | `https` | `["[::]:443"]` | 1 to 16 addresses | Where Pitu listens with TLS | |
-| `max_connections` | 10,000 | 1 to 1,000,000 | Client connections in total, and open requests in total | 503, and the connection closes. A connection above the cap on an `https` address closes without an answer. |
+| `max_connections` | 10,000 | 1 to 1,000,000 | Client connections in total, and open requests in total. A request is open until its answer and its body are both over, and a WebSocket until it ends. | 503, and the connection closes. A connection above the cap on an `https` address closes without an answer. |
 | `header_seconds` | 10 | 1 to 60 | Time to finish the TLS handshake, and then to send the request line and headers, each from the first byte | The connection closes |
 | `header_kib` | 32 | 8 to 256 | Size of the request line and headers together. There can be at most 100 headers. | 431 |
 | `idle_seconds` | 60 | 1 to 600 | Time a connection stays open without a request | The connection closes |
@@ -112,8 +116,11 @@ Your sites should work the same with both. These are the differences on purpose:
 | --- | --- | --- |
 | WebSockets | No: the application gets a normal request | Work, and close after `stream_idle_seconds` without a byte |
 | Unused connections to applications | `max_connections` for all cores together | An equal share of `max_connections` for each core, at least 4 |
-| Unused connections to a port that no site has any more | Close within 35 seconds | Close within 5 seconds after a reload |
-| After an answer to `HEAD`, or a 304, that names a length | The connection to the application is used again | The connection closes, because some applications send a body there by mistake |
+| Unused connections to a port that their site does not have any more | Close within 35 seconds | Close within 5 seconds after a reload |
+
+With both, a connection to an application serves one site only.
+
+With both, the connection to the application closes after an answer to `HEAD`, unless that says `Content-Length: 0`, and after a 204 or 304 that announces a body. Some applications send a body there by mistake, and it must not become the answer to the next request.
 
 When Pitu stops, an open WebSocket closes only at the end of the time that open requests get.
 
@@ -138,11 +145,11 @@ All limits in this file are the same with both. These are the differences on pur
 
 | | `"hyper"` | `"pitu-http"` |
 | --- | --- | --- |
-| A visitor who takes less than 30,000 bytes of a waiting answer in 60 seconds, as when somebody pauses a download | The answer ends after `stream_idle_seconds` without a byte | The answer ends after those 60 seconds, or after `stream_idle_seconds` without a byte if that is less |
 | The `priority` of a request, which browsers send | Ignored: open answers take turns | [Followed](rfcs/0005-http2-for-visitors.md#priorities) |
 | A malformed name or value of a header | The connection closes, with all its requests | Only that request ends |
 | A space at the start or end of a value | Accepted | That request ends |
 | An address that is not a path, such as `GET *` | 400 | That request ends |
+| A scheme other than `http` or `https` in a request that names its host only in `Host` | Accepted as if it were `https`, because the h2 library does not pass the scheme on | That request ends |
 | Many frames that do nothing, such as `PING` | Accepted | The connection closes after [1,000 of them](rfcs/0005-http2-for-visitors.md#limits), with 10 more for each second |
 
 WebSockets work over HTTP/1.1 with both engines, and over HTTP/2 with neither. Browsers open an HTTP/1.1 connection for them.
@@ -163,7 +170,7 @@ Pitu reads your files from `/var/lib/pitu/certs`. There is no key for this in th
 
 `<id>` is the `id` of the site, so it is the `host` if you did not set one: `example.com.crt` or `shop.crt`. Both files must be readable by the user that runs Pitu. Pitu refuses a key that any other user can read, write or run.
 
-One certificate should cover `host`, `aliases` and `redirect_from`. A name that it does not cover has no HTTPS, and the other names work.
+One certificate should cover `host`, `aliases` and `redirect_from`. A name that it does not cover has no HTTPS, and the other names work. If you replace a certificate with one for fewer names, Pitu keeps the earlier one for the other names until it ends, and tells you so at each reload. That only holds while Pitu runs, because it writes nothing into your folder: after a restart, only your files count.
 
 A problem with one site never stops the others. Pitu says what is wrong, and never shows what is in a file:
 
@@ -209,7 +216,7 @@ To try it, use `https://acme-staging-v02.api.letsencrypt.org/directory`. Its lim
 
 **When something fails.** Pitu tries again after 10 minutes, then waits twice as long each time, up to 6 hours, plus a random part of up to a quarter. If the issuer names a time, Pitu waits for that. The old certificate stays in use. An order that was open when Pitu stopped goes on after a restart, without the names that the issuer had refused by then. A reload tries failed sites again at once, if the last attempt is at least 15 minutes old.
 
-If the issuer refuses only some names, the others get a certificate. Pitu asks for the missing ones again after a day, or with the renewal if that comes first.
+If the issuer refuses only some names, the others get a certificate. Pitu asks for the missing ones again after a day, or with the renewal if that comes first. If a missing name still has an earlier certificate that ends within three days, Pitu asks more than once a day: after a quarter of the time that is left, plus a random part of up to a quarter of that, but at most once an hour. If the issuer names a time for a refused name, Pitu still orders the others in the same attempt. The next attempt for any name of the site waits until then, and if the issuer named several times, until the last of them.
 
 **How you learn of it.** Pitu writes one line for each new certificate and each failure:
 
@@ -244,11 +251,11 @@ Site shop: the certificate was not renewed (3 failures in a row): shop.example.c
 | `waiting` | A name has no certificate yet, and nothing failed |
 | `valid` | Every name has a certificate |
 | `retrying` | Something failed. There is time, and Pitu tries again. |
-| `failing` | Please look at it: three failures in a row, a failure with less than a quarter of the lifetime left (at most 21 days), or an expired certificate |
+| `failing` | Please look at it: three failures in a row, a failure with less than a quarter of the lifetime left (at most 21 days), a failure while a name of a site with a certificate has none, or an expired certificate |
 
-A site with your own files is not in this list.
+A site with your own files is not in this list. If an issuer refuses a name at a renewal, the name keeps the earlier certificate until that ends, also after a restart. The name is then still in `names`, `error` has the reason, and `expires_at` is the end of the certificate that ends first. If Pitu cannot save the earlier certificate, the log says so, and the name has no HTTPS after a restart.
 
-**The storage folder.** Pitu creates it for its own user alone, and only that user can read the files in it. A folder that was there before keeps its mode, so others may see the names at its top level. Pitu refuses a folder that others can write to. Keep it when you move or update the server: without it Pitu must order every certificate again, and Let's Encrypt allows only five a week for the same names. Two running Pitu processes must not share a folder. The files of a site that you remove stay.
+**The storage folder.** Pitu creates it for its own user alone, and only that user can read the files in it. A folder that was there before keeps its mode, so others may see the names at its top level. Pitu refuses a folder that others can write to. Keep it when you move or update the server: without it Pitu must order every certificate again, and Let's Encrypt allows only five a week for the same names. Two running Pitu processes must not share a folder. Certificates that a site still needs for refused names are in `earlier`. If Pitu cannot use that folder, it says so and gets certificates all the same. The files of a site that you remove stay.
 
 **Not possible yet:** port 443 for the check ([#14](https://github.com/sokmo-io/pitu/issues/14)), wildcard names ([#31](https://github.com/sokmo-io/pitu/issues/31)), and issuers that need an external account binding.
 
@@ -279,7 +286,8 @@ The check also looks at the [certificates](#https). It prints every problem with
 Send `SIGHUP` to load the file again. Pitu checks the whole file first, then changes all sites in one step.
 
 - Connections stay open, and a request that has started keeps its application.
-- A request that waits for a restart keeps waiting for the port it started with.
+- A request that waits for a restart keeps waiting for the port it started with. If another site gets that port, the request gets 502.
+- A site that keeps its `id` and its `port` keeps its connections to the application.
 - New limits apply from the next request on a connection. A request that has begun to arrive keeps its `header_seconds`, also behind one that is still open. Only if its first bytes came together with the request before it, its time starts after that answer, with the new limit. The new `idle_seconds` counts at the latest after the answer to the next one. `header_kib` applies to new connections, and to open ones over HTTP/1.1 at the latest after 250 ms without a request.
 - Pitu reads all certificates again. A new one counts for new connections, and open ones go on with the old one.
 - A new or changed site gets its certificate after the reload, without another signal.
