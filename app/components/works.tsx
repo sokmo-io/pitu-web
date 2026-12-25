@@ -186,7 +186,7 @@ function Restart() {
 }
 
 interface Work {
-  /** The start of the sentence in the README that this stands for. */
+  /** The start of the sentence in docs/status.md that this stands for. */
   readme: string;
   title: string;
   text: ReactNode;

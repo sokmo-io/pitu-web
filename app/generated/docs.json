@@ -1,5 +1,5 @@
 {
-  "commit": "d29420bcc31cbc17d71e64ae6d978020cdd680a2",
+  "commit": "0887d405331ff4a2b6fd9542967dd0e3fcf517ff",
   "date": "2026-12-25",
   "groups": [
     {
@@ -26,6 +26,14 @@
     {
       "title": "Follow it",
       "pages": [
+        {
+          "title": "Status and targets",
+          "description": "What works today, what Pitu must do before Sokmo recommends it, and a comparison with other servers",
+          "plan": false,
+          "kind": "partly",
+          "file": "docs/status.md",
+          "path": "/docs/status"
+        },
         {
           "title": "Roadmap",
           "description": "The phases, what is done, and the issue for each piece of work",
