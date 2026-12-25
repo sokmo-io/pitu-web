@@ -1,10 +1,10 @@
-import { useLayoutEffect, ViewTransition } from "react";
+import { useEffect, useLayoutEffect, ViewTransition } from "react";
 import { isRouteErrorResponse, Links, Meta, Outlet, Scripts, ScrollRestoration, useLocation } from "react-router";
 
 import type { Route } from "./+types/root";
 import "./app.css";
 import { useSectionLinks } from "./components/anchors";
-import firstTheme from "./first-theme.js?url&no-inline";
+import { followChoice, themeScript } from "./theme";
 
 export const meta: Route.MetaFunction = () => [{ title: "Pitu" }];
 
@@ -22,7 +22,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <Meta />
-        <script src={firstTheme} />
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         <Links />
       </head>
       <body>
@@ -36,6 +36,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
 export default function App() {
   useSectionLinks();
+  useEffect(followChoice, []);
   const { pathname } = useLocation();
   // The build puts the styles of the first page into it (scripts/static.mjs). Each one leaves with its link.
   useLayoutEffect(() => {
