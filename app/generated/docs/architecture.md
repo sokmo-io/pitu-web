@@ -65,7 +65,7 @@ does no input or output and does not depend on the engine.
 | A `Connection` header that names `Host`, `Content-Length` or `Transfer-Encoding` | 400 |
 | A target that is not a path or a full URL | 400 |
 | `CONNECT` | 501 |
-| A scheme other than `http` or `https`, or `https` on a connection without TLS | 400, 421 |
+| A scheme other than `http` or `https`, or `https` on a connection without TLS. `http` on a connection with TLS is accepted, because Pitu takes the scheme from the connection. Over HTTP/2 there is [one exception](configuration.md#the-engine-for-visitors) with hyper. | 400, 421 |
 | A well-formed host that no site uses | 421 |
 | A host that does not belong on [this TLS connection](#names-on-a-tls-connection) | 421 |
 | More than 100 headers. The parts of a split `Cookie` header count as one. | 431 |
@@ -84,9 +84,10 @@ plan records every case over [HTTP/1.1](plans/phase-1.md#raw-socket-cases) and
 For an accepted request, Pitu removes hop-by-hop headers and everything the
 client said about its own address, scheme or host. It then sets `Host`,
 `Forwarded` and `X-Forwarded-For`, `-Host`, `-Port` and `-Proto`. The host is
-sent in lower case without a final dot. Names with `_` in place of `-` are
-removed too, because an application that reads headers as CGI variables cannot
-tell them apart.
+sent in lower case without a final dot. Names with `_`, a dot or another sign in
+place of `-` are removed too, because an application that reads headers as CGI
+variables cannot tell them apart. So are `Remote-Addr`, `Https` and `Server-Port`,
+which some application servers take for facts about the connection.
 
 ### Limits
 
@@ -122,7 +123,14 @@ keeps the certificate that it started with.
   256 KiB, a key that does not belong to its certificate, and a key in the file with
   the certificate. The site then keeps the certificate that worked, or has no HTTPS.
   A certificate outside its dates does not replace one that is valid. Without a valid
-  one it is used, so that the site does not go back to plain HTTP.
+  one it is used, so that the site does not go back to plain HTTP. This is decided for
+  each name, so an earlier certificate that is still valid goes first for its names.
+  A name that a new certificate lacks keeps an earlier one that has it and is valid. If
+  there are several, it gets the one that lasts longest. A site has eight of them at most.
+  Each handshake checks the end of such an earlier one. After a restart, the saved ones also
+  work if the current file is missing or broken. A name that leaves the configuration
+  has no HTTPS any more. If it comes back, it can use an earlier automatic certificate of
+  the site while that is valid.
   The other sites do not notice. Messages name the file and the reason, and never
   repeat text from a file.
 - **Versions.** TLS 1.3 and 1.2, with the cipher suites of rustls. ALPN offers `h2`
@@ -167,7 +175,7 @@ more. Pitu holds little memory for them.
   built, and `_RJEM_MALLOC_CONF` changes it for one process.
 
 All limits go on while a connection rests. `idle_seconds` counts from the end of the last
-answer, a part of a TLS record is not a request and buys no time, and the first byte of a
+answer, or of its upload if that ends later, a part of a TLS record is not a request and buys no time, and the first byte of a
 request starts `header_seconds`. Pitu looks up that limit only when a head did not arrive
 in one piece. A head whose first bytes came together with the request before it counts from
 the end of that answer, with the limit of then. With hyper that can start 250 ms later,
@@ -208,22 +216,55 @@ passes, only that request is reset. These limits are for the
 | Data held for one request | 64 KiB of its body, and 64 KiB of its response |
 | Request bodies held for the connection | 1 MiB. While that is used up, no upload on it counts as slow. |
 | Headers of a request | `header_kib` |
+| Answers that wait for the client | At least 30,000 bytes in 60 seconds if a window is the reason, and in 180 seconds if the socket is. If the window of one request is the reason, that request ends, and otherwise the connection. Meanwhile the time of each single request goes on at a tenth of its speed. |
 | A head or another frame that is not complete, with no request open | `header_seconds` from its first byte. Only a head may take longer than `idle_seconds`, and its fourth byte tells what it is. |
-| Time without an open request | `idle_seconds`, as it is when the last one ends. A `PING` does not count as use. |
-| Requests that the client drops in a row | 200. Each complete one earns one back. |
+| Time without an open request | `idle_seconds`, as it is when the last one ends, with its upload and the last byte of its answer. A `PING` does not count as use. |
+| Requests that the client drops | A budget of 200 for the connection. Each one costs 1, and each complete answer of an application gives 1 back, up to 200. An answer of Pitu itself gives nothing back. When the budget is used up, Pitu starts no request of this connection. |
 | Requests that the client drops before Pitu has seen them | 20 |
 | Requests that break the rules of HTTP/2 | 100 |
 
-Before Pitu closes a connection it says so (`GOAWAY`) and waits 5 seconds, so that a
-request on its way is not lost.
+hyper passes a part of an answer on as soon as one byte of it may leave, and is done with
+the request after the last part. So [Pitu counts](../crates/pitu/src/parts.rs) what waits
+in hyper, and the place in `max_connections` is free only when nothing does. An answer
+whose rest has no room in the windows of the client also keeps its request open, so that
+the client can lose this one alone. An answer that had room and then waits, because the
+client made the windows smaller, has no request any more. The connection ends unless
+30,000 bytes of such answers leave in 60 seconds, whatever other answers do.
+
+After hyper, the bytes go through buffers of the connection: up to 16 KiB in hyper itself,
+and a batch of 16 KiB, which TLS holds after that. The next batch begins when TLS has none
+left. So up to 32 KiB of bodies can wait for a socket without a place, and the heads of up
+to 100 answers. That is for each connection, however many requests it had.
+
+An application can answer before it has the whole request. When such an answer is given up,
+[its upload ends too](../crates/pitu/src/parts.rs), or else hyper would keep the request.
+
+Bytes count as taken when the socket took them, not when TLS did. TLS keeps up to 64 KiB
+for a client who is behind, so Pitu [asks it](../crates/pitu/src/watch.rs) how much left.
+When the application has sent all of an answer, `stream_idle_seconds` is over for it, and
+only the time for 30,000 bytes counts. The time for the window of the connection stands
+still while the socket is full, because no window can open before the client has what waits
+there. The time of a single answer runs at a tenth of its speed while the socket is full or
+that window is used up. It may only wait for its turn, but an answer that nobody wants must
+not keep its place for as long as the client slowly takes another one. `pitu-http` knows
+the window of each answer, so there this is only for one whose own window is shut too. The
+time of the others stands still, and they end with the connection.
+
+Before Pitu closes a connection it says so (`GOAWAY`) and waits 5 seconds. A request that
+was on its way then is answered as usual. If the client dropped or held up too much, it is
+refused (`REFUSED_STREAM`), and no application sees it. So the client can safely send it
+again on another connection.
 
 With [`visitor_engine`](configuration.md#the-engine-for-visitors) `= "pitu-http"` these
 limits hold too, and [more](rfcs/0005-http2-for-visitors.md#limits) that hyper has no
 setting for. Then [one task](../crates/pitu/src/server/visitor/http2.rs) serves the
 connection with all of its requests, and one timer all limits on time. The upload of a
-request keeps its own pace, so a slow one still gets 408.
+request keeps its own pace, so a slow one still gets 408. If the client dropped or held up
+too much, the connection ends at once. Its `GOAWAY` names the last request that Pitu took,
+and the client can safely send later ones again.
 
-Connections to applications are separate for HTTP/1.1 and HTTP/2 clients. For HTTP/2
+Connections to applications are separate for each site, also when two sites have the same
+port. With hyper they are separate for HTTP/1.1 and HTTP/2 clients too. For HTTP/2
 they read at most 64 KiB at once, because one client can have 100 responses open. This
 is also the largest size for the headers of such a response.
 
@@ -280,9 +321,18 @@ lookup and without a lock.
   before Pitu uses it.
 - **Limits of the issuer.** Pauses [grow](configuration.md#automatic-certificates) and have
   a random part. Two certificates for the same names are at least a sixth of their
-  lifetime apart, at most six hours, whatever the clock or the issuer says. If the issuer
-  is busy, all sites wait. A renewal names the certificate that it replaces, which Let's
-  Encrypt does not count.
+  lifetime apart, at most six hours, whatever the clock or the issuer says. The clock can
+  go back, so a saved time counts as 30 hours away at most. If the issuer is busy, all
+  sites wait. A renewal names the certificate that it replaces, which Let's Encrypt does
+  not count.
+- **Names that were refused.** Before a certificate with fewer names replaces another one,
+  Pitu writes what the other names still need into `earlier`, together with what was
+  needed until then. For that moment there can be nine of them. When the new one has its
+  place, Pitu removes the rest from that file, so a crash at any point loses nothing. If
+  the file or its folder cannot be used, for example because other users can write to it,
+  Pitu saves nothing there and the log says so. The new certificate is used all the same,
+  and the other names keep theirs until a restart. As soon as one certificate covers all
+  names again, that file is deleted.
 - **Files.** Pitu creates folders with mode `0700` and files with `0600`. Each is written under
   another name, flushed and renamed. The names come from the `id` of a site and a hash of
   the directory address, and never from an answer.
@@ -349,19 +399,32 @@ Slots are atomic numbers, so every limit is exact for the whole process. Each
 number has its own cache line, so two cores do not slow each other down by
 changing different ones.
 
+- **Requests.** A request has its slot until its answer and its body are both over. An
+  application can answer an upload early and go on reading it, and both need their
+  sockets for as long as that takes. A WebSocket has the slot of its request.
 - **Connections to applications with hyper.** Each core keeps its own unused ones, at most
   30 seconds. A quiet site can thus have one unused connection for each core in
-  place of one. All together never pass `max_connections`. When a core needs a
-  slot, Pitu closes the connection that has been unused for the longest time, on
-  whichever core it is.
+  place of one. Every core can close those of the others.
 - **Connections to applications with `pitu-http`**, the default of
   [`application_client`](configuration.md#the-client-for-applications). A core never
-  looks at the connections of another one, so there is no lock. Each core keeps at
+  looks at the connections of another one, so keeping one needs no lock. Each core keeps at
   most its share of `max_connections` and never less than 4. If all cores together
   have too many, a core does not keep the next one, and closes some of its own at its
   check every 5 seconds. Until then there can be more than `max_connections`. The
   same check closes connections that were unused for 30 seconds, that the application
-  closed, and those to a port that no site has any more.
+  closed, and those to a port that their site does not have any more.
+- **Room for a new connection to an application.** It counts before Pitu opens it. If there
+  are more than `max_connections` then, or the system lets Pitu open no more files, Pitu
+  first closes the connection of this core that has been unused for the longest time. If
+  this core has none, it asks the others. A core that was asked is not asked again before it
+  answers, so many requests at once do not wake it each time, and a busy core keeps nobody
+  from the others. A request waits for them 50 ms at most, and not at all if no other core
+  can have an unused connection. If nobody made room, there is one more try to connect. All
+  of this together ends after `connect_seconds`, and then the client gets 502. A request on
+  a connection that was kept does none of this. One limit is known: with
+  `application_client = "hyper"`, the oldest unused connection can belong to a core that is
+  busy for long. Pitu waits 50 ms for it at each try, so the time can end although another
+  core has unused connections too.
 - **Turns with `pitu-http`.** Requests over HTTP/1.1 let the others that are ready go
   first, once before they are written to the application and once before the answer.
   So requests that arrive together leave together, and
