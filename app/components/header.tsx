@@ -3,6 +3,7 @@ import { NavLink, useLocation } from "react-router";
 import { Brand, Github, Icon } from "./icons";
 import { groups as library } from "~/docs/library";
 import { repo } from "~/seo";
+import { switchTheme } from "~/theme";
 
 // Two bars that turn into an X. The header shows it closed; the menu's own copy starts closed
 // and turns, so the button seems to morph in place.
@@ -12,6 +13,22 @@ function MenuIcon() {
       <i />
       <i />
     </span>
+  );
+}
+
+/** Shows the sun in the dark and the moon in the light. CSS decides which, so the first paint is right. */
+function ThemeSwitch() {
+  return (
+    <button type="button" className="theme-switch" onClick={switchTheme}>
+      <span className="only-dark">
+        <Icon name="sun" size={20} />
+        <span className="sr-only">Switch to light mode</span>
+      </span>
+      <span className="only-light">
+        <Icon name="moon" size={20} />
+        <span className="sr-only">Switch to dark mode</span>
+      </span>
+    </button>
   );
 }
 
@@ -83,6 +100,7 @@ function Sheet({ label, children }: { label: string; children: ReactNode }) {
           <div className="sheet-head">
             <div className="sheet-pad">
               <Brand />
+              <ThemeSwitch />
               <button type="button" className="sheet-close" aria-label="Close menu" onClick={closeAnimated}>
                 <MenuIcon />
               </button>
@@ -223,6 +241,7 @@ export function Header({ documents }: { documents?: boolean }) {
         <Brand />
         <span className="stage">In development</span>
         {links("Main")}
+        <ThemeSwitch />
         <a href={repo} className="repo-link header-gh" aria-label="Pitu on GitHub">
           <Github />
         </a>

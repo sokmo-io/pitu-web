@@ -1,5 +1,27 @@
 @import "tailwindcss";
 
+/* The theme of the device, until somebody chooses the other one (theme.ts). */
+@custom-variant light {
+  &:where([data-theme="light"], [data-theme="light"] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: light) {
+    &:where(:root:not([data-theme]), :root:not([data-theme]) *) {
+      @slot;
+    }
+  }
+}
+@custom-variant dark {
+  &:where([data-theme="dark"], [data-theme="dark"] *) {
+    @slot;
+  }
+  @media not (prefers-color-scheme: light) {
+    &:where(:root:not([data-theme]), :root:not([data-theme]) *) {
+      @slot;
+    }
+  }
+}
+
 :root {
   color-scheme: dark;
   --bg: #080a0c;
@@ -42,8 +64,8 @@
   color: var(--ink);
   -webkit-font-smoothing: antialiased;
 }
-@media (prefers-color-scheme: light) {
-  :root {
+:root {
+  @variant light {
     color-scheme: light;
     --bg: #fcfdfd;
     --panel: #f5f7f8;
@@ -666,6 +688,39 @@ dialog[data-closing] .sheet-content > nav > * {
   margin-left: auto;
 }
 
+.theme-switch {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+}
+.sheet-head .theme-switch {
+  margin-left: auto;
+}
+@media (hover: hover) and (pointer: fine) {
+  .theme-switch:hover {
+    color: var(--ink);
+  }
+}
+@media (scripting: none) {
+  .theme-switch {
+    display: none;
+  }
+}
+/* Things that belong to one theme only. */
+.only-light {
+  @variant dark {
+    display: none !important;
+  }
+}
+.only-dark {
+  @variant light {
+    display: none !important;
+  }
+}
+
 /* Footer */
 .site-footer {
   border-top: 1px solid var(--edge);
@@ -753,8 +808,8 @@ dialog[data-closing] .sheet-content > nav > * {
 pre span[style] {
   color: var(--shiki-dark);
 }
-@media (prefers-color-scheme: light) {
-  pre span[style] {
+pre span[style] {
+  @variant light {
     color: var(--shiki-light);
   }
 }
@@ -774,7 +829,12 @@ pre span[style] {
   white-space: nowrap;
 }
 .top .wrap > .header-gh {
-  margin-left: 0;
+  margin-left: -18px;
+}
+@media (max-width: 900px) {
+  .top .wrap > .header-gh {
+    margin-left: -12px;
+  }
 }
 @media (prefers-reduced-transparency: reduce) {
   .top {
@@ -791,7 +851,7 @@ pre span[style] {
     margin-left: auto;
   }
   .top .wrap > .header-gh {
-    margin-inline: 24px;
+    display: none;
   }
 }
 @media (width < 480px) {

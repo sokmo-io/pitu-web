@@ -1,3 +1,5 @@
+@reference "../app.css";
+
 /* The front page. One grid of 1160, gaps of 20, cards of radius 16 with content 24 from their edge. */
 .front {
   --pad: 24px;
@@ -933,8 +935,8 @@
     inset 0 1px var(--edge),
     inset 0 -1px var(--edge);
 }
-@media (prefers-color-scheme: light) {
-  .band {
+.band {
+  @variant light {
     --accent: #00604f;
   }
 }
@@ -1738,8 +1740,8 @@
     font-size: 36px;
   }
 }
-@media (prefers-color-scheme: light) {
-  .wire-text pre {
+.wire-text pre {
+  @variant light {
     background: var(--raised);
   }
 }
