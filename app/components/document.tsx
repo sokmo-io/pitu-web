@@ -1,17 +1,11 @@
-import { createContext, useContext, useEffect, useRef, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router";
-import { groups, type Page } from "~/docs/library";
-import { repo } from "~/seo";
+import type { Group, Page } from "~/docs/library";
 import { Icon } from "./icons";
 import { Mark } from "./marks";
 
-export interface Heading {
-  id: string;
-  label: string;
-  level: string;
-}
-/** The document that the parts below belong to. The list of documents has no page. */
-export const Shown = createContext<{ page?: Page; group?: string; headings: Heading[] }>({ headings: [] });
+/** The document that the parts below belong to. */
+export const Shown = createContext<{ page?: Page; group?: Group }>({});
 
 const kinds = {
   today: ["yes", "Works today"],
@@ -196,31 +190,77 @@ function Drawing({ art }: { art: Art }) {
   return <Percent {...art} />;
 }
 
+/** The pictures of the guides, by the name of the document. */
+const pictures = import.meta.glob<string>("~/docs/art/*.svg", { eager: true, query: "?raw", import: "default" });
+const picture = (page?: Page) => {
+  const name = page?.file.match(/^docs\/guides\/([\w-]+)\.md$/)?.[1];
+  return name && Object.entries(pictures).find(([file]) => file.endsWith(`/${name}.svg`))?.[1];
+};
+
+function CopyMarkdown({ path }: { path: string }) {
+  const [state, setState] = useState<"" | "done" | "failed">("");
+  useEffect(() => {
+    if (!state) return;
+    const timeout = window.setTimeout(() => setState(""), 2200);
+    return () => clearTimeout(timeout);
+  }, [state]);
+  async function copy() {
+    const text = fetch(path + ".md").then((response) => {
+      if (!response.ok) throw new Error();
+      return response.text();
+    });
+    try {
+      // Safari copies only when the text is promised during the click.
+      await navigator.clipboard.write([
+        new ClipboardItem({ "text/plain": text.then((markdown) => new Blob([markdown], { type: "text/plain" })) }),
+      ]);
+      setState("done");
+    } catch {
+      setState("failed");
+    }
+  }
+  return (
+    <button type="button" onClick={copy}>
+      <Icon name={state === "done" ? "check" : "copy"} size={16} />
+      <span role="status">{state === "done" ? "Copied" : state ? "Copy failed" : "Copy page"}</span>
+    </button>
+  );
+}
+
 export function DocHead({ art, children }: { art?: string; children?: ReactNode }) {
   const { page, group } = useContext(Shown);
   const drawing = art && (JSON.parse(art) as Art);
+  const drawn = picture(page);
   const described = page && (page.kind === "decision" || page.file === "docs/features.md");
   return (
-    <header className={drawing ? "doc-head drawn" : "doc-head"}>
-      <div>
-        {page && (
-          <p className="doc-place">
-            <Link to="/docs">Docs</Link>
-            <Icon name="chevron" size={14} />
-            <span>{group}</span>
-          </p>
+    <header className="doc-head">
+      <div className={drawing || drawn ? "drawn" : undefined}>
+        <div>
+          {group && (
+            <p className="crumbs">
+              <Link to="/docs">Docs</Link>
+              <Icon name="chevron" size={14} />
+              <Link to={"/docs#" + group.id}>{group.title}</Link>
+            </p>
+          )}
+          {children}
+          {described && <p className="lede">{page.description}.</p>}
+        </div>
+        {drawing && (
+          <div className="doc-art">
+            <Drawing art={drawing} />
+          </div>
         )}
-        {children}
-        {described && <p className="lede">{page.description}.</p>}
-        {page && (
-          <p className="doc-kind">
-            <Kind page={page} />
-          </p>
-        )}
+        {drawn && <div className="doc-picture" aria-hidden="true" dangerouslySetInnerHTML={{ __html: drawn }} />}
       </div>
-      {drawing && (
-        <div className="doc-art">
-          <Drawing art={drawing} />
+      {page?.path && (
+        <div className="page-actions">
+          <Kind page={page} />
+          <CopyMarkdown key={page.path} path={page.path} />
+          <a href={page.path + ".md"}>
+            <Icon name="file" size={16} />
+            View as Markdown
+          </a>
         </div>
       )}
     </header>
@@ -231,58 +271,8 @@ const narrow = "(max-width: 900px)";
 /** Runs while the page is read, before it is shown: long documents start as a list of their sections on a phone. */
 const closeParts = `matchMedia("${narrow}").matches&&document.querySelectorAll("article .part").forEach(function(p,i){var h=location.hash.slice(1);if(i&&!(h&&p.querySelector('[id="'+h+'"]')))p.open=false})`;
 
-function Contents({ id, label }: { id?: string; label: string }) {
-  const { headings } = useContext(Shown);
-  return (
-    <nav className="toc" id={id} aria-label={label}>
-      {headings.map((h) => (
-        <a key={h.id} className={h.level} href={"#" + h.id}>
-          {h.label}
-        </a>
-      ))}
-    </nav>
-  );
-}
-
-/** Marks the section that is being read. */
-function useReading(text: React.RefObject<HTMLElement | null>, headings: Heading[]) {
-  useEffect(() => {
-    if (!window.IntersectionObserver) return;
-    const all = headings.flatMap((h) => document.getElementById(h.id) ?? []);
-    const root = text.current!.closest(".doc-body")!;
-    let current = "";
-    const update = () => {
-      const at = all.filter((h) => h.offsetParent && h.getBoundingClientRect().top < 160).at(-1)?.id ?? "";
-      if (at === current) return;
-      current = at;
-      for (const link of root.querySelectorAll<HTMLAnchorElement>(".toc a"))
-        if (link.hash === "#" + at) {
-          link.setAttribute("aria-current", "location");
-          // A list that is longer than the window follows the reader.
-          const side = link.closest<HTMLElement>(".doc-side");
-          if (side && side.scrollHeight > side.clientHeight)
-            side.scrollTop += link.getBoundingClientRect().top - side.getBoundingClientRect().top - side.clientHeight / 2;
-        } else link.removeAttribute("aria-current");
-    };
-    let frame = 0;
-    const onScroll = () => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(update);
-    };
-    update();
-    addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      cancelAnimationFrame(frame);
-      removeEventListener("scroll", onScroll);
-    };
-  }, [text, headings]);
-}
-
 export function DocBody({ children }: { children?: ReactNode }) {
-  const { headings, page } = useContext(Shown);
   const text = useRef<HTMLDivElement>(null);
-  const sheet = useRef<HTMLDivElement>(null);
-  useReading(text, headings);
   // The script below ran for the first page only. This is for a page that was opened with a link.
   useEffect(() => {
     if (!matchMedia(narrow).matches) return;
@@ -293,118 +283,18 @@ export function DocBody({ children }: { children?: ReactNode }) {
     });
     if (target) target.scrollIntoView();
   }, []);
-  const setAll = (open: boolean) => {
-    text.current!.querySelectorAll<HTMLDetailsElement>(".part").forEach((part) => (part.open = open));
-    sheet.current!.hidePopover();
-  };
-  const links = headings.length > 2 && page;
   return (
-    <div className="doc-body">
-      <div className="doc-text" ref={text}>
-        {children}
-        <script dangerouslySetInnerHTML={{ __html: closeParts }} suppressHydrationWarning />
-      </div>
-      {links && (
-        <>
-          <div className="doc-side">
-            <p>On this page</p>
-            <Contents label="On this page" />
-          </div>
-          <button type="button" className="toc-button" popoverTarget="on-this-page">
-            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-              <path d="M4 6h16M4 12h11M4 18h7" />
-            </svg>
-            On this page
-          </button>
-          <div
-            id="on-this-page"
-            className="toc-sheet"
-            popover="auto"
-            ref={sheet}
-            onClick={(event) => {
-              if ((event.target as Element).closest("a")) event.currentTarget.hidePopover();
-            }}
-          >
-            <div className="toc-sheet-head">
-              <p>On this page</p>
-              <button type="button" className="toc-close" popoverTarget="on-this-page" popoverTargetAction="hide" aria-label="Close">
-                <Icon name="cross" size={18} />
-              </button>
-            </div>
-            <Contents label="On this page, in a sheet" />
-            <div className="toc-all">
-              <button type="button" onClick={() => setAll(true)}>
-                Open all sections
-              </button>
-              <button type="button" onClick={() => setAll(false)}>
-                Close all
-              </button>
-            </div>
-          </div>
-        </>
-      )}
+    <div className="doc-text" ref={text}>
+      <button
+        type="button"
+        className="open-all"
+        onClick={() => text.current!.querySelectorAll<HTMLDetailsElement>(".part").forEach((part) => (part.open = true))}
+      >
+        Open all sections
+      </button>
+      {children}
+      <script dangerouslySetInnerHTML={{ __html: closeParts }} suppressHydrationWarning />
     </div>
-  );
-}
-
-const signs: Record<string, string> = {
-  "docs/getting-started.md": "M5 7l5 5-5 5M13 17h6",
-  "docs/status.md": "M4 6l2 2 3-3M4 16l2 2 3-3M13 7h7M13 17h7",
-  "docs/configuration.md": "M6 3h8l4 4v14H6zM9 12h6M9 16h4",
-  "docs/roadmap.md": "M3 12h4m4 0h2m4 0h4M9 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM15 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4z",
-  "docs/plans/phase-1.md": "M4 5h16v4H4zM4 11h11v4H4zM4 17h7v3H4z",
-  "docs/features.md": "M4 5h7v6H4zM13 5h7v6h-7zM4 13h7v6H4zM13 13h7v6h-7z",
-  "docs/benchmarks.md": "M5 20v-7M12 20V5M19 20v-10",
-  "docs/architecture.md": "M3 9h5v6H3zM16 4h5v5h-5zM16 15h5v5h-5zM8 12h4M12 6.5h4M12 17.5h4M12 6.5v11",
-  "CHANGELOG.md": "M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z",
-};
-const byKind: Record<string, string> = {
-  decision: "M6 3h12v18l-6-4-6 4zM9 9l2 2 4-4",
-  research: "M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.5 15.5 20 20",
-};
-
-/** The documents of one group. The number of them decides the columns, so no card stands alone in the last row. */
-export function DocCards({ group: title }: { group: string }) {
-  const group = groups.find((g) => g.title === title);
-  if (!group) throw new Error(`No documents for ${title}`);
-  return (
-    <ul className={`doc-cards rest-${group.pages.length % 3}`}>
-      {group.pages.map((page) => {
-        const start = page.file === "docs/getting-started.md";
-        const sign = signs[page.file] ?? byKind[page.kind ?? ""];
-        if (!sign) throw new Error(`No sign for ${page.file}`);
-        const content = (
-          <>
-            <svg className="doc-sign" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-              <path d={sign} />
-            </svg>
-            <span className="doc-card-text">
-              <strong>
-                {page.title}
-                {start && <span className="chip is-done">Start here</span>}
-              </strong>
-              <span>{page.description}</span>
-            </span>
-            {page.kind ? (
-              <Kind page={page} />
-            ) : (
-              <span className="kind">
-                <Icon name="external" size={15} /> On GitHub
-              </span>
-            )}
-          </>
-        );
-        return (
-          <li key={page.file} className={start ? "first" : undefined}>
-            {page.path ? (
-              <Link to={page.path}>{content}</Link>
-            ) : (
-              <a href={`${repo}/blob/main/${page.file}`}>{content}</a>
-            )}
-          </li>
-        );
-      })}
-    </ul>
   );
 }
 

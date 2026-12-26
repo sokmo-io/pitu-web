@@ -6,7 +6,8 @@ import rehypeSlug from "rehype-slug";
 import gfm from "remark-gfm";
 import { defineConfig } from "vite";
 import { rehypeDocument, remarkLabels } from "./markdown/document.ts";
-import { languages, output } from "./markdown/output.ts";
+import { languages, output, unit } from "./markdown/output.ts";
+import { docs } from "./scripts/docs.mjs";
 import { rehypeHeadings, rehypeTables, remarkPitu } from "./markdown/pitu.ts";
 
 export default defineConfig({
@@ -21,7 +22,7 @@ export default defineConfig({
           {
             themes: { light: "github-light-default", dark: "github-dark-default" },
             defaultColor: false,
-            langs: [...languages, output],
+            langs: [...languages.filter((name) => name !== "ini"), output, unit],
           },
         ],
         rehypeSlug,
@@ -30,6 +31,7 @@ export default defineConfig({
         rehypeDocument,
       ],
     }),
+    docs(),
     tailwindcss(),
     reactRouter(),
   ],

@@ -183,7 +183,87 @@ function loop(nodes: Map<string, Node>, edges: Edge[], back: Edge): Element[] {
   ];
 }
 
-/** `flowchart LR`: one chain of nodes, with at most one source and one end beside it, or a loop. */
+/** Nodes in columns, each after the ones that lead to it: a plain chain, or one that ends in several. No groups. */
+function columns(nodes: Map<string, Node>, edges: Edge[]): Element[] {
+  const order = [...nodes.keys()];
+  const rank = (id: string): number => Math.max(-1, ...edges.filter((e) => e.to === id).map((e) => rank(e.from))) + 1;
+  const ranks: string[][] = [];
+  for (const id of order) (ranks[rank(id)] ??= []).push(id);
+  if (ranks.some((ids) => ids.length > 2) || edges.some((e) => rank(e.to) !== rank(e.from) + 1))
+    throw new Error("Mermaid: a flowchart of another shape. Extend markdown/diagram.ts.");
+  const h = 58;
+  const card = (id: string, x: number, y: number, width: number) => {
+    const { title, detail } = nodes.get(id)!;
+    return el(
+      "g",
+      css("box"),
+      box(x, y, width, h, "card"),
+      write([title], x + width / 2, y + (detail ? 25 : 34), "title"),
+      ...(detail ? [write([detail], x + width / 2, y + 43, "detail")] : []),
+    );
+  };
+  const line = (e: Edge) => (e.planned ? "line planned" : "line");
+
+  // Wide: from left to right, the nodes of a column one above the other.
+  const most = Math.max(...ranks.map((ids) => ids.length));
+  const height = most * h + (most - 1) * 34 + 2;
+  const at = new Map<string, { x: number; y: number; width: number }>();
+  let x = 1;
+  ranks.forEach((ids, i) => {
+    const size = (id: string) => Math.max(wide(nodes.get(id)!.title, 13.5), wide(nodes.get(id)!.detail ?? "", 12.5), 60) + 28;
+    const width = Math.max(...ids.map(size));
+    const tall = ids.length * h + (ids.length - 1) * 34;
+    ids.forEach((id, j) => at.set(id, { x, y: (height - tall) / 2 + j * (h + 34), width }));
+    const labels = edges.filter((e) => ids.includes(e.from)).map((e) => wide(e.label ?? "", 13));
+    x += width + (i + 1 < ranks.length ? Math.max(48, ...labels.map((w) => w + 44)) : 1);
+  });
+  const row = edges.flatMap((e) => {
+    const [a, b] = [at.get(e.from)!, at.get(e.to)!];
+    const [ax, ay, bx, by] = [a.x + a.width, a.y + h / 2, b.x, b.y + h / 2];
+    const turn = ax + 18;
+    const d =
+      ay === by
+        ? `M${n(ax)} ${n(ay)}H${n(bx - 3)}`
+        : `M${n(ax)} ${n(ay)}H${n(turn - 8)}Q${n(turn)} ${n(ay)} ${n(turn)} ${n(ay + (by > ay ? 8 : -8))}V${n(by + (by > ay ? -10 : 10))}Q${n(turn)} ${n(by)} ${n(turn + 10)} ${n(by)}H${n(bx - 3)}`;
+    const middle = ay === by ? (ax + bx) / 2 - 2 : (turn + bx) / 2 + 2;
+    return [path(d, line(e)), head(bx - 1, by, "right"), write([e.label ?? ""], middle, by - 9, "label")];
+  });
+  row.push(...order.map((id) => card(id, at.get(id)!.x, at.get(id)!.y, at.get(id)!.width)));
+
+  // Narrow: from top to bottom, two nodes of a row beside each other.
+  const gap = 56;
+  const half = 136;
+  const place = (id: string) => {
+    const ids = ranks[rank(id)];
+    return { x: ids.length === 1 ? 143 : ids.indexOf(id) * (half + 12) + half / 2 + 1, y: 1 + rank(id) * (h + gap) };
+  };
+  const down = edges.flatMap((e) => {
+    const [a, b] = [place(e.from), place(e.to)];
+    const [top, end, turn] = [a.y + h, b.y, a.y + h + 14];
+    const way = b.x > a.x ? 1 : -1;
+    const d =
+      a.x === b.x
+        ? `M${a.x} ${top}V${end - 3}`
+        : `M${a.x} ${top}V${turn - 8}Q${a.x} ${turn} ${a.x + 8 * way} ${turn}H${b.x - 10 * way}Q${b.x} ${turn} ${b.x} ${turn + 10}V${end - 3}`;
+    // Two arrows beside each other leave no room for a label next to one, so it stands on its line.
+    const text =
+      a.x === b.x
+        ? write([e.label ?? ""], b.x + 9, top + 32, "label", "start")
+        : write([e.label ?? ""], b.x, top + 37, "label on-line");
+    return [path(d, line(e)), head(b.x, end - 1, "down"), text];
+  });
+  const cards = order.map((id) => {
+    const width = ranks[rank(id)].length === 1 ? 190 : half;
+    return card(id, place(id).x - width / 2, place(id).y, width);
+  });
+  return [
+    svg(x, height, "wide", ...row),
+    svg(286, ranks.length * h + (ranks.length - 1) * gap + 2, "tall", ...down, ...cards),
+    connections(nodes, edges),
+  ];
+}
+
+/** `flowchart LR`: a chain through one group with a source and an end beside it, a loop, or plain columns. */
 function flowchart(lines: string[]): Element[] {
   const nodes = new Map<string, Node>();
   const edges: Edge[] = [];
@@ -220,6 +300,7 @@ function flowchart(lines: string[]): Element[] {
   const order = [...nodes.keys()];
   const back = edges.find((e) => !drawn && order.indexOf(e.to) < order.indexOf(e.from));
   if (back) return loop(nodes, edges, back);
+  if (!drawn) return columns(nodes, edges);
   const chain = longestOf(order, edges);
   const beside = [...nodes.keys()].filter((id) => !chain.includes(id));
   const source = edges.filter((e) => beside.includes(e.from));
@@ -354,11 +435,11 @@ function sequence(lines: string[]): Element[] {
     else if (line === "end" && open.length) open.pop();
     else throw new Error(`Mermaid: a line that the site cannot draw: ${line}`);
   }
-  if (open.length || people.size !== 4) throw new Error("Mermaid: a sequence of another shape. Extend markdown/diagram.ts.");
+  if (open.length || people.size < 2 || people.size > 4) throw new Error("Mermaid: a sequence of another shape. Extend markdown/diagram.ts.");
 
-  const width = 690;
   const gap = 180;
   const ids = [...people.keys()];
+  const width = 150 + (ids.length - 1) * gap;
   const column = (id: string) => 74 + ids.indexOf(id) * gap;
   const back: Element[] = [];
   const front: Element[] = [];

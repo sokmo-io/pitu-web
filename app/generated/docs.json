@@ -1,9 +1,9 @@
 {
-  "commit": "ce8ffbe5c92085c0a50f4c7403e22b5c568a1367",
+  "commit": "448c3e7acc562e83dfe4b751db7242622c933c45",
   "date": "2026-12-26",
   "groups": [
     {
-      "title": "Use it",
+      "title": "Get started",
       "pages": [
         {
           "title": "Getting started",
@@ -14,8 +14,74 @@
           "path": "/docs/getting-started"
         },
         {
+          "title": "Run Pitu on a server",
+          "description": "Install it as a service on a server for tests, with HTTPS",
+          "plan": false,
+          "kind": "today",
+          "file": "docs/guides/server.md",
+          "path": "/docs/guides/server"
+        }
+      ]
+    },
+    {
+      "title": "Guides",
+      "pages": [
+        {
+          "title": "Sites and domains",
+          "description": "Add a site, use more than one domain, and move a site to a new one",
+          "plan": false,
+          "kind": "today",
+          "file": "docs/guides/sites.md",
+          "path": "/docs/guides/sites"
+        },
+        {
+          "title": "HTTPS certificates",
+          "description": "Get certificates by themselves, use your own, and what to do when one does not come",
+          "plan": false,
+          "kind": "today",
+          "file": "docs/guides/https.md",
+          "path": "/docs/guides/https"
+        },
+        {
+          "title": "Reload the settings",
+          "description": "Check, reload and undo a change without closing a connection",
+          "plan": false,
+          "kind": "today",
+          "file": "docs/guides/reload.md",
+          "path": "/docs/guides/reload"
+        },
+        {
+          "title": "Uploads and time limits",
+          "description": "Allow larger uploads, give a slow page more time, and size the server",
+          "plan": false,
+          "kind": "today",
+          "file": "docs/guides/limits.md",
+          "path": "/docs/guides/limits"
+        },
+        {
+          "title": "WebSockets and live streams",
+          "description": "What works without a setting, and how long a quiet connection stays open",
+          "plan": false,
+          "kind": "today",
+          "file": "docs/guides/websockets.md",
+          "path": "/docs/guides/websockets"
+        },
+        {
+          "title": "When a site does not answer",
+          "description": "From the status in the browser to the reason and the repair",
+          "plan": false,
+          "kind": "today",
+          "file": "docs/guides/troubleshooting.md",
+          "path": "/docs/guides/troubleshooting"
+        }
+      ]
+    },
+    {
+      "title": "Reference",
+      "pages": [
+        {
           "title": "Configuration",
-          "description": "Every setting that works today, the errors, and the command line",
+          "description": "Every setting that works today, the command line, the statuses and the messages of the log",
           "plan": false,
           "kind": "today",
           "file": "docs/configuration.md",
@@ -24,7 +90,7 @@
       ]
     },
     {
-      "title": "Follow it",
+      "title": "Project",
       "pages": [
         {
           "title": "Status and targets",
@@ -54,7 +120,7 @@
           "kind": "plan",
           "progress": {
             "done": 7,
-            "all": 18,
+            "all": 19,
             "of": "slices"
           },
           "file": "docs/plans/phase-1.md",
@@ -86,7 +152,7 @@
       ]
     },
     {
-      "title": "Understand it",
+      "title": "Design",
       "pages": [
         {
           "title": "Architecture",
@@ -97,7 +163,7 @@
           "path": "/docs/architecture"
         },
         {
-          "title": "RFC 0001",
+          "title": "RFC 0001: Why Pitu",
           "description": "Why Pitu exists, and the alternatives",
           "plan": false,
           "kind": "decision",
@@ -106,7 +172,7 @@
           "path": "/docs/rfcs/0001-pitu"
         },
         {
-          "title": "RFC 0002",
+          "title": "RFC 0002: The engine",
           "description": "Why it is built on hyper",
           "plan": false,
           "kind": "decision",
@@ -115,7 +181,7 @@
           "path": "/docs/rfcs/0002-engine"
         },
         {
-          "title": "RFC 0003",
+          "title": "RFC 0003: Our own engine",
           "description": "How an engine of our own takes over, one part at a time",
           "plan": false,
           "kind": "decision",
@@ -124,7 +190,7 @@
           "path": "/docs/rfcs/0003-pitu-http"
         },
         {
-          "title": "RFC 0004",
+          "title": "RFC 0004: Site settings",
           "description": "The settings of a site",
           "plan": true,
           "kind": "decision",
@@ -133,7 +199,7 @@
           "path": "/docs/rfcs/0004-site-settings"
         },
         {
-          "title": "RFC 0005",
+          "title": "RFC 0005: HTTP/2",
           "description": "HTTP/2 for visitors in our own engine: memory, fairness and limits",
           "plan": false,
           "kind": "decision",
@@ -142,7 +208,7 @@
           "path": "/docs/rfcs/0005-http2-for-visitors"
         },
         {
-          "title": "RFC 0006",
+          "title": "RFC 0006: HTTP/3",
           "description": "HTTP/3: the library for QUIC, our own layer above it, and the limits",
           "plan": false,
           "kind": "decision",
@@ -151,7 +217,7 @@
           "path": "/docs/rfcs/0006-http3"
         },
         {
-          "title": "RFC 0007",
+          "title": "RFC 0007: HTTP/1.1",
           "description": "HTTP/1.1 for visitors: what a request may look like, and where the engine ends and Pitu begins",
           "plan": false,
           "kind": "decision",

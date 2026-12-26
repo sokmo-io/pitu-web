@@ -48,11 +48,28 @@ const paths = {
   warning: "M12 4 21 19.5H3zM12 10v4.5M12 17v.1",
   cross: "m6 6 12 12M18 6 6 18",
   down: "M12 5v14m-6-6 6 6 6-6",
+  search: "M18 11a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 5 5",
+  hash: "M4 9h16M4 15h16M10 3 8 21M16 3l-2 18",
+  list: "M4 6h16M4 12h16M4 18h10",
+  more: "m6 9 6 6 6-6",
+  up: "M12 19V5m-6 6 6-6 6 6",
+  grid: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z",
+  flag: "M5 22V4m0 0q4-2 7 0t7 0v10q-4 2-7 0t-7 0",
+  book: "M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1v14",
+  sliders: "M4 7h9M17 7h3M4 17h3M11 17h9M15 9.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM9 19.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z",
+  road: "M3 12h4m4 0h2m4 0h4M9 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM15 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z",
   layers: "m12 3 9 5-9 5-9-5zM3 12.5l9 5 9-5M3 17l9 5 9-5",
+  file: "M6 2h8l5 5v15H6zM14 2v5h5M9 13h7M9 17h5",
+  help: "M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM9.2 9.2a2.9 2.9 0 1 1 4.2 2.6q-1.4.7-1.4 2.2M12 17.2v.1",
+  info: "M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM12 11v5M12 7.5v.1",
+  edit: "M4 20l1-5L16 4l4 4L9 19zM13 7l4 4",
+  home: "M4 11 12 4l8 7v9h-5v-6H9v6H4z",
   replay: "M4 5v5h5M4.6 10a8 8 0 1 1-.5 4",
 };
 
-export function Icon({ name, size = 19 }: { name: keyof typeof paths; size?: number }) {
+export type IconName = keyof typeof paths;
+
+export function Icon({ name, size = 19 }: { name: IconName; size?: number }) {
   return (
     <svg
       aria-hidden="true"

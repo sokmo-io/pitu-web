@@ -19,7 +19,7 @@ These are proposed features. The [roadmap](roadmap.md) links each to its issue. 
 and [phases](roadmap.md) describe what runs today and how
 Sokmo will decide when to switch.
 
-- **Must** features land by phase 1 (parity). Phase 0 covers the first routing and validation work and tests HTTPS and release switches on two sites.
+- **Must** features land by phase 1 (parity). Phase 0 covers the first routing and validation work and tests HTTPS and release switches on two sites. HTTP/3 is the one that comes in phase 2, still before Sokmo recommends Pitu.
 - **Should** features land in phase 2 (agent integration) or phase 3 (panel features and performance).
 - **Could** features are options for phase 4. None is a condition for Pitu 1.0.
 
@@ -53,7 +53,7 @@ assuming a fixed renewal date.
 | --- | --- | --- | --- | --- |
 | HTTP/1.1 | Accept persistent connections and reuse loopback connections. Works today with hyper, and for tests with Pitu's [own engine](configuration.md#the-engine-for-visitors). | Must | 1 | Both Caddy and Pingora support persistent HTTP/1.1 connections. |
 | HTTP/2 | Negotiate HTTP/2 with clients by default through ALPN, with the same request checks and limits as HTTP/1.1. Works today with hyper, and for tests with Pitu's [own engine](configuration.md#the-engine-for-visitors). | Must | 1 | Pingora handles HTTP/2 on both sides of the proxy. |
-| HTTP/3 over QUIC | Serve on UDP port 443 and advertise `Alt-Svc` only when that port is reachable. | Must | 1 | Caddy enables it by default [K]. Pingora has no HTTP/3 yet. River is paused. Pingap support is unclear [U]. |
+| HTTP/3 over QUIC | Serve on UDP port 443 and advertise `Alt-Svc` only when that port is reachable. | Must | 2 | Caddy enables it by default [K]. Pingora has no HTTP/3 yet. River is paused. Pingap support is unclear [U]. |
 | WebSocket passthrough | Handle upgrades automatically and allow long idle periods on WebSocket routes. | Must | 1 | nginx needs explicit `Upgrade` and `Connection` headers. |
 | Server-sent events (SSE) | Stream events as they arrive. Honour `text/event-stream` and `X-Accel-Buffering: no`. | Must | 1 | nginx streams when proxy buffering is disabled. |
 | Inbound PROXY protocol | Accept v1 and v2 only from allowlisted load balancers on a configured listener. | Should | 2 | HAProxy, nginx and Traefik accept it, as do Caddy [K] and Sozu [K]. |
@@ -95,7 +95,7 @@ agent uses it in phase 2 and the panel exposes it to operators in phase 3.
 | Retries | Retry only idempotent requests on connection failure. Never replay a write across a switch. | Should | 3 | nginx uses `proxy_next_upstream` and HAProxy has `retry-on` [K]. |
 | Request buffering | Stream uploads by default. Allow bounded buffering on routes with slow uploads. | Should | 3 | nginx buffers by default. Traefik offers middleware. |
 | Response buffering | Stream by default. Enable bounded buffering on selected cacheable routes. | Should | 3 | nginx exposes `proxy_buffering`. |
-| FastCGI | Talk to PHP-FPM directly, with a client of our own and no plugin. | Should | 2 | Caddy offers `php_fastcgi`. Traefik, Envoy, Pingora and Pingap lack a built-in equivalent [K]. |
+| FastCGI | Talk to PHP-FPM directly, with a client of our own and no plugin. | Must | 1 | Caddy offers `php_fastcgi`. Traefik, Envoy, Pingora and Pingap lack a built-in equivalent [K]. |
 | Circuit breaker | Pause requests after repeated failures and send a trial request before reopening. | Could | 4 | Envoy and Traefik have circuit breakers. |
 | Weighted releases | Send a chosen share of new traffic to a candidate. | Could | 4 | Traefik uses weighted services [K]. |
 | Copied requests | Send copies of real `GET` requests to a new release before the switch and compare the answers. Off by default. | Should | 3 | nginx has `mirror`, without a comparison. |
@@ -110,7 +110,7 @@ agent uses it in phase 2 and the panel exposes it to operators in phase 3.
 | Immutable assets | Send `Cache-Control: public, max-age=31536000, immutable` for fingerprinted Vite files, including proxied assets. | Must | 1 | Other servers need an explicit header rule. |
 | Files of earlier releases | Look up a hashed build file that the current release no longer has in the earlier releases on the server, so a page that was open during a deploy keeps working. | Should | 2 | Other servers answer 404 unless the files are copied along. |
 | Conditional and range requests | Honour `ETag`, `Last-Modified` and byte ranges for assets, including resumable downloads. | Must | 1 | nginx and Apache handle these for static files. |
-| Public directory | Optionally serve existing files from `public/` and the configured `storage` link. Proxy misses to the app. | Should | 2 | Caddy has `file_server` [K]. Pingap has a static file plugin. |
+| Public directory | Optionally serve existing files from `public/` and the configured `storage` link. Proxy misses to the app. | Must | 1 | Caddy has `file_server` [K]. Pingap has a static file plugin. |
 | Precompressed files | Select a `.br`, `.zst` or `.gz` sibling when the client accepts it. | Should | 2 | Caddy selects precompressed variants [K]. nginx has `gzip_static`. |
 | Cached public responses | Keep explicitly public responses in memory, off by default. One request fills an entry while the others wait. Never store an answer that sets a cookie or belongs to a signed-in visitor. | Should | 3 | nginx has `proxy_cache` and LiteSpeed has LSCache. Pingora's cache API is experimental. |
 | Stale responses | Honour `stale-while-revalidate` and `stale-if-error` within the allowed window. | Should | 3 | nginx can update in the background. Envoy also supports stale responses [K]. |
@@ -149,7 +149,7 @@ agent uses it in phase 2 and the panel exposes it to operators in phase 3.
 | Laravel trusted proxies | Document how to trust Pitu on `127.0.0.1` so `request()->ip()` and `isSecure()` reflect the original request. | Must | 1 | Laravel's `TrustProxies` must agree with the proxy's forwarding rules. |
 | Dashboard protection | Add IP rules or basic authentication to `/horizon`, `/telescope`, `/pulse` and `/log-viewer` alongside Laravel's own authorisation. | Should | 2 | Other proxies need explicit path matchers. |
 | Octane and FrankenPHP | Proxy over loopback HTTP, check for exposed `X-Powered-By` headers and tell the agent when workers can restart. | Should | 3 | FrankenPHP keeps the app in memory between requests. |
-| PHP-FPM front controller | Serve public files first. Set `SCRIPT_FILENAME` only to `public/index.php` so uploads cannot select a PHP script. | Should | 2 | nginx combines `try_files` with FastCGI. |
+| PHP-FPM front controller | Serve public files first. Set `SCRIPT_FILENAME` only to `public/index.php` so uploads cannot select a PHP script. | Must | 1 | nginx combines `try_files` with FastCGI. |
 | Private downloads | Let Laravel authorise signed URLs and delegate delivery to Pitu from a restricted internal directory. | Could | 4 | nginx uses `X-Accel-Redirect`. Apache can use `X-Sendfile`. |
 
 ## Operations and observability
@@ -161,6 +161,7 @@ agent uses it in phase 2 and the panel exposes it to operators in phase 3.
 | Live reload | Validate the full revision before swapping routes. Keep the last good revision on error and let existing requests finish. | Must | 1 | Caddy reloads through its API. Pingap can update routes in place. |
 | Local admin API | Accept versioned JSON from the agent over a Unix socket with restricted file permissions. Validate changes and make repeated site updates idempotent. | Must | 1 | Sozu changes routes and certificates over a Unix socket. |
 | Access logs | Write panel-compatible JSON per site with host, method, path, status, bytes, total and upstream time, client IP, user agent, TLS version, protocol and request ID when present. | Must | 1 | Caddy emits JSON and nginx offers `escape=json` [K]. |
+| Failure log | Say why a request failed, with the site and a reason from a [fixed list](configuration.md#when-a-request-fails). A burst becomes a few lines and a count, and nothing of the request is in them. | Must | 1 | nginx writes a line with the address of the visitor for each request [K]. |
 | Log rotation | Cap disk use with size or time limits, or use journald retention. | Must | 1 | Caddy rotates files [K]. Other servers often use logrotate. |
 | Prometheus metrics | Expose `/metrics` locally. Label series by configured site and keep unknown host names out of labels. | Must | 1 | Caddy offers per-host labels. HAProxy has a built-in exporter. |
 | Certificate alerts | Report renewal failures and impending expiry to the agent for panel or webhook alerts, in a [status file](configuration.md#automatic-certificates) and the log. | Must | 1 | Caddy logs failures. Pingap supports webhooks. |

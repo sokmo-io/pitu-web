@@ -65,7 +65,7 @@ export function remarkLabels() {
         before?.type === "paragraph"
           ? before.children.flatMap((c) => (c.type === "inlineCode" && /^[\w-]+\.\w+$/.test(c.value) ? [c.value] : []))
           : [];
-      const settings = /(getting-started|configuration)\.md$/.test(from);
+      const settings = /^docs\/(getting-started|configuration|guides\/[\w-]+)\.md$/.test(from);
       labels.push(
         node.lang === "sh" || node.lang === "console"
           ? "Terminal"
@@ -73,7 +73,9 @@ export function remarkLabels() {
             ? settings
               ? "pitu.toml"
               : "TOML"
-            : node.lang === "text"
+            : node.lang === "ini"
+              ? "pitu.service"
+              : node.lang === "text"
               ? "Message from Pitu"
               : (named[0] ?? ""),
       );
@@ -202,11 +204,9 @@ export function rehypeDocument() {
     if (!isElement(title, "h1")) return fail("no title");
     const head: Node[] = [title];
     const body: Node[] = [];
-    const index = from === "docs/README.md";
     if (isElement(nodes[0], "p")) {
       const paragraph = nodes.shift() as Element;
       if (from.startsWith("docs/rfcs/")) head.push(el("p", cls("doc-state"), ...paragraph.children));
-      else if (index) head.push(el("p", cls("lede"), ...paragraph.children));
       else {
         const { first, rest } = firstSentence(paragraph);
         head.push(el("p", cls("lede"), ...first));
@@ -221,13 +221,7 @@ export function rehypeDocument() {
     /** What the drawing in the head shows, for the documents that have one. */
     let art: object | undefined;
 
-    if (index) {
-      parts = sections.map((section) => {
-        const at = section.content.findIndex((n) => isElement(n, "table"));
-        if (at >= 0) section.content[at] = component("DocCards", { group: heading(section) });
-        return el("section", cls("doc-group"), section.heading, ...section.content);
-      });
-    } else if (from === "docs/getting-started.md") {
+    if (from === "docs/getting-started.md") {
       let step = 0;
       parts = sections.map((section) => {
         const match = heading(section).match(/^(\d+)\. (.+)$/);

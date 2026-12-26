@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { NavLink, useLocation } from "react-router";
 import { Brand, Github, Icon } from "./icons";
-import { groups as library } from "~/docs/library";
 import { repo } from "~/seo";
 import { switchTheme } from "~/theme";
 
@@ -17,7 +16,7 @@ function MenuIcon() {
 }
 
 /** Shows the sun in the dark and the moon in the light. CSS decides which, so the first paint is right. */
-function ThemeSwitch() {
+export function ThemeSwitch() {
   return (
     <button type="button" className="theme-switch" onClick={switchTheme}>
       <span className="only-dark">
@@ -132,29 +131,21 @@ const sections = [
   ["roadmap", "Roadmap"],
 ];
 
-function MenuGroups({ current, documents }: { current: string; documents?: boolean }) {
-  const groups: [string, [string, string][]][] = [
-    ["Pitu", [...sections.map(([id, title]): [string, string] => ["/#" + id, title]), ["/benchmarks", "Benchmarks"]]],
-    ...(documents
-      ? library.map((group): [string, [string, string][]] => [
-          group.title,
-          group.pages.map((page) => [page.path ?? `${repo}/blob/main/${page.file}`, page.title]),
-        ])
-      : [
-          [
-            "Documentation",
-            [
-              ["/docs/getting-started", "Getting started"],
-              ["/docs", "All documents"],
-              [repo + "/blob/main/CHANGELOG.md", "Changelog"],
-            ],
-          ] as [string, [string, string][]],
-        ]),
-  ];
-  // On a page of the documents they come first.
-  if (documents) groups.push(groups.shift()!);
+const groups: [string, [string, string][]][] = [
+  ["Pitu", [...sections.map(([id, title]): [string, string] => ["/#" + id, title]), ["/benchmarks", "Benchmarks"]]],
+  [
+    "Documentation",
+    [
+      ["/docs/getting-started", "Getting started"],
+      ["/docs", "All documents"],
+      [repo + "/blob/main/CHANGELOG.md", "Changelog"],
+    ],
+  ],
+];
+
+function MenuGroups({ current }: { current: string }) {
   return (
-    <nav aria-label="Main menu" className={documents ? "menu-groups documents" : "menu-groups"}>
+    <nav aria-label="Main menu" className="menu-groups">
       {groups.map(([title, items]) => (
         <div key={title} className="menu-group">
           <h2>{title}</h2>
@@ -182,8 +173,7 @@ function MenuGroups({ current, documents }: { current: string; documents?: boole
   );
 }
 
-/** `documents`: the menu of a phone lists every document. */
-export function Header({ documents }: { documents?: boolean }) {
+export function Header() {
   const header = useRef<HTMLElement>(null);
   const { pathname } = useLocation();
   const [current, setCurrent] = useState("");
@@ -252,7 +242,7 @@ export function Header({ documents }: { documents?: boolean }) {
           Get started
         </NavLink>
         <Sheet label="Main menu">
-          <MenuGroups current={current} documents={documents} />
+          <MenuGroups current={current} />
         </Sheet>
       </div>
     </header>

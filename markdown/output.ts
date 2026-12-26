@@ -27,5 +27,18 @@ export const output: LanguageRegistration = {
   ],
 };
 
+/** A service file of systemd. The usual colours for such a file show each key in red, like a mistake. */
+export const unit: LanguageRegistration = {
+  name: "ini",
+  scopeName: "source.ini",
+  repository: {},
+  patterns: [
+    { match: "^\\[\\w+\\]", name: "entity.name.tag" },
+    { match: "^\\w+(?==)", name: "support.type.property-name" },
+    { match: "/[\\w./-]+\\w", name: "string.unquoted.path" },
+    { match: "\\b\\d+\\b", name: "constant.numeric" },
+  ],
+};
+
 /** Every language a block may have. A block with another one, or with none, stops the build instead of being plain. */
-export const languages = ["rust", "sh", "toml", "json", "http"] as const;
+export const languages = ["rust", "sh", "toml", "json", "http", "ini"] as const;

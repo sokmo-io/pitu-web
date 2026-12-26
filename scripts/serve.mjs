@@ -13,7 +13,8 @@ const types = {
   ".png": "image/png",
   ".ico": "image/x-icon",
   ".xml": "application/xml",
-  ".txt": "text/plain",
+  ".txt": "text/plain; charset=utf-8",
+  ".md": "text/markdown; charset=utf-8",
   ".webmanifest": "application/manifest+json",
 };
 const shared = readFileSync(join(root, "_headers"), "utf8")
