@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 150" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+  <g transform="translate(14 14)">
+    <path d="M9 3H205q9 0 9 9V98q0 9-9 9H9q-9 0-9-9V12q0-9 9-9Z" fill="var(--panel,#0e1115)" stroke="var(--line,#ffffff26)"/>
+    <path d="M9 0H205q9 0 9 9V95q0 9-9 9H9q-9 0-9-9V9q0-9 9-9Z" fill="var(--panel,#0e1115)" stroke="var(--line,#ffffff26)"/>
+    <path d="M1 9Q1 1 9 1H205q8 0 8 8-1-7-8-7H9Q2 2 1 9Z" fill="var(--quiet,#929ca9)" opacity="0.34"/>
+    <path d="M1 20V10q0-8 9-8H204q9 0 9 8V20Z" fill="var(--raised,#15191e)"/>
+    <g fill="var(--quiet,#929ca9)" opacity=".75">
+      <circle cx="11" cy="10" r="1.9"/>
+      <circle cx="18" cy="10" r="1.9"/>
+      <circle cx="25" cy="10" r="1.9"/>
+    </g>
+    <path d="M0 20H214" stroke="var(--line,#ffffff26)"/>
+    <path d="M16 36l6 5-6 5M16 56l6 5-6 5M16 76l6 5-6 5" stroke="var(--muted,#a6aeb9)"/>
+    <path d="M33 39h22a2 2 0 0 1 0 4h-22a2 2 0 0 1 0 -4ZM66 39h9a2 2 0 0 1 0 4h-9a2 2 0 0 1 0 -4ZM86 39h28a2 2 0 0 1 0 4h-28a2 2 0 0 1 0 -4ZM33 59h15a2 2 0 0 1 0 4h-15a2 2 0 0 1 0 -4ZM59 59h32a2 2 0 0 1 0 4h-32a2 2 0 0 1 0 -4ZM102 59h13a2 2 0 0 1 0 4h-13a2 2 0 0 1 0 -4ZM126 59h27a2 2 0 0 1 0 4h-27a2 2 0 0 1 0 -4ZM33 79h22a2 2 0 0 1 0 4h-22a2 2 0 0 1 0 -4ZM66 79h10a2 2 0 0 1 0 4h-10a2 2 0 0 1 0 -4ZM87 79h17a2 2 0 0 1 0 4h-17a2 2 0 0 1 0 -4Z" fill="var(--muted,#a6aeb9)"/>
+  </g>
+  <g transform="translate(146 94)">
+    <path d="M9 3H111q9 0 9 9V33q0 9-9 9H9q-9 0-9-9V12q0-9 9-9Z" fill="var(--panel,#0e1115)" stroke="var(--line,#ffffff26)"/>
+    <path d="M9 0H111q9 0 9 9V30q0 9-9 9H9q-9 0-9-9V9q0-9 9-9Z" fill="var(--raised,#15191e)" stroke="var(--line,#ffffff26)"/>
+    <path d="M1 9Q1 1 9 1H111q8 0 8 8-1-7-8-7H9Q2 2 1 9Z" fill="var(--quiet,#929ca9)" opacity="0.34"/>
+    <path d="M13 14l10-5 10 5v11l-10 5-10-5ZM13 14l10 5 10-5M23 19v11M18 11.5l10 5" stroke="var(--muted,#a6aeb9)"/>
+    <path d="M46 14h30a2 2 0 0 1 0 4h-30a2 2 0 0 1 0 -4Z" fill="var(--muted,#a6aeb9)"/>
+    <path d="M45 23h20a1 1 0 0 1 0 2h-20a1 1 0 0 1 0 -2Z" fill="var(--quiet,#929ca9)" opacity="0.6"/>
+    <circle cx="99" cy="19.5" r="11" fill="var(--brand,#2bccb4)" opacity="0.13"/>
+    <circle cx="99" cy="19.5" r="8" fill="var(--accent,#43d6bd)"/>
+    <path d="M95.5 19.5l2.5 2.5 4.5-5" stroke="var(--panel,#0e1115)"/>
+  </g>
+</svg>

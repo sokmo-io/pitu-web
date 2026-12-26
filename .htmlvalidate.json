@@ -11,6 +11,14 @@
       }
     ],
     "attribute-empty-style": "off",
+    "prefer-native-element": [
+      "error",
+      {
+        "exclude": [
+          "listbox"
+        ]
+      }
+    ],
     "void-style": [
       "error",
       {

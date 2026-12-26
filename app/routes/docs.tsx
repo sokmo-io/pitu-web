@@ -1,28 +1,26 @@
-import { useMemo, ViewTransition, type ComponentProps } from "react";
+import { useEffect, useMemo, useRef, ViewTransition, type ComponentProps } from "react";
 import { MDXProvider } from "@mdx-js/react";
 import { Link, NavLink, Outlet, useLocation, useMatches } from "react-router";
 import { Code } from "~/components/code";
-import { DocBody, DocCards, DocHead, FeatureFilter, Progress, Shown, type Heading } from "~/components/document";
+import { BottomSheet, openSheet } from "~/components/docs/dialog";
+import { SearchButton, SearchProvider, Shortcut } from "~/components/docs/search";
+import { TableOfContents, useCurrentHeading, type Heading } from "~/components/docs/toc";
+import { DocBody, DocHead, FeatureFilter, Progress, Shown } from "~/components/document";
 import { Footer } from "~/components/footer";
-import { Header } from "~/components/header";
-import { Icon } from "~/components/icons";
+import { ThemeSwitch } from "~/components/header";
+import { Brand, Github, Icon } from "~/components/icons";
 import { Phases } from "~/components/phases";
 import { commit, date, groups, longDate, pages } from "~/docs/library";
 import { breadcrumbs, canonical, organization, pageMeta, repo } from "~/seo";
 import type { Route } from "./+types/docs";
+import "./docs-frame.css";
 import "./docs.css";
 
 const find = (pathname: string) => pages.find((p) => p.path === pathname.replace(/\/$/, ""));
 
 export function meta({ location }: Route.MetaArgs) {
   const page = find(location.pathname);
-  if (!page)
-    return pageMeta("/docs", "Documentation · Pitu", "How to try Pitu, its settings, its design, its roadmap and its benchmarks.", [
-      breadcrumbs([
-        ["Pitu", "/"],
-        ["Documentation", "/docs"],
-      ]),
-    ]);
+  if (!page) return [];
   return pageMeta(page.path, page.title + " · Pitu docs", page.description + ".", [
     {
       "@context": "https://schema.org",
@@ -42,30 +40,51 @@ export function meta({ location }: Route.MetaArgs) {
   ]);
 }
 
-function Sidebar() {
-  const { pathname } = useLocation();
+function Documents({ label }: { label: string }) {
+  const page = find(useLocation().pathname);
   return (
-    <nav aria-label="All documents">
-      <Link to="/docs" aria-current={find(pathname) ? undefined : "page"}>
+    <nav className="guide-list" aria-label={label}>
+      <Link to="/docs" className="guide-home" aria-current={page ? undefined : "page"}>
+        <Icon name="grid" size={17} />
         All documents
       </Link>
-      {groups.map((group) => (
-        <div key={group.title}>
-          <p>{group.title}</p>
-          {group.pages.map((p) =>
-            p.path ? (
-              <NavLink key={p.file} to={p.path}>
-                {p.title}
-              </NavLink>
-            ) : (
-              <a key={p.file} href={`${repo}/blob/main/${p.file}`}>
-                {p.title}
-                <Icon name="external" size={14} />
-              </a>
-            ),
-          )}
-        </div>
-      ))}
+      {groups.map((group) => {
+        const name = (
+          <>
+            <Icon name={group.icon} size={17} />
+            {group.title}
+          </>
+        );
+        const links = group.pages.map((p) =>
+          p.path ? (
+            <NavLink key={p.file} to={p.path}>
+              {p.title}
+            </NavLink>
+          ) : (
+            <a key={p.file} href={`${repo}/blob/main/${p.file}`}>
+              {p.title}
+              <Icon name="external" size={14} />
+            </a>
+          ),
+        );
+        if (!group.quiet)
+          return (
+            <div key={group.id}>
+              <strong>{name}</strong>
+              {links}
+            </div>
+          );
+        const here = group.pages.some((p) => p === page || p.file === page?.file);
+        return (
+          <details key={group.id + here} open={here}>
+            <summary>
+              {name}
+              <Icon name="more" size={15} />
+            </summary>
+            {links}
+          </details>
+        );
+      })}
     </nav>
   );
 }
@@ -108,7 +127,6 @@ const components = {
   input: Task,
   DocHead,
   DocBody,
-  DocCards,
   FeatureFilter,
   Phases,
   Progress,
@@ -120,55 +138,143 @@ export default function Docs() {
   const handle = useMatches().at(-1)?.handle as { headings?: Heading[] } | undefined;
   const page = find(pathname);
   const position = page ? pages.indexOf(page) : -1;
-  const previous = page && (pages[position - 1] ?? { title: "All documents", path: "/docs" });
+  const previous = pages[position - 1] ?? { title: "All documents", path: "/docs" };
   const next = pages[position + 1];
-  const file = page?.file ?? "docs/README.md";
-  const headings = handle?.headings ?? none;
-  const shown = useMemo(
-    () => ({ page, group: groups.find((g) => g.pages.some((p) => p.file === file))?.title, headings }),
-    [page, file, headings],
-  );
+  const group = page && groups.find((g) => g.pages.some((p) => p.file === page.file));
+  const headings = (page && handle?.headings) || none;
+  const current = useCurrentHeading(headings);
+  const shown = useMemo(() => ({ page, group }), [page, group]);
+  const header = useRef<HTMLElement>(null);
+  const menu = useRef<HTMLDialogElement>(null);
+  const contents = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const update = () => header.current!.classList.toggle("scrolled", window.scrollY > 0);
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
+  }, []);
+
   return (
-    <>
-      <Header documents />
-      <div className="docs wrap">
+    <SearchProvider>
+      <header ref={header} className="top docs-top">
+        <div className="docs-wide docs-head">
+          <Brand />
+          <Link to="/docs" className="docs-name">
+            Docs
+          </Link>
+          <SearchButton className="search-field">
+            <span>Search the docs</span>
+            <Shortcut />
+          </SearchButton>
+          <ThemeSwitch />
+          <a href={repo} className="docs-github" aria-label="Pitu on GitHub">
+            <Github />
+            <span>GitHub</span>
+          </a>
+          <Link to="/docs/getting-started" className="button primary small">
+            Get started
+          </Link>
+        </div>
+        <div className="docs-bar">
+          <div className="docs-wide">
+            <button type="button" className="docs-bar-menu" aria-haspopup="dialog" onClick={() => openSheet(menu)}>
+              <Icon name="list" size={18} />
+              <span className="sr-only">Open the list of documents. You are at: </span>
+              {group && <span className="docs-bar-section">{group.title}</span>}
+              {group && <Icon name="chevron" size={14} />}
+              <strong>{page?.title ?? "All documents"}</strong>
+            </button>
+            {headings.length > 0 && (
+              <button type="button" className="docs-bar-toc" aria-haspopup="dialog" onClick={() => openSheet(contents)}>
+                On this page
+                <Icon name="more" size={15} />
+              </button>
+            )}
+          </div>
+        </div>
+      </header>
+      <div className={page ? "docs docs-wide docs-layout" : "docs docs-wide docs-layout docs-start"}>
         <aside aria-label="Documents">
-          <Sidebar />
+          <Documents label="All documents" />
         </aside>
         <main id="main">
           <Shown value={shown}>
-            <ViewTransition key={file} update="none">
-              <article key={file} className={page ? undefined : "docs-index"}>
+            <ViewTransition key={pathname} update="none">
+              <article key={pathname}>
                 <MDXProvider components={components}>
                   <Outlet />
                 </MDXProvider>
               </article>
             </ViewTransition>
           </Shown>
-          <div className="doc-end">
-            <p className="doc-source">
-              From{" "}
-              <a href={`${repo}/blob/${commit}/${file}`}>
-                {file} at {commit.slice(0, 7)}
-              </a>
-              , {longDate(date)}. <a href={`${repo}/edit/main/${file}`}>Suggest a change</a>
-            </p>
-            <nav className="pager" aria-label="Previous and next document">
-              {previous && (
-                <Link to={previous.path}>
-                  Previous<strong>{previous.title}</strong>
+          {page && (
+            <footer className="article-end">
+              <p>
+                <span>
+                  From version{" "}
+                  <a href={`${repo}/blob/${commit}/${page.file}`}>{commit.slice(0, 7)}</a> of {longDate(date)}
+                </span>
+                <a href={`${repo}/issues/new?title=${encodeURIComponent(`Docs: ${page.title}`)}`}>
+                  <Icon name="help" size={16} />
+                  Report a mistake
+                </a>
+                <a href={`${repo}/edit/main/${page.file}`}>
+                  <Icon name="edit" size={16} />
+                  Edit this page
+                </a>
+              </p>
+              <nav className="pager" aria-label="Previous and next document">
+                <Link to={previous.path} className="pager-previous">
+                  <Icon name="chevron" size={18} />
+                  <span>
+                    Previous<strong>{previous.title}</strong>
+                  </span>
                 </Link>
-              )}
-              {next && (
-                <Link to={next.path} className="next">
-                  Next<strong>{next.title}</strong>
-                </Link>
-              )}
-            </nav>
-          </div>
+                {next && (
+                  <Link to={next.path}>
+                    <span>
+                      Next<strong>{next.title}</strong>
+                    </span>
+                    <Icon name="chevron" size={18} />
+                  </Link>
+                )}
+              </nav>
+            </footer>
+          )}
         </main>
+        {page && (
+          <div className="docs-side">
+            {headings.length > 0 && (
+              <>
+                <strong>On this page</strong>
+                <TableOfContents headings={headings} current={current} label="On this page" />
+              </>
+            )}
+            <a href="#main" className="to-top">
+              <Icon name="up" size={16} />
+              Back to top
+            </a>
+          </div>
+        )}
       </div>
+      <BottomSheet ref={menu} title="Documentation">
+        <Documents label="Documentation menu" />
+        <div className="docs-sheet-links">
+          <Link to="/">
+            <Icon name="home" size={18} />
+            About Pitu
+          </Link>
+          <a href={repo}>
+            <Github />
+            GitHub
+          </a>
+        </div>
+      </BottomSheet>
+      <BottomSheet ref={contents} title="On this page">
+        <TableOfContents headings={headings} current={current} label="On this page, compact" />
+      </BottomSheet>
       <Footer />
-    </>
+    </SearchProvider>
   );
 }

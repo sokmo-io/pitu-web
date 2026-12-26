@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 150" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+  <g transform="translate(14 18)">
+    <path d="M9 3H217q9 0 9 9V105q0 9-9 9H9q-9 0-9-9V12q0-9 9-9Z" fill="var(--panel,#0e1115)" stroke="var(--line,#ffffff26)"/>
+    <path d="M9 0H217q9 0 9 9V102q0 9-9 9H9q-9 0-9-9V9q0-9 9-9Z" fill="var(--raised,#15191e)" stroke="var(--line,#ffffff26)"/>
+    <path d="M1 9Q1 1 9 1H217q8 0 8 8-1-7-8-7H9Q2 2 1 9Z" fill="var(--quiet,#929ca9)" opacity="0.34"/>
+    <path d="M0 37H226M0 74H226M46 0V111" stroke="var(--line,#ffffff26)"/>
+    <text x="13" y="22" font-family="monospace" font-size="11" fill="var(--muted,#a6aeb9)">200</text>
+    <text x="13" y="59" font-family="monospace" font-size="11" fill="var(--muted,#a6aeb9)">502</text>
+    <text x="13" y="96" font-family="monospace" font-size="11" fill="var(--muted,#a6aeb9)">200</text>
+    <path d="M62 13h51a2 2 0 0 1 0 4h-51a2 2 0 0 1 0 -4ZM62 50h70a2 2 0 0 1 0 4h-70a2 2 0 0 1 0 -4ZM62 87h38a2 2 0 0 1 0 4h-38a2 2 0 0 1 0 -4Z" fill="var(--muted,#a6aeb9)"/>
+    <path d="M61 22h30a1 1 0 0 1 0 2h-30a1 1 0 0 1 0 -2ZM61 59h37a1 1 0 0 1 0 2h-37a1 1 0 0 1 0 -2ZM61 96h55a1 1 0 0 1 0 2h-55a1 1 0 0 1 0 -2Z" fill="var(--quiet,#929ca9)" opacity="0.6"/>
+    <circle cx="196" cy="18.5" r="7" stroke="var(--quiet,#929ca9)"/>
+    <path d="M193 18.5l2 2 4-4" stroke="var(--muted,#a6aeb9)"/>
+    <circle cx="196" cy="92.5" r="7" stroke="var(--quiet,#929ca9)"/>
+    <path d="M193 92.5l2 2 4-4" stroke="var(--muted,#a6aeb9)"/>
+  </g>
+  <g transform="translate(210 73.5)">
+    <path d="M16 16l8 8" stroke="var(--muted,#a6aeb9)"/>
+    <path d="M21 27l6-6 27 27a4.25 4.25 0 0 1-6 6Z" fill="var(--raised,#15191e)" stroke="var(--muted,#a6aeb9)"/>
+    <circle cx="0" cy="0" r="23.5" fill="var(--raised,#15191e)" stroke="var(--muted,#a6aeb9)"/>
+    <circle cx="0" cy="0" r="19.5" fill="var(--panel,#0e1115)" stroke="var(--line,#ffffff26)"/>
+    <path d="M-2.5-11q2.5-4.5 5 0l11 19q2.5 4.5-2.5 4.5H-11q-5 0-2.5-4.5Z" fill="var(--panel,#0e1115)" stroke="var(--brand,#2bccb4)"/>
+    <path d="M-2.5-11q2.5-4.5 5 0l11 19q2.5 4.5-2.5 4.5H-11q-5 0-2.5-4.5Z" fill="var(--brand,#2bccb4)" opacity="0.16"/>
+    <path d="M0-4V3" stroke="var(--accent,#43d6bd)"/>
+    <circle cx="0" cy="7" r="1" fill="var(--accent,#43d6bd)"/>
+  </g>
+</svg>

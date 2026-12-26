@@ -8,7 +8,7 @@
     "Quiet connections that give their memory back.",
     "Limits on size, time and connections, and requests that wait while an application restarts."
   ],
-  "next": "Certificates over port 443 and release switches come next.",
+  "next": "Release switches, public files, PHP-FPM and certificates over port 443 come next.",
   "phases": [
     {
       "number": "0",
@@ -45,6 +45,7 @@
         false,
         false,
         false,
+        false,
         false
       ]
     },
@@ -55,7 +56,6 @@
       "state": "Planned",
       "hash": "#phase-2-sokmo-integration",
       "items": [
-        false,
         false,
         false,
         false,
