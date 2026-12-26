@@ -116,7 +116,7 @@ function Sheet({ label, children }: { label: string; children: ReactNode }) {
                 <Github /> GitHub
               </a>
               <p className="sheet-status">
-                <span aria-hidden="true" /> In development, not for production
+                <span aria-hidden="true" /> Alpha, not for production
               </p>
             </div>
           </div>
@@ -239,7 +239,10 @@ export function Header({ documents }: { documents?: boolean }) {
     <header ref={header} className="top">
       <div className="wrap flex items-center justify-between">
         <Brand />
-        <span className="stage">In development</span>
+        <NavLink to="/docs/status" className="stage">
+          <span aria-hidden="true">Alpha</span>
+          <span className="sr-only">Alpha version, not for production: see the status</span>
+        </NavLink>
         {links("Main")}
         <ThemeSwitch />
         <a href={repo} className="repo-link header-gh" aria-label="Pitu on GitHub">

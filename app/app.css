@@ -823,10 +823,28 @@ pre span[style] {
 
 /* Beside the logo on every page outside the documents. */
 .stage {
+  position: relative;
   margin-right: auto;
-  font-size: 14px;
+  padding: 2px 9px 3px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.4;
   color: var(--warn);
+  background: color-mix(in srgb, var(--warn) 11%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--warn) 28%, transparent);
   white-space: nowrap;
+}
+/* The badge is small, the place to tap is not. */
+.stage::after {
+  content: "";
+  position: absolute;
+  inset: -11px -6px;
+}
+@media (hover: hover) {
+  .stage:hover {
+    background: color-mix(in srgb, var(--warn) 18%, transparent);
+  }
 }
 .top .wrap > .header-gh {
   margin-left: -18px;
@@ -844,12 +862,6 @@ pre span[style] {
   }
 }
 @media (max-width: 1080px) and (min-width: 901px) {
-  .stage {
-    display: none;
-  }
-  .top .wrap > nav {
-    margin-left: auto;
-  }
   .top .wrap > .header-gh {
     display: none;
   }
