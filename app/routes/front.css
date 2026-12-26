@@ -245,7 +245,7 @@
   color: var(--quiet);
 }
 
-/* What works today: nine places, six cards */
+/* What works today: twelve places, seven cards */
 .works {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -257,6 +257,9 @@
 }
 .works .wide {
   grid-column: span 2;
+}
+.works .full {
+  grid-column: 1 / -1;
 }
 .works .tall {
   grid-row: span 2;
@@ -596,6 +599,54 @@
 .home .limits tr:last-child > * {
   border: 0;
   padding-bottom: 0;
+}
+
+.files li {
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr) 150px auto;
+  align-items: center;
+  gap: 16px;
+  padding: 11px 0;
+  font-size: 14px;
+}
+.files li + li {
+  border-top: 1px solid var(--edge);
+}
+.files .mono {
+  overflow-wrap: anywhere;
+}
+.files-get {
+  color: var(--quiet);
+}
+.files i {
+  position: relative;
+  height: 1px;
+  background: var(--line);
+}
+.files i::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: -3px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--quiet);
+}
+.files .from-disk i,
+.files .from-disk i::after {
+  background: var(--accent);
+}
+.files-from {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.files-from svg {
+  color: var(--quiet);
+}
+.files .from-disk .files-from svg {
+  color: var(--accent);
 }
 
 .restart {
@@ -1424,6 +1475,16 @@
   }
   .works > li > p {
     font-size: 14px;
+  }
+  .files li {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 5px 12px;
+  }
+  .files i {
+    display: none;
+  }
+  .files .mono {
+    grid-column: 1 / -1;
   }
   .picture {
     margin-top: 18px;

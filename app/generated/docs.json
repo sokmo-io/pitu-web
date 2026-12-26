@@ -1,5 +1,5 @@
 {
-  "commit": "448c3e7acc562e83dfe4b751db7242622c933c45",
+  "commit": "6c83a4567529e031c29f57a8caac2023dff975ef",
   "date": "2026-12-26",
   "groups": [
     {
@@ -41,6 +41,14 @@
           "kind": "today",
           "file": "docs/guides/https.md",
           "path": "/docs/guides/https"
+        },
+        {
+          "title": "Files from the public folder",
+          "description": "Let Pitu send styles, pictures and uploads, and what a deploy has to do",
+          "plan": false,
+          "kind": "today",
+          "file": "docs/guides/files.md",
+          "path": "/docs/guides/files"
         },
         {
           "title": "Reload the settings",
@@ -224,6 +232,15 @@
           "state": "Draft",
           "file": "docs/rfcs/0007-http1-for-visitors.md",
           "path": "/docs/rfcs/0007-http1-for-visitors"
+        },
+        {
+          "title": "RFC 0008: Public files",
+          "description": "How Pitu finds a file, what it never sends, and how the disk is kept away from requests",
+          "plan": false,
+          "kind": "decision",
+          "state": "Accepted",
+          "file": "docs/rfcs/0008-public-files.md",
+          "path": "/docs/rfcs/0008-public-files"
         },
         {
           "title": "Existing servers",

@@ -39,7 +39,9 @@ The rest of this document describes the intended server. It uses hyper and rustl
 3. **Redirect or proxy.** Answer the [check of an issuer](#automatic-certificates)
    first. Send plain HTTP to HTTPS if the name has a certificate. For a name in
    `redirect_from`, use the configured primary name and retain the path and query. An alias serves the site
-   directly. Apply the site's size limits and timeouts, then forward to
+   directly. If the site has a public folder, look for a
+   [file](rfcs/0008-public-files.md) there and send it. If there is none,
+   apply the site's size limits and timeouts, then forward to
    `127.0.0.1` on the active release's port. Derive the client address and
    scheme from the connection and replace untrusted forwarding headers.
    Accept forwarded details only from the site's trusted proxies. For
@@ -322,8 +324,10 @@ lookup and without a lock.
   challenge path goes the normal way.
 - **The way to the issuer.** Only `https`, with the authorities of the system. A request
   ends after 30 seconds and an answer after 256 KiB. Redirects are not followed, and an
-  issuer cannot send Pitu to plain HTTP. A new certificate must fit its key and names
-  before Pitu uses it.
+  issuer cannot send Pitu to plain HTTP. If its directory came from a public address, it
+  cannot send Pitu to one inside a network either. Pitu looks at the address that it
+  connects to, not at the name. A new certificate must fit its key and names before Pitu
+  uses it.
 - **Limits of the issuer.** Pauses [grow](configuration.md#automatic-certificates) and have
   a random part. Two certificates for the same names are at least a sixth of their
   lifetime apart, at most six hours, whatever the clock or the issuer says. The clock can
@@ -436,6 +440,15 @@ changing different ones.
   [one wake-up of the application serves several](research/engine-prototypes.md#small-answers-over-http11).
   With more than 128 client connections for each core, and over HTTP/2, this would
   only cost time, and nobody waits.
+- **Uploads with `pitu-http`.** The parts that have arrived go to the application
+  [together](../crates/pitu-http/src/outgoing.rs), because each write costs more than the
+  bytes in it. What is there at once leaves together up to 64 KiB, and an upload with less
+  than 32 KiB looks for more in another turn. While at most 16 uploads run on the core,
+  both limits are 128 KiB. With more uploads that would need too much memory. At most 8
+  parts leave together. The last one goes along as a whole, so there can be almost one part
+  more than the limit. Over HTTP/1.1 a part has up to 64 KiB with our own engine and about
+  `header_kib` with hyper. A turn that brings nothing new ends this, so nothing waits for
+  the client.
 - **Reload.** Pitu publishes the new revision and then a new version number. A core
   compares the number at every request, and a request keeps the revision that it
   started with. After a reload has finished, no core starts a request with the old
@@ -587,6 +600,9 @@ weight as busy ones.
   must verify port ownership before requesting a switch. Certificate keys are
   in `/var/lib/pitu/certs` and `/var/lib/pitu/acme`, outside site directories. Pitu refuses a key that other
   users can use, and no message contains any part of one.
+- **Files.** Pitu opens a file only from the open public folder of the site and
+  never through a link. The user of a site cannot lead it to a folder of
+  somebody else ([RFC 0008](rfcs/0008-public-files.md)).
 - **Rust code.** Every crate inherits `unsafe_code = "forbid"`. This covers
   Pitu's own code. Dependencies need separate review and advisory checks.
 

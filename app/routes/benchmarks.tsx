@@ -378,7 +378,7 @@ export default function Benchmarks() {
                 Files and <code>.htaccess</code>
               </dt>
               <dd>
-                Not measured yet. Pitu does not serve files from a folder and does not read <code>.htaccess</code>.
+                Not measured yet. Pitu sends files from a folder, but does not read <code>.htaccess</code>.
               </dd>
               <dd className="where">
                 <a href={repo + "/issues/68"}>Issue 68</a>

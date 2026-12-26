@@ -6,9 +6,10 @@
     "Request checks that refuse malformed or ambiguous requests, tested with hostile input and fuzzing in CI.",
     "A configuration check that names the line and column, and a reload that keeps connections open.",
     "Quiet connections that give their memory back.",
-    "Limits on size, time and connections, and requests that wait while an application restarts."
+    "Limits on size, time and connections, and requests that wait while an application restarts.",
+    "Files from the public folder and uploads, sent without the application. Not yet: files that are compressed already, and build files of earlier releases."
   ],
-  "next": "Release switches, public files, PHP-FPM and certificates over port 443 come next.",
+  "next": "Release switches, PHP-FPM and certificates over port 443 come next.",
   "phases": [
     {
       "number": "0",
