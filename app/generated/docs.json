@@ -1,6 +1,6 @@
 {
-  "commit": "ff49b2fe7b770ce90bcc8e72c428afc454e816ed",
-  "date": "2026-12-26",
+  "commit": "c87ccd904e2e2e4311dd5c50908d7077c03cdfeb",
+  "date": "2026-12-27",
   "groups": [
     {
       "title": "Get started",
@@ -49,6 +49,14 @@
           "kind": "today",
           "file": "docs/guides/files.md",
           "path": "/docs/guides/files"
+        },
+        {
+          "title": "PHP sites",
+          "description": "Let Pitu talk to PHP-FPM, and what an upload that breaks off looks like",
+          "plan": false,
+          "kind": "partly",
+          "file": "docs/guides/php.md",
+          "path": "/docs/guides/php"
         },
         {
           "title": "Reload the settings",
@@ -257,6 +265,15 @@
           "state": "Accepted",
           "file": "docs/rfcs/0008-public-files.md",
           "path": "/docs/rfcs/0008-public-files"
+        },
+        {
+          "title": "RFC 0009: PHP-FPM",
+          "description": "Why each request gets its own connection, what PHP gets, and what is never sent twice",
+          "plan": false,
+          "kind": "decision",
+          "state": "Accepted",
+          "file": "docs/rfcs/0009-php-fpm.md",
+          "path": "/docs/rfcs/0009-php-fpm"
         },
         {
           "title": "Existing servers",

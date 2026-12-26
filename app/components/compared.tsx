@@ -82,7 +82,13 @@ export function Compared() {
               <Cell server="Pitu">Yes</Cell>
             </tr>
             <tr>
-              <th scope="row">PHP, access logs</th>
+              <th scope="row">PHP through PHP-FPM</th>
+              <Cell server="nginx">Yes</Cell>
+              <Cell server="Caddy">Yes</Cell>
+              <Cell server="Pitu">Partly</Cell>
+            </tr>
+            <tr>
+              <th scope="row">Access logs</th>
               <Cell server="nginx">Yes</Cell>
               <Cell server="Caddy">Yes</Cell>
               <Cell server="Pitu" planned>
@@ -94,8 +100,8 @@ export function Compared() {
       </div>
       <p className="compare-note">
         * Known before the <Link to="/docs/research/existing-servers">survey of 22 December 2026</Link>, not checked
-        again. Pitu cannot replace a server that
-        runs PHP yet: see <a href={repo + "/issues/39"}>issue 39</a>.
+        again. PHP in Pitu is a <Link to="/docs/guides/php">first step</Link>, not for production:
+        see <a href={repo + "/issues/39"}>issue 39</a>.
       </p>
     </>
   );

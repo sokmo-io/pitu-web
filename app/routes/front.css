@@ -649,6 +649,10 @@
   color: var(--accent);
 }
 
+.runs-by {
+  min-width: 64px;
+  text-align: right;
+}
 .claims .status {
   min-width: 112px;
   text-align: center;

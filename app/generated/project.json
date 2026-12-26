@@ -8,9 +8,10 @@
     "Quiet connections that give their memory back.",
     "Limits on size, time and connections, and requests that wait while an application restarts.",
     "Trusted proxies for each site, such as a CDN, and limits for one visitor.",
-    "Files from the public folder and uploads, sent without the application. Not yet: files that are compressed already, and build files of earlier releases."
+    "Files from the public folder and uploads, sent without the application. Not yet: files that are compressed already, and build files of earlier releases.",
+    "PHP sites through PHP-FPM, as a first step. Not yet: large uploads that hold no process, and a queue for more requests than processes."
   ],
-  "next": "Release switches, PHP-FPM and certificates over port 443 come next.",
+  "next": "Release switches, the rest of PHP-FPM and certificates over port 443 come next.",
   "phases": [
     {
       "number": "0",
