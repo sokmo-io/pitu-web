@@ -212,6 +212,32 @@ function Files() {
   );
 }
 
+/** What the application gets as the visitor's address, from a proxy that the site names and from anybody else. */
+function Proxies() {
+  const claims = [
+    { from: "Cloudflare", visitor: "203.0.113.7", trusted: true },
+    { from: "Anybody else", visitor: "198.51.100.20", trusted: false },
+  ];
+  return (
+    <ul className="files claims">
+      {claims.map(({ from, visitor, trusted }) => (
+        <li key={from} className={trusted ? "from-disk" : undefined}>
+          <span className="claims-from">
+            <span className="files-get">{from} says </span>
+            <span className="mono">203.0.113.7</span>
+          </span>
+          <i aria-hidden="true" />
+          <span className="files-from">
+            <Icon name="layers" size={16} />
+            <span className="mono">{visitor}</span>
+          </span>
+          <span className={trusted ? "status" : "status refused"}>{trusted ? "believed" : "not believed"}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 interface Work {
   /** The start of the sentence in docs/status.md that this stands for. */
   readme: string;
@@ -270,6 +296,13 @@ const works: Work[] = [
     text: "Pitu sends styles, scripts and uploads itself, also while the application is stopped.",
     size: "full tap",
     picture: <Files />,
+  },
+  {
+    readme: "Trusted proxies for each site",
+    title: "The true address behind a proxy",
+    text: "Pitu believes only the proxies that a site names. From anybody else, the application gets the address of the connection.",
+    size: "full tap",
+    picture: <Proxies />,
   },
 ];
 

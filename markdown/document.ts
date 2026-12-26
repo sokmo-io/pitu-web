@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { relative } from "node:path";
 import type { Element, ElementContent, Root, RootContent } from "hast";
-import type { Root as MdastRoot } from "mdast";
+import type { Code, Root as MdastRoot, RootContent as MdastContent } from "mdast";
 import type { VFile } from "vfile";
 import { toString } from "hast-util-to-string";
 import { visit } from "unist-util-visit";
@@ -58,12 +58,11 @@ export function remarkLabels() {
     const from = relative(root, file.path);
     if (!from.startsWith("docs/")) return;
     const labels: string[] = [];
-    tree.children.forEach((node, i) => {
-      if (node.type !== "code" || node.lang === "mermaid") return;
-      const before = tree.children[i - 1];
+    const label = (node: Code, before?: MdastContent) => {
+      if (node.lang === "mermaid") return;
       const named =
         before?.type === "paragraph"
-          ? before.children.flatMap((c) => (c.type === "inlineCode" && /^[\w-]+\.\w+$/.test(c.value) ? [c.value] : []))
+          ? before.children.flatMap((c) => (c.type === "inlineCode" && /^[\w/-]+\.\w+$/.test(c.value) ? [c.value] : []))
           : [];
       const settings = /^docs\/(getting-started|configuration|guides\/[\w-]+)\.md$/.test(from);
       labels.push(
@@ -79,6 +78,11 @@ export function remarkLabels() {
               ? "Message from Pitu"
               : (named[0] ?? ""),
       );
+    };
+    tree.children.forEach((node, i) => {
+      if (node.type === "code") label(node, tree.children[i - 1]);
+      // In a step of a list, only a language that names itself.
+      else visit(node, "code", (inner) => (inner.lang === "toml" || inner.lang === "sh" ? label(inner) : undefined));
     });
     let all = 0;
     visit(tree, "code", (node) => {
