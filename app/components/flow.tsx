@@ -10,16 +10,11 @@ const steps = [
 
 /** `steps` counts how many steps a request gets through. The answers are those of Pitu 0.0.2 to these requests. */
 const requests = [
-  { host: "example.com", how: "HTTP/2", answer: "200", steps: 3, app: "Your first app", port: "8001" },
-  { host: "shop.example.com", how: "HTTP/1.1", answer: "200", steps: 3, app: "Your second app", port: "8002" },
-  { host: "example.com", how: "Two different lengths", short: "Two lengths", answer: "400", steps: 1, why: "Malformed. No app sees it." },
-  { host: "other.test", how: "HTTP/2, open connection", short: "HTTP/2", answer: "421", steps: 2, why: "No site has this name." },
+  { host: "example.com", how: "HTTP/2", answer: "200", steps: 3, app: "Your first app", port: "8001", told: "HTTP/2, to your first app" },
+  { host: "shop.example.com", how: "HTTP/1.1", answer: "200", steps: 3, app: "Your second app", port: "8002", told: "HTTP/1.1, to your second app" },
+  { host: "example.com", how: "Two different lengths", answer: "400", steps: 1, why: "Malformed. No app sees it.", told: "Two different lengths" },
+  { host: "other.test", how: "HTTP/2, open connection", answer: "421", steps: 2, why: "No site has this name.", told: "HTTP/2, no site has this name" },
 ];
-
-/** A long name may break after a dot. */
-function Host({ children }: { children: string }) {
-  return children.split(/(?<=\.)/).map((part, i) => [i > 0 && <wbr key={i} />, part]);
-}
 
 function Node({ passed, step }: { passed: boolean; step: number }) {
   return (
@@ -103,49 +98,43 @@ export function Flow() {
         </ol>
       </div>
 
-      <div className="falls">
-        {requests.map((r, lane) => (
-          <div key={lane} className={`fall lane-${lane}`}>
-            <span className="fall-host">
-              <Host>{r.host}</Host>
-            </span>
-            <span className="fall-how">{r.short ?? r.how}</span>
-            <span className={r.app ? "status" : "status refused"}>{r.answer}</span>
-          </div>
-        ))}
-        {requests.map((r, lane) => (
-          <div key={lane} className={`fall-line lane-${lane} through-${r.steps}`}>
-            <Line />
-          </div>
-        ))}
-        {steps.map(({ title, text }, step) => (
-          <div key={title} className={`fall-step nth-${step}`}>
-            <strong>{title}</strong>
-            <span>{text}</span>
-          </div>
-        ))}
-        {requests.map((r, lane) =>
-          steps.slice(0, r.steps + 1).map((_, step) => (
-            <div key={`${lane}-${step}`} className={`fall-node lane-${lane} nth-${step}`}>
-              <Node step={step} passed={step < r.steps} />
-            </div>
-          )),
-        )}
-        {requests.map(
-          (r, lane) =>
-            r.app && (
-              <div key={lane} className={`fall-app lane-${lane}`}>
-                <strong>{r.app.replace("Your ", "").replace(/^./, (c) => c.toUpperCase())}</strong>
-                <span>Port {r.port}</span>
+      <div className="rows">
+        <div className="rows-pitu">
+          <Wordmark width={56} height={29} />
+          <span>Port 443</span>
+        </div>
+        <div className="rows-steps" aria-hidden="true">
+          {steps.map(({ title }) => (
+            <span key={title}>{title}</span>
+          ))}
+          <span>App</span>
+        </div>
+        <ol>
+          {requests.map((r, lane) => (
+            <li key={lane} className={`row lane-${lane} through-${r.steps}`}>
+              <span className="row-host">{r.host}</span>
+              <span className={r.app ? "status" : "status refused"}>{r.answer}</span>
+              <span className="row-told">{r.told}</span>
+              <div className="row-track">
+                <Line />
+                {steps.slice(0, r.steps + 1).map(({ title }, step) => (
+                  <Node key={title} step={step} passed={step < r.steps} />
+                ))}
+                {r.app && (
+                  <span className="row-app" aria-hidden="true">
+                    <Icon name="layers" size={15} />
+                  </span>
+                )}
               </div>
-            ),
-        )}
-        <p className="fall-why">Refused requests never reach an app.</p>
+            </li>
+          ))}
+        </ol>
       </div>
 
       <div className="flow-foot">
         <span>
-          Names and ports are examples. A new connection for an unknown name already ends at HTTPS.
+          Names and ports are examples.
+          <span className="flow-more"> A new connection for an unknown name already ends at HTTPS.</span>
         </span>
         <label className="motion">
           <input type="checkbox" role="switch" defaultChecked />

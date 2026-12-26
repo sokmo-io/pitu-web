@@ -172,7 +172,7 @@
   border-radius: 2px;
   background: color-mix(in srgb, var(--brand) 62%, var(--bg));
 }
-:is(.lane, .fall-line):is(.through-1, .through-2) .line {
+:is(.lane, .row):is(.through-1, .through-2) .line {
   background: color-mix(in srgb, var(--warn) 55%, var(--bg));
 }
 .node {
@@ -199,14 +199,9 @@
     0 0 0 5px var(--step-solid);
 }
 
-/* Phone: from top to bottom */
-.falls {
+/* Phone: one request below the other, each from left to right */
+.rows {
   display: none;
-}
-.fall-line .line {
-  width: 2px;
-  height: 100%;
-  margin-inline: auto;
 }
 
 /* The lights. They need nothing but transform and opacity, and the drawing is complete without them. */
@@ -215,13 +210,9 @@
   inset: 0;
   opacity: 0;
 }
-.flow .lane .line {
+.flow .line {
   overflow-x: clip;
   overflow-y: visible;
-}
-.flow .fall-line .line {
-  overflow-y: clip;
-  overflow-x: visible;
 }
 .run::before,
 .run::after {
@@ -235,49 +226,30 @@
   background: var(--spark);
   box-shadow: 0 0 14px 3px color-mix(in srgb, var(--brand) 70%, transparent);
 }
-.lane .run::after {
+.run::after {
   left: -4px;
   top: -3px;
 }
-.lane .run::before {
+.run::before {
   top: 0;
   right: 100%;
   width: 72px;
   height: 2px;
   background: linear-gradient(to left, var(--spark), transparent);
 }
-.lane .run.back::before {
+.run.back::before {
   right: auto;
   left: 0;
   transform: scaleX(-1);
-}
-.fall-line .run::after {
-  left: -3px;
-  top: -4px;
-}
-.fall-line .run::before {
-  left: 0;
-  bottom: 100%;
-  width: 2px;
-  height: 44px;
-  background: linear-gradient(to top, var(--spark), transparent);
-}
-.fall-line .run.back::before {
-  bottom: auto;
-  top: 0;
-  transform: scaleY(-1);
 }
 :is(.through-1, .through-2) .run.back::after {
   background: var(--warn);
   box-shadow: 0 0 14px 3px color-mix(in srgb, var(--warn) 55%, transparent);
 }
 :is(.through-1, .through-2) .run.back::before {
-  background: linear-gradient(to var(--tail, left), var(--warn), transparent);
+  background: linear-gradient(to left, var(--warn), transparent);
 }
-.fall-line {
-  --tail: top;
-}
-:is(.node, .flow .status, .flow .app, .fall-app)::after {
+:is(.node, .flow .status, .flow .app, .row-app)::after {
   content: "";
   position: absolute;
   inset: -1px;
@@ -287,29 +259,23 @@
   pointer-events: none;
 }
 .flow :is(.status, .app),
-.fall-app {
+.row-app {
   position: relative;
 }
-:is(.flow .app, .fall-app)::after {
+:is(.flow .app, .row-app)::after {
   color: var(--brand);
 }
 @media (prefers-reduced-motion: no-preference) {
-  .lane .there {
+  .flow .there {
     animation: go-x var(--cycle) linear calc(var(--lane) * 1.3s + 0.9s) infinite;
   }
-  .lane .back {
+  .flow .back {
     animation: back-x var(--cycle) linear calc(var(--lane) * 1.3s + 0.9s) infinite;
-  }
-  .fall-line .there {
-    animation: go-y var(--cycle) linear calc(var(--lane) * 1.3s + 0.9s) infinite;
-  }
-  .fall-line .back {
-    animation: back-y var(--cycle) linear calc(var(--lane) * 1.3s + 0.9s) infinite;
   }
   .flow .node::after {
     animation: ping var(--cycle) var(--ease) calc(var(--lane) * 1.3s + 0.9s + var(--reach) * 1.53s) infinite;
   }
-  :is(.flow .app, .fall-app)::after {
+  :is(.flow .app, .row-app)::after {
     animation: ping-flat var(--cycle) var(--ease) calc(var(--lane) * 1.3s + 2.43s) infinite;
   }
   .flow .status::after {
@@ -325,6 +291,15 @@
 }
 .through-2 .node {
   --reach: calc(0.28 + var(--nth) * 0.36);
+}
+.flow .row .node {
+  --reach: calc((var(--nth) + 0.5) / 3.5);
+}
+.flow .row.through-1 .node {
+  --reach: calc((var(--nth) + 0.5) / 1.5);
+}
+.flow .row.through-2 .node {
+  --reach: calc((var(--nth) + 0.5) / 2.5);
 }
 @keyframes go-x {
   0% {
@@ -345,37 +320,6 @@
   0%,
   20% {
     transform: translateX(100%);
-    opacity: 0;
-  }
-  21%,
-  32% {
-    opacity: 1;
-  }
-  33%,
-  100% {
-    transform: none;
-    opacity: 0;
-  }
-}
-@keyframes go-y {
-  0% {
-    transform: none;
-    opacity: 0;
-  }
-  1%,
-  16% {
-    opacity: 1;
-  }
-  17%,
-  100% {
-    transform: translateY(100%);
-    opacity: 0;
-  }
-}
-@keyframes back-y {
-  0%,
-  20% {
-    transform: translateY(100%);
     opacity: 0;
   }
   21%,
@@ -412,8 +356,8 @@
 .flow.away *::after {
   animation-play-state: paused;
 }
-.flow:has(.motion input:not(:checked)) :is(.run, .node, .status, .app, .fall-app),
-.flow:has(.motion input:not(:checked)) :is(.node, .status, .app, .fall-app)::after {
+.flow:has(.motion input:not(:checked)) :is(.run, .node, .status, .app, .row-app),
+.flow:has(.motion input:not(:checked)) :is(.node, .status, .app, .row-app)::after {
   animation: none;
 }
 
@@ -503,126 +447,114 @@
   .lanes {
     display: none;
   }
-  .falls {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    grid-template-rows: auto 40px 50px 26px 50px 26px 50px 40px auto;
-    column-gap: 6px;
-    max-width: 480px;
+  .rows {
+    display: block;
+    max-width: 520px;
     margin-inline: auto;
-  }
-  .falls::before {
-    content: "";
-    grid-area: 3 / 1 / 8 / -1;
-    margin: -20px 0 -22px;
-    border-radius: 18px;
+    padding: 0 8px 8px;
+    border-radius: 20px;
     background: var(--core);
     box-shadow: var(--core-lift);
   }
-  .fall {
-    grid-row: 1;
-    grid-column: calc(var(--lane) + 1);
+  .rows-pitu {
     display: flex;
-    flex-direction: column;
     align-items: center;
     justify-content: space-between;
-    min-height: 98px;
-    padding: 9px 3px;
-    border-radius: 12px;
-    background: var(--card);
-    box-shadow: var(--lift);
-    text-align: center;
-    line-height: 1.3;
-  }
-  .fall-host {
-    font-size: 12px;
-    font-weight: 550;
-    letter-spacing: -0.03em;
-    overflow-wrap: normal;
-  }
-  .fall-how {
-    margin-block: 3px 6px;
-    font-size: 12px;
+    min-height: 52px;
+    padding-inline: 14px;
+    font-size: 13px;
     color: var(--quiet);
   }
-  .fall-line {
-    grid-column: calc(var(--lane) + 1);
-    grid-row: 2 / 9;
-    z-index: 1;
+  .rows-steps,
+  .row-track {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    justify-items: center;
   }
-  .fall-line.through-1 {
-    grid-row: 2 / 6;
+  .rows-steps {
+    padding: 0 14px 8px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.35;
   }
-  .fall-line.through-2 {
-    grid-row: 2 / 8;
+  .rows ol {
+    display: grid;
+    gap: 8px;
   }
-  .fall-step,
-  .fall-node {
-    grid-row: calc(var(--nth) * 2 + 3);
-  }
-  .fall-step {
-    grid-column: 1 / -1;
-    z-index: 2;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-inline: 8px;
-    padding: 0 14px 9px;
-    border-radius: 11px;
+  .row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 12px;
+    padding: 12px 14px 14px;
+    border-radius: 13px;
     background: var(--step-solid);
     box-shadow:
       inset 0 0 0 1px var(--edge),
       inset 0 1px var(--shine);
-    font-size: 15px;
-  }
-  .fall-step span {
-    font-size: 13px;
-    color: var(--quiet);
-  }
-  .fall-node {
-    grid-column: calc(var(--lane) + 1);
-    z-index: 3;
-    align-self: end;
-    justify-self: center;
-    transform: translateY(50%);
-  }
-  .fall-node .node {
-    width: 22px;
-    height: 22px;
-  }
-  .fall-app {
-    grid-row: 9;
-    grid-column: calc(var(--lane) + 1);
-    padding: 10px 2px;
-    border-radius: 12px;
-    background: var(--card);
-    box-shadow: var(--lift);
-    text-align: center;
-    font-size: 13px;
-    line-height: 1.35;
-  }
-  .fall-app span {
-    display: block;
-    font-size: 12px;
-    color: var(--quiet);
-  }
-  .home .fall-why {
-    grid-area: 9 / 3 / 10 / 5;
-    align-self: center;
-    padding-left: 8px;
-    font-size: 13px;
     line-height: 1.4;
+  }
+  .row-host {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .row-told {
+    font-size: 13px;
+    color: var(--quiet);
+  }
+  .row .status {
+    grid-area: 1 / 2 / 3 / 3;
+    align-self: center;
+  }
+  .row-track {
+    grid-column: 1 / -1;
+    position: relative;
+    align-items: center;
+    margin-top: 12px;
+  }
+  .row-track > * {
+    grid-row: 1;
+  }
+  .row-track .line {
+    grid-column: 1 / -1;
+    justify-self: start;
+    width: 87.5%;
+    height: 2px;
+  }
+  .through-1 .row-track .line {
+    width: 37.5%;
+  }
+  .through-2 .row-track .line {
+    width: 62.5%;
+  }
+  .row-track .node {
+    grid-column: calc(var(--nth) + 1);
+    width: 24px;
+    height: 24px;
+  }
+  .row-app {
+    grid-column: 4;
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    color: var(--accent);
+    background: var(--card);
+    box-shadow:
+      var(--lift),
+      0 0 0 5px var(--step-solid);
+  }
+  .flow-more {
+    display: none;
   }
   .flow-foot {
     margin-top: 6px;
     padding-inline: 2px;
     font-size: 13px;
-    max-width: 480px;
+    max-width: 520px;
     margin-inline: auto;
-  }
-}
-@media (max-width: 359px) {
-  .falls {
-    column-gap: 4px;
   }
 }
