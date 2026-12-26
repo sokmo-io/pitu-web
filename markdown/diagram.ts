@@ -186,7 +186,13 @@ function loop(nodes: Map<string, Node>, edges: Edge[], back: Edge): Element[] {
 /** Nodes in columns, each after the ones that lead to it: a plain chain, or one that ends in several. No groups. */
 function columns(nodes: Map<string, Node>, edges: Edge[]): Element[] {
   const order = [...nodes.keys()];
-  const rank = (id: string): number => Math.max(-1, ...edges.filter((e) => e.to === id).map((e) => rank(e.from))) + 1;
+  const depth = (id: string): number => Math.max(-1, ...edges.filter((e) => e.to === id).map((e) => depth(e.from))) + 1;
+  // A second start stands right before its target, not at the far end.
+  const rank = (id: string): number => {
+    const next = edges.filter((e) => e.from === id);
+    return next.length && !edges.some((e) => e.to === id) ? Math.min(...next.map((e) => depth(e.to))) - 1 : depth(id);
+  };
+  const joins = (e: Edge) => edges.some((other) => other !== e && other.to === e.to);
   const ranks: string[][] = [];
   for (const id of order) (ranks[rank(id)] ??= []).push(id);
   if (ranks.some((ids) => ids.length > 2) || edges.some((e) => rank(e.to) !== rank(e.from) + 1))
@@ -215,18 +221,19 @@ function columns(nodes: Map<string, Node>, edges: Edge[]): Element[] {
     const tall = ids.length * h + (ids.length - 1) * 34;
     ids.forEach((id, j) => at.set(id, { x, y: (height - tall) / 2 + j * (h + 34), width }));
     const labels = edges.filter((e) => ids.includes(e.from)).map((e) => wide(e.label ?? "", 13));
-    x += width + (i + 1 < ranks.length ? Math.max(48, ...labels.map((w) => w + 44)) : 1);
+    x += width + (i + 1 < ranks.length ? Math.max(48, ...labels.map((w) => w + 52)) : 1);
   });
   const row = edges.flatMap((e) => {
     const [a, b] = [at.get(e.from)!, at.get(e.to)!];
     const [ax, ay, bx, by] = [a.x + a.width, a.y + h / 2, b.x, b.y + h / 2];
-    const turn = ax + 18;
+    // Arrows that join turn at their end, so that each label has a line of its own.
+    const turn = joins(e) ? bx - 26 : ax + 18;
     const d =
       ay === by
         ? `M${n(ax)} ${n(ay)}H${n(bx - 3)}`
         : `M${n(ax)} ${n(ay)}H${n(turn - 8)}Q${n(turn)} ${n(ay)} ${n(turn)} ${n(ay + (by > ay ? 8 : -8))}V${n(by + (by > ay ? -10 : 10))}Q${n(turn)} ${n(by)} ${n(turn + 10)} ${n(by)}H${n(bx - 3)}`;
-    const middle = ay === by ? (ax + bx) / 2 - 2 : (turn + bx) / 2 + 2;
-    return [path(d, line(e)), head(bx - 1, by, "right"), write([e.label ?? ""], middle, by - 9, "label")];
+    const middle = joins(e) ? (ax + turn) / 2 : ay === by ? (ax + bx) / 2 - 2 : (turn + bx) / 2 + 2;
+    return [path(d, line(e)), head(bx - 1, by, "right"), write([e.label ?? ""], middle, (joins(e) ? ay : by) - 9, "label")];
   });
   row.push(...order.map((id) => card(id, at.get(id)!.x, at.get(id)!.y, at.get(id)!.width)));
 
@@ -239,15 +246,18 @@ function columns(nodes: Map<string, Node>, edges: Edge[]): Element[] {
   };
   const down = edges.flatMap((e) => {
     const [a, b] = [place(e.from), place(e.to)];
-    const [top, end, turn] = [a.y + h, b.y, a.y + h + 14];
+    const [top, end, turn] = [a.y + h, b.y, joins(e) ? b.y - 16 : a.y + h + 14];
     const way = b.x > a.x ? 1 : -1;
     const d =
       a.x === b.x
         ? `M${a.x} ${top}V${end - 3}`
         : `M${a.x} ${top}V${turn - 8}Q${a.x} ${turn} ${a.x + 8 * way} ${turn}H${b.x - 10 * way}Q${b.x} ${turn} ${b.x} ${turn + 10}V${end - 3}`;
     // Two arrows beside each other leave no room for a label next to one, so it stands on its line.
-    const text =
-      a.x === b.x
+    const half = wide(e.label ?? "", 13) / 2 + 2;
+    const text = joins(e)
+      ? // Each label on its own line, the left one higher, and none beyond the edge.
+        write([e.label ?? ""], Math.min(Math.max(a.x, half), 286 - half), top + (a.x < b.x ? 15 : 33), "label on-line")
+      : a.x === b.x && b.x + 9 + 2 * half < 286
         ? write([e.label ?? ""], b.x + 9, top + 32, "label", "start")
         : write([e.label ?? ""], b.x, top + 37, "label on-line");
     return [path(d, line(e)), head(b.x, end - 1, "down"), text];
@@ -298,7 +308,11 @@ function flowchart(lines: string[]): Element[] {
     }
   }
   const order = [...nodes.keys()];
-  const back = edges.find((e) => !drawn && order.indexOf(e.to) < order.indexOf(e.from));
+  // A way back goes to a node that leads here. A second start may stand below its target and is none.
+  const leads = (from: string, to: string, seen = new Set<string>()): boolean =>
+    from === to ||
+    edges.some((e) => e.from === from && !seen.has(e.to) && leads(e.to, to, seen.add(e.to)));
+  const back = edges.find((e) => !drawn && order.indexOf(e.to) < order.indexOf(e.from) && leads(e.to, e.from));
   if (back) return loop(nodes, edges, back);
   if (!drawn) return columns(nodes, edges);
   const chain = longestOf(order, edges);

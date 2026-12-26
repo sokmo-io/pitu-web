@@ -1,5 +1,5 @@
 {
-  "commit": "c7aaaefb1643d78c5d0246753cfa26e613b5fe67",
+  "commit": "ff49b2fe7b770ce90bcc8e72c428afc454e816ed",
   "date": "2026-12-26",
   "groups": [
     {
@@ -67,6 +67,22 @@
           "path": "/docs/guides/limits"
         },
         {
+          "title": "Behind Cloudflare or another proxy",
+          "description": "Let the application see the visitor and not the proxy, and let nobody forge that",
+          "plan": false,
+          "kind": "today",
+          "file": "docs/guides/proxies.md",
+          "path": "/docs/guides/proxies"
+        },
+        {
+          "title": "Laravel behind Pitu",
+          "description": "One line, so that Laravel knows the visitor and the scheme",
+          "plan": false,
+          "kind": "today",
+          "file": "docs/guides/laravel.md",
+          "path": "/docs/guides/laravel"
+        },
+        {
           "title": "WebSockets and live streams",
           "description": "What works without a setting, and how long a quiet connection stays open",
           "plan": false,
@@ -114,7 +130,7 @@
           "plan": false,
           "kind": "plan",
           "progress": {
-            "done": 12,
+            "done": 13,
             "all": 54,
             "of": "items"
           },
@@ -127,7 +143,7 @@
           "plan": false,
           "kind": "plan",
           "progress": {
-            "done": 7,
+            "done": 8,
             "all": 19,
             "of": "slices"
           },

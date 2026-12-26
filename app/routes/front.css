@@ -649,6 +649,11 @@
   color: var(--accent);
 }
 
+.claims .status {
+  min-width: 112px;
+  text-align: center;
+}
+
 .restart {
   display: grid;
   gap: 8px;
@@ -1483,7 +1488,8 @@
   .files i {
     display: none;
   }
-  .files .mono {
+  .files .mono,
+  .claims-from {
     grid-column: 1 / -1;
   }
   .picture {
