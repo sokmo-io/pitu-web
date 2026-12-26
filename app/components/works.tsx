@@ -185,6 +185,33 @@ function Restart() {
   );
 }
 
+/** Who answers a request: the first two are files on the disk. */
+function Files() {
+  const requests = [
+    { path: "/build/app-4f2c91.css", from: "Public folder", file: true },
+    { path: "/storage/photo.webp", from: "Uploads", file: true },
+    { path: "/orders", from: "Your application", file: false },
+  ];
+  return (
+    <ul className="files">
+      {requests.map(({ path, from, file }) => (
+        <li key={path} className={file ? "from-disk" : undefined}>
+          <span className="mono">
+            <span className="files-get">GET </span>
+            {path}
+          </span>
+          <i aria-hidden="true" />
+          <span className="files-from">
+            <Icon name={file ? "file" : "layers"} size={16} />
+            {from}
+          </span>
+          <span className="status">200</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 interface Work {
   /** The start of the sentence in docs/status.md that this stands for. */
   readme: string;
@@ -236,6 +263,13 @@ const works: Work[] = [
     text: "Up to 10 seconds, or the time you set.",
     size: "wide tap",
     picture: <Restart />,
+  },
+  {
+    readme: "Files from the public folder and uploads",
+    title: "Files do not wait for the application",
+    text: "Pitu sends styles, scripts and uploads itself, also while the application is stopped.",
+    size: "full tap",
+    picture: <Files />,
   },
 ];
 

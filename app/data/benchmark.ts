@@ -212,8 +212,8 @@ export const nginxAhead: { title: string; text: string; source: [label: string, 
     source: ["Existing servers", "/docs/research/existing-servers#nginx-and-nginx-plus"],
   },
   {
-    title: "It serves files and PHP",
-    text: "nginx is known for static files and PHP-FPM on small servers. Pitu has neither yet.",
+    title: "It serves PHP",
+    text: "nginx is known for static files and PHP-FPM on small servers. Pitu has no PHP-FPM yet, and its files are not measured.",
     source: ["Existing servers", "/docs/research/existing-servers#nginx-and-nginx-plus"],
   },
 ];

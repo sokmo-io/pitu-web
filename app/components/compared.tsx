@@ -76,9 +76,13 @@ export function Compared() {
               </tr>
             ))}
             <tr>
-              <th scope="row">
-                PHP, files from a folder, access logs
-              </th>
+              <th scope="row">Files from a folder</th>
+              <Cell server="nginx">Yes</Cell>
+              <Cell server="Caddy">Yes</Cell>
+              <Cell server="Pitu">Yes</Cell>
+            </tr>
+            <tr>
+              <th scope="row">PHP, access logs</th>
               <Cell server="nginx">Yes</Cell>
               <Cell server="Caddy">Yes</Cell>
               <Cell server="Pitu" planned>
