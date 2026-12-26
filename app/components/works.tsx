@@ -336,7 +336,7 @@ const works: Work[] = [
     title: "PHP without a second web server",
     text: (
       <>
-        Pitu sends the files and PHP-FPM runs the rest. This is a first step: a large upload still holds a PHP process.{" "}
+        Pitu sends the files and PHP-FPM runs the rest. This is a first step: a slow upload holds no PHP process, but there is no queue in order yet.{" "}
         <Link to="/docs/guides/php">Read the guide</Link>
       </>
     ),
