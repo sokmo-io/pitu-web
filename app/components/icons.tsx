@@ -48,6 +48,7 @@ const paths = {
   warning: "M12 4 21 19.5H3zM12 10v4.5M12 17v.1",
   cross: "m6 6 12 12M18 6 6 18",
   down: "M12 5v14m-6-6 6 6 6-6",
+  layers: "m12 3 9 5-9 5-9-5zM3 12.5l9 5 9-5M3 17l9 5 9-5",
   replay: "M4 5v5h5M4.6 10a8 8 0 1 1-.5 4",
 };
 
