@@ -39,6 +39,7 @@ must(
  */
 const limits = {
   "docs/status.md": ["partly", "What Pitu does today, what it has to do before Sokmo recommends it"],
+  "docs/guides/php.md": ["partly", "This is a first step, and not for production."],
   "docs/architecture.md": ["partly", "The rest of this document describes the intended server."],
   "docs/benchmarks.md": ["plan", "Every Pitu figure below is a target until a published run says otherwise."],
 };

@@ -238,6 +238,33 @@ function Proxies() {
   );
 }
 
+/** What happens to a request of a PHP site. Every address without a file runs the same script. */
+function Php() {
+  const requests = [
+    { path: "/build/app-4f2c91.css", from: "Public folder", file: true },
+    { path: "/orders", from: "index.php", file: false },
+    { path: "/other.php", from: "index.php", file: false },
+  ];
+  return (
+    <ul className="files">
+      {requests.map(({ path, from, file }) => (
+        <li key={path} className={file ? "from-disk" : undefined}>
+          <span className="mono">
+            <span className="files-get">GET </span>
+            {path}
+          </span>
+          <i aria-hidden="true" />
+          <span className="files-from">
+            <Icon name={file ? "file" : "layers"} size={16} />
+            {file ? from : <span className="mono">{from}</span>}
+          </span>
+          <span className="runs-by">{file ? "Pitu" : "PHP-FPM"}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 interface Work {
   /** The start of the sentence in docs/status.md that this stands for. */
   readme: string;
@@ -303,6 +330,18 @@ const works: Work[] = [
     text: "Pitu believes only the proxies that a site names. From anybody else, the application gets the address of the connection.",
     size: "full tap",
     picture: <Proxies />,
+  },
+  {
+    readme: "PHP sites through PHP-FPM, as a first step",
+    title: "PHP without a second web server",
+    text: (
+      <>
+        Pitu sends the files and PHP-FPM runs the rest. This is a first step: a large upload still holds a PHP process.{" "}
+        <Link to="/docs/guides/php">Read the guide</Link>
+      </>
+    ),
+    size: "full tap",
+    picture: <Php />,
   },
 ];
 

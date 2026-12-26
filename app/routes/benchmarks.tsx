@@ -366,8 +366,8 @@ export default function Benchmarks() {
             <div>
               <dt>PHP</dt>
               <dd>
-                Not measured yet. Pitu does not speak to PHP-FPM, so it cannot run the same Laravel application as nginx
-                and Apache.
+                Not measured yet. Pitu speaks to PHP-FPM as a first step. The same Laravel application behind nginx, Apache
+                and Pitu is measured when that is complete.
               </dd>
               <dd className="where">
                 <a href={repo + "/issues/39"}>Issue 39</a>

@@ -52,6 +52,12 @@ function read(table: Element) {
   return { columns: head.map((cell) => toString(cell).trim()), rows };
 }
 
+/** The file of a block in ini: its first line can name it. What has no part of systemd is a pool of PHP-FPM. */
+function iniFile(text: string) {
+  const named = text.match(/^# \S*\/([\w.-]+)\n/)?.[1];
+  return named ?? (/^\[(Unit|Service)\]$/m.test(text) ? "pitu.service" : "PHP-FPM pool");
+}
+
 /** Names above the blocks of code, in the order of the document: rehypeDocument gives them to the finished blocks. */
 export function remarkLabels() {
   return (tree: MdastRoot, file: VFile) => {
@@ -73,7 +79,7 @@ export function remarkLabels() {
               ? "pitu.toml"
               : "TOML"
             : node.lang === "ini"
-              ? "pitu.service"
+              ? iniFile(node.value)
               : node.lang === "text"
               ? "Message from Pitu"
               : (named[0] ?? ""),
