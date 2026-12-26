@@ -68,16 +68,18 @@ export function speedVerdict({ pituOfNginx }: SpeedCase) {
   const apart = Math.abs(middle - 100);
   const lead =
     middle >= 100 + level
-      ? "Pitu is ahead of nginx."
+      ? "Pitu answers more."
       : middle <= 100 - level
-        ? "nginx is ahead of Pitu."
+        ? "nginx answers more."
         : "Pitu and nginx are level.";
   return {
     lead,
     text:
       apart < level
         ? `The difference is ${apart}%, which is too small to count.`
-        : `Round by round, Pitu answers ${apart}% ${middle > 100 ? "more" : "fewer"} requests than nginx.`,
+        : middle > 100
+          ? `Compared round by round, ${apart}% more requests than nginx.`
+          : `Compared round by round, Pitu answers ${apart}% fewer requests.`,
   };
 }
 
@@ -176,9 +178,9 @@ export function memoryVerdict({ now, later }: MemoryCase) {
   const least = (figures: Figure[]) => best(figures, "lower");
   return {
     lead: later
-      ? `${least(now)} needs the least under load, ${least(later)} one minute later.`
-      : `${least(now)} needs the least.`,
-    text: `Pitu needs ${words(ratio(now))}${later ? ` under load, and ${words(ratio(later))} one minute later` : ""}.`,
+      ? `${least(now)} uses the least under load, ${least(later)} one minute later.`
+      : `${least(now)} uses the least.`,
+    text: `Pitu uses ${words(ratio(now))}${later ? ` under load, and ${words(ratio(later))} one minute later` : ""}.`,
   };
 }
 
@@ -201,7 +203,9 @@ export interface Situation {
   detail: string;
   figures: Figure[];
   ahead?: "Pitu" | "nginx";
-  /** What Pitu does, with nginx as the measure. */
+  /** What the server that is ahead does better. */
+  lead: string;
+  /** How far apart they are, with nginx as the measure. */
   words: string;
 }
 
@@ -214,7 +218,12 @@ const speedSituation = (title: string, answer: string, few: boolean): Situation 
     detail: `${answer}, ${found.connections} connections`,
     figures: found.requests,
     ahead: winner,
-    words: winner ? `Pitu answers ${Math.abs(percent - 100)}% ${percent > 100 ? "more" : "fewer"}` : "About the same",
+    lead: "answers more",
+    words: !winner
+      ? "About the same"
+      : percent > 100
+        ? `${percent - 100}% more requests than nginx`
+        : `Pitu answers ${100 - percent}% fewer requests`,
   };
 };
 const ofNginx = (figures: Figure[]) => (value(of(figures, "Pitu")) / value(of(figures, "nginx"))) * 100;
@@ -227,11 +236,14 @@ const memorySituation = (title: string, detail: string, figures: Figure[]): Situ
     detail,
     figures,
     ahead: winner,
+    lead: "uses less memory",
     words: !winner
       ? "About the same"
       : percent >= 195
-        ? `Pitu needs ${(percent / 100).toFixed(1)} times as much`
-        : `Pitu needs ${apart}% ${percent > 100 ? "more" : "less"}`,
+        ? `Pitu uses ${(percent / 100).toFixed(1)} times as much`
+        : percent > 100
+          ? `Pitu uses ${apart}% more`
+          : `${apart}% less than nginx`,
   };
 };
 
@@ -244,10 +256,10 @@ export const situations = {
     speedSituation("Large answers, many connections", "100 KB", false),
   ],
   memory: [
-    memorySituation("Nothing to do", "one site, no connection", memoryCase("none").now),
-    memorySituation("Many open connections that wait", "1,000 connections", memoryCase("quiet-2").now),
-    memorySituation("Many connections load large answers", "100 KB, 1,000 connections", largest.now),
-    memorySituation("One minute after that", "100 KB, 1,000 connections", largest.later!),
+    memorySituation("At rest", "one site, no connections", memoryCase("none").now),
+    memorySituation("Open connections, no requests", "1,000 connections", memoryCase("quiet-2").now),
+    memorySituation("Sending large answers", "100 KB each, 1,000 connections", largest.now),
+    memorySituation("One minute after the load", "all 1,000 connections are closed", largest.later!),
   ],
 };
 

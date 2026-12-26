@@ -105,8 +105,8 @@ const cards: { figure: ReactNode; title: string; text: string; to: string; sourc
         {ahead} <small>of {against.length}</small>
       </>
     ),
-    title: "speed cases ahead of nginx",
-    text: "One is level, and nginx is ahead in one.",
+    title: "speed tests where Pitu answers more",
+    text: "In one they are level, and in one nginx answers more.",
     to: "/benchmarks#requests",
     source: "Speed",
     chart: <Cases />,
@@ -166,9 +166,9 @@ export function Numbers() {
       </ul>
       <div className="surface behind arrive">
         <div>
-          <h3>Where nginx is ahead</h3>
+          <h3>Where nginx is better</h3>
           <p>
-            With 1,000 busy connections nginx needs less memory and answers most requests sooner.
+            With 1,000 busy connections nginx uses less memory and answers most requests sooner.
           </p>
         </div>
         <Pair first="nginx" what={<>Requests a second <small>1,000 HTTP/2 connections, 1 KB</small></>} figures={many.requests} />
