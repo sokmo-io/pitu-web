@@ -25,7 +25,7 @@ export function meta() {
   return pageMeta(
     "/benchmarks",
     "Benchmarks · Pitu",
-    "Pitu, nginx, Apache and Caddy on the same server over HTTPS: requests per second, memory and reloads, and where nginx is ahead.",
+    "Pitu, nginx, Apache and Caddy on the same server over HTTPS: requests per second, memory and reloads, and where nginx is better.",
     [
       breadcrumbs([
         ["Pitu", "/"],
@@ -49,12 +49,12 @@ export default function Benchmarks() {
           <h1>Benchmarks</h1>
           <p className="lede">
             Pitu answers {summary.more[0]}% to {summary.more[1]}% more requests than nginx in {summary.ahead} of{" "}
-            {summary.cases} tests. nginx is ahead when 1,000 HTTP/2 connections ask for small answers: there Pitu
+            {summary.cases} tests. nginx answers more when 1,000 HTTP/2 connections ask for small answers: there Pitu
             answers {summary.fewer}% fewer.
           </p>
           <p className="lede">
-            Under load Pitu needs more memory, up to {summary.underLoad.toFixed(1)} times as much as nginx. One minute
-            after a load over HTTP/2 it needs at least {summary.afterwards}% less.
+            Under load Pitu uses more memory, up to {summary.underLoad.toFixed(1)} times as much as nginx. One minute
+            after a load over HTTP/2 it uses at least {summary.afterwards}% less.
           </p>
           <p>
             Measured on {longDate(run.date)} over HTTPS, on one small server. Apache and Caddy answer fewer requests than
@@ -223,7 +223,7 @@ export default function Benchmarks() {
                   ...(m.later
                     ? [
                         {
-                          name: `One minute after them, answers of ${m.id === "busy-1" ? 1 : 100} KB`,
+                          name: `One minute after the load, answers of ${m.id === "busy-1" ? 1 : 100} KB`,
                           better: "lower" as const,
                           figures: m.later,
                         },
