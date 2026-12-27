@@ -21,7 +21,7 @@ export function meta() {
 
 const way = [
   [build, "/docs/getting-started", "Try it on your machine", "Build it and serve one site."],
-  [sites, "/docs/guides/sites", "Describe your sites", "A name and a port for each."],
+  [sites, "/docs/guides/sites", "Describe your sites", "A name, and a port or a PHP socket."],
   [https, "/docs/guides/https", "Turn on HTTPS", "Certificates come and renew by themselves."],
   [server, "/docs/guides/server", "Run it as a service", "On a server for your tests."],
 ];

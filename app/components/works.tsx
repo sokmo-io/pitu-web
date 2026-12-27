@@ -291,7 +291,7 @@ const works: Work[] = [
   },
   {
     readme: "A configuration check that names the line",
-    title: "A reload closes no connection",
+    title: "A reload keeps connections open",
     text: "Pitu checks the file, then changes all sites in one step.",
     size: "tap",
     picture: <Reload />,
@@ -313,7 +313,7 @@ const works: Work[] = [
   {
     readme: "Limits on size, time and connections, and requests that wait while an application restarts",
     title: "Requests wait for a restart",
-    text: "Up to 10 seconds, or the time you set.",
+    text: "Up to 1,000 for each site, for 10 seconds or the time you set.",
     size: "wide tap",
     picture: <Restart />,
   },
@@ -336,7 +336,7 @@ const works: Work[] = [
     title: "PHP without a second web server",
     text: (
       <>
-        Pitu sends the files and PHP-FPM runs the rest. A slow upload holds no PHP process. When every process is busy, visitors take turns.{" "}
+        Pitu sends the files and PHP-FPM runs the rest. A slow upload holds no PHP process. With a limit for the processes, visitors take turns when all are busy.{" "}
         <Link to="/docs/guides/php">Read the guide</Link>
       </>
     ),
