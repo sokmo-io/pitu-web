@@ -332,11 +332,11 @@ const works: Work[] = [
     picture: <Proxies />,
   },
   {
-    readme: "PHP sites through PHP-FPM, as a first step",
+    readme: "PHP sites through PHP-FPM, built in",
     title: "PHP without a second web server",
     text: (
       <>
-        Pitu sends the files and PHP-FPM runs the rest. This is a first step: a slow upload holds no PHP process, but there is no queue in order yet.{" "}
+        Pitu sends the files and PHP-FPM runs the rest. A slow upload holds no PHP process. When every process is busy, visitors take turns.{" "}
         <Link to="/docs/guides/php">Read the guide</Link>
       </>
     ),
