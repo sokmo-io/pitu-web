@@ -339,7 +339,8 @@ export default function Benchmarks() {
               <p>
                 On a Linux server with two processors, as root, after the{" "}
                 <a href={repo + "/blob/main/bench/README.md#https-on-one-small-server"}>preparation</a>. The build of
-                Pitu is the file <code>pitu-main</code>.
+                Pitu is the file <code>pitu-main</code>. The figures over HTTP/2 have more than these five rounds, because
+                the machine was busy during the first ones.
               </p>
               <Commands components={{ pre: Code }} />
             </Closed>

@@ -74,7 +74,6 @@ export function ReleaseSwitch() {
 const laravel = [
   ["Reverb with one switch", 17],
   ["No access to files such as .env", 20],
-  ["Vite assets cached for a year", 22],
   ["Maintenance page with a bypass", 23],
 ] as const;
 

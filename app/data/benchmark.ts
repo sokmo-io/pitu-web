@@ -54,7 +54,7 @@ export const run = {
   machine:
     "2 vCPU, 4 GB, Ubuntu 26.04. The load came from a second machine with 8 vCPU in the same private network.",
   method:
-    "Each figure is the median of three runs of 60 seconds. The application returns 1 KB of JSON and runs beside the server, as on a small Sokmo server. All servers use TLS. Access logs are off.",
+    "Speed, p99 and CPU are medians of three runs of 60 seconds. A cold start is the median of 20 starts. The client for cold starts and memory ran on the server itself. The application returns 1 KB of JSON and runs beside the server, as on a small Sokmo server. All servers use TLS. Access logs are off.",
   versions: "hyper 1.13.1, rustls 0.23.49, tokio 1.55.0, nginx 1.30.9, Caddy 2.11.9",
   repeat: repo + "/blob/main/bench/README.md#two-machines",
   raw: repo + "/tree/main/bench/results/2026-12-22-linux",
