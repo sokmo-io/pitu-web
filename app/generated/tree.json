@@ -370,6 +370,7 @@
   "crates/pitu-config/tests/schema/names.rs",
   "crates/pitu-config/tests/schema/types.rs",
   "crates/pitu-config/tests/schema/validate.rs",
+  "crates/pitu-config/tests/value_kinds.rs",
   "crates/pitu-http/Cargo.toml",
   "crates/pitu-http/benches/head.rs",
   "crates/pitu-http/benches/http2.rs",
