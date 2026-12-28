@@ -258,6 +258,8 @@ Your sites should work the same with both. These are the differences on purpose:
 
 With both, a connection to an application serves one site only.
 
+When an application restarts, all its unused connections close at once. With `application_client = "pitu-http"`, Pitu looks at four of them and then opens a new one, so that the first request does not have to clear them all. The rest go by themselves within a minute.
+
 With both, the connection to the application closes after an answer to `HEAD`, unless that says `Content-Length: 0`, and after a 204 or 304 that announces a body. Some applications send a body there by mistake, and it must not become the answer to the next request.
 
 When Pitu stops, an open WebSocket closes only at the end of the time that open requests get.
@@ -412,6 +414,8 @@ With the [service](guides/server.md), run `sudo -u pitu pitu --check /etc/pitu/p
 
 The file can also be a pipe such as `/dev/stdin`, but only for the check. A server reads the file again with each reload, so it needs a plain file. In both cases it has at most 16 MiB.
 
+If `[acme]` names the Let's Encrypt test issuer, Pitu points to the `directory` line and suggests removing it before going live. Browsers do not trust those certificates. The message starts with the file, line and column and says `advice` on standard error. The file is valid and the exit code stays 0.
+
 Pitu reports the first problem with its line and column:
 
 ```text
@@ -471,6 +475,8 @@ Write a new version to another file and rename it into place, so Pitu never read
 | `--listen-https <address>` | Serves HTTPS on this address |
 
 Give each option at most once, after the file. If a file or folder name starts with a dash, put `./` before it.
+
+If one letter of a long option is wrong, missing or too many, Pitu names the option you probably meant: for `--chek` it suggests `--check`. It still exits with code 2. Run the command again with the right spelling.
 
 Use an IP address and a port, for example `--listen 127.0.0.1:8080` or `--listen-https 127.0.0.1:8443`. If another program uses the port, choose a free one. For ports below 1024, the [service](guides/server.md) gives Pitu the right to listen.
 
