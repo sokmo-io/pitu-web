@@ -121,6 +121,7 @@ If a [trusted proxy](#trusted-proxies) states who the visitor is, these names an
 
 ## Limits of a site
 
+<!-- pitu: with-site -->
 ```toml
 [sites.limits]
 body_mib = 64
@@ -186,6 +187,7 @@ The application gets the result in the [same headers as always](guides/sites.md#
 
 The `[server]` table holds what Pitu needs before it knows the site.
 
+<!-- pitu: with-site -->
 ```toml
 [server]
 http = ["[::]:80"]
@@ -314,6 +316,7 @@ If something in front of Pitu ends TLS and asks Pitu over plain HTTP, this redir
 
 ## Automatic certificates
 
+<!-- pitu: with-site -->
 ```toml
 [acme]
 email = "admin@example.com"
@@ -340,7 +343,9 @@ To try it, use `https://acme-staging-v02.api.letsencrypt.org/directory`. Its lim
 - In the window that the issuer suggests ([RFC 9773](https://www.rfc-editor.org/rfc/rfc9773)), but never with less than a sixth of the lifetime left.
 - Without a suggestion, with a third of the lifetime left, or a little earlier so that sites do not renew together. For six days that is two days before the end, and for 90 days it is 30.
 
-**When something fails.** Pitu tries again after 10 minutes, then waits twice as long each time, up to 6 hours, plus a random part of up to a quarter. If the issuer names a time, Pitu waits for that. The old certificate stays in use. An order that was open when Pitu stopped goes on after a restart, without the names that the issuer had refused by then. A reload tries failed sites again at once, if the last attempt is at least 15 minutes old and the issuer named no later time.
+**When something fails.** Pitu tries again after 10 minutes, then waits twice as long each time, up to 6 hours, plus a random part of up to a quarter. If the clock goes back to before the last attempt, the wait from then on is at most the pause Pitu chose, even after a restart. If the issuer names a time, Pitu still waits for that. The old certificate stays in use. A reload tries failed sites again at once, if the last attempt is at least 15 minutes old and the issuer named no later time.
+
+Pitu saves an open order so it can continue after a restart, without the names that the issuer had refused by then. If Pitu cannot save the state of the site, it tries to save it again about once a minute. A restart before that succeeds can cost another order.
 
 If the issuer refuses only some names, the others get a certificate. Pitu asks for the missing ones again after a day, or with the renewal if that comes first. If a missing name still has an earlier certificate that ends within three days, Pitu asks more than once a day: after a quarter of the time that is left, plus a random part of up to a quarter of that, but at most once an hour. If the issuer names a time for a refused name, Pitu still orders the others in the same attempt. The next attempt for any name of the site waits until then, and if the issuer named several times, until the last of them.
 
@@ -420,7 +425,8 @@ Send `SIGHUP` to load the file again. Pitu checks the whole file first, then cha
 - A new or changed site gets its certificate after the reload, without another signal.
 - An open order ends if its site, its issuer or the `[acme]` table is gone. It goes on if they come back in time.
 - If the new files of a site have a problem, Pitu says so and the site keeps the certificate that worked. A certificate that has expired, or is not valid yet, never replaces one that is valid now. For a certificate that Pitu got itself, five minutes are allowed, because the clock of the server can be slow. Send the signal again when the files are right. Pitu keeps the last certificate only in memory, so after a restart the files count.
-- Pitu opens the folders in `public` and `storage` again. A request that has started gets its file from the old folder to the end. If a folder has a problem, Pitu says so and the site keeps the last one that worked.
+- Pitu opens `public` and `storage` again. A download that has started finishes from the old folder. If Pitu cannot open `public`, a site with a `port` keeps the last working folder and port together. The log names the site, the folder that failed, the reason and the port still in use. Other sites get their changes. Fix the folder and reload again.
+- Without a usable previous release, the application on the configured port gets all requests when `public` cannot be opened. This happens at startup, when PHP-FPM ran the site before, or when another site has taken the old port. If only `storage` fails, the site keeps its last working storage folder and the new port takes effect.
 - `application_client` counts from the next request on. Unused connections of the other one close within 35 seconds.
 - `visitor_engine` counts for new connections, over HTTP/1.1 and HTTP/2. An open one keeps its engine.
 - The addresses in `http` and `https` cannot change. Pitu refuses such a file and asks for a restart.
@@ -451,6 +457,8 @@ With `--listen` or `--listen-https`, Pitu uses no address from the file. The sam
 | 0 | Success |
 | 1 | A problem with the file, the configuration or the network |
 | 2 | Wrong arguments |
+
+If Pitu cannot write a message to standard error, the message is lost. This does not stop a site from starting or change the exit code.
 
 `SIGTERM` and `SIGINT` stop the server. It accepts no new connections and gives open requests 30 seconds, including those that wait for an application.
 
@@ -490,7 +498,7 @@ If a request fails and it is not the fault of the visitor, `pitu --serve` writes
 
 It has the time in UTC, the `id` of the site, the reason and the status that Pitu chose. A visitor who left can still cause a line, if Pitu did not notice it yet. For each site and reason, the first three failures have a line of their own. While it goes on, one line a minute has the number of the others. After a minute without that failure, the next three have a line again. A reload that changes the port starts anew too, so a line always names the port that failed. The two about a trusted proxy and the last three in the table below have one line at first. The last two have no number either.
 
-A line of Pitu has nothing of the request: no address, no path, no query and no header. What a [PHP](#php) script writes for the log gets lines of its own, which begin with `PHP wrote:`. They can have anything in them that the script puts there. Pitu passes on at most 8 KiB for each request, and drops these lines first when nobody reads the log. Requests never wait for the log to be written. If whoever reads it stands still, the failures are still counted, and the lines come when it goes on. A stop waits one second for that. Lines that cannot be written, because the disk is full, are lost. If the failure goes on, there is a new line within a minute after there is room again.
+A line of Pitu has nothing of the request or the answer: no address, no path, no query and no header. What a [PHP](#php) script writes for the log gets lines of its own, which begin with `PHP wrote:`. They can have anything in them that the script puts there. Pitu passes on at most 8 KiB for each request, and drops these lines first when nobody reads the log. Requests never wait for the log to be written. If whoever reads it stands still, the failures are still counted, and the lines come when it goes on. A stop waits one second for that. Lines that cannot be written, because the disk is full, are lost. If the failure goes on, there is a new line within a minute after there is room again.
 
 With PHP-FPM, the same lines say `PHP-FPM` in place of `the application on port …`.
 
@@ -504,7 +512,12 @@ With PHP-FPM, the same lines say `PHP-FPM` in place of `the application on port 
 | the system has no free port left to connect to the application on port … | Very many short connections. An application that keeps its connections open needs fewer of them. |
 | the system has no file left to connect to the application on port … | Raise the number of files that Pitu may open (`LimitNOFILE` in systemd, `ulimit -n` in a shell), or that the whole system may open. |
 | the application on port … closed the connection before it answered, or spoke before the request | It crashed or was stopped during the request. Its own log has the error. Memory that ran out is a common reason. If it runs and its log has nothing, something else can listen on that port that speaks first, such as a mail server or a database. |
-| Pitu refused the answer of the application on port … | It was not HTTP, because something else listens on that port, such as an application that expects HTTPS. Or the application makes headers of its own that contradict each other. Or the headers are too large: there can be 100 of them with 64 KiB together. With `application_client = "hyper"`, it is at least 400 KiB over HTTP/1.1. Look for very long cookies or a header for debugging. A WebSocket ends here too with that client. |
+| the application on port … sent too many headers, or too large ones | There can be 100 of them, with 64 KiB together. With `application_client = "hyper"`, it is at least 400 KiB over HTTP/1.1. Look for very long cookies or a header for debugging. |
+| the application on port … did not send a valid HTTP answer | Check that the port speaks plain HTTP. A service that expects HTTPS can cause this. If the port is right, check the status line and headers. |
+| the application on port … sent an invalid or conflicting Content-Length | Send one length in decimal digits. Repeated lengths must agree. Never send a length together with `Transfer-Encoding`. |
+| the application on port … tried to switch protocols without agreement | Check that the application sends 101 only for a protocol the visitor asked for. WebSockets need `application_client = "pitu-http"`. |
+| Pitu could not send an answer over HTTP/1.1 | Only with `visitor_engine = "pitu-http"`. A mistake in Pitu. Please [report it](https://github.com/sokmo-io/pitu/issues). |
+| Pitu refused the answer of PHP-FPM | Look in the PHP log for a broken response or headers that contradict each other. |
 | Pitu could not pass a request on to the application on port … | A mistake in Pitu. Please [report it](https://github.com/sokmo-io/pitu/issues). |
 | the request did not reach the application on port … in time | Usually the application hangs in the middle of an upload. Over HTTP/2, all uploads of a visitor share one limit, so it can also be another upload, whose application takes nothing. The time is `stream_idle_seconds`. |
 | the application on port … did not answer in time | It works on the request for longer than `response_seconds`. Move long work to a queue, or raise the limit. |
