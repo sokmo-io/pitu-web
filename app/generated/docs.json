@@ -1,5 +1,5 @@
 {
-  "commit": "b519fa38b08b56d2af873d322e37bb852e78ff10",
+  "commit": "1940c0af13c4a3b3ad54ef55da8ef37d76826710",
   "date": "2026-12-28",
   "groups": [
     {
@@ -274,6 +274,15 @@
           "state": "Accepted",
           "file": "docs/rfcs/0009-php-fpm.md",
           "path": "/docs/rfcs/0009-php-fpm"
+        },
+        {
+          "title": "RFC 0010: Help in the editor",
+          "description": "How the editor gets the keys of pitu.toml for each release",
+          "plan": false,
+          "kind": "decision",
+          "state": "Draft",
+          "file": "docs/rfcs/0010-editor-schema.md",
+          "path": "/docs/rfcs/0010-editor-schema"
         },
         {
           "title": "Existing servers",
