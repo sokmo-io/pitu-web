@@ -26,6 +26,8 @@ or [from an issuer](#automatic-certificates), and runs [one runtime for each cor
 The rest of this document describes the intended server. It uses hyper and rustls, as decided in [RFC 0002](rfcs/0002-engine.md). The
 [phase 1 plan](plans/phase-1.md) lists what works and what comes next.
 
+The [editor schema](rfcs/0010-editor-schema.md) comes from the configuration types and their field descriptions. Only the tests generate it. The server reads TOML and never fetches the schema.
+
 ## Request lifecycle
 
 1. **Accept the connection.** Pitu selects a certificate using the TLS server
@@ -615,7 +617,12 @@ log says about them. [The guide](configuration.md#when-a-request-fails) has each
   last lines. Lines that the disk refuses are lost, because Pitu does not try them again.
 - **Nothing of a request is in a line.** The site and the numbers come from the
   configuration.
-- **A successful request does none of this.**
+- **The first complete answer after a failure** on an application port has a line of
+  its own, with the same limit as a failure. The site keeps its mark until the log
+  accepts the line or counts the answer. If there is no room for the entry, the next
+  complete answer tries again. A reload keeps the mark only for the same site
+  and port. When no application has a mark, an answer checks one atomic count and
+  skips the log.
 
 The access log ([#18](https://github.com/sokmo-io/pitu/issues/18)) and the metrics
 ([#19](https://github.com/sokmo-io/pitu/issues/19)) can use the same list.

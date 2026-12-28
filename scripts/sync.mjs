@@ -99,6 +99,10 @@ const common = section(text("docs/research/engine-prototypes.md"), "### Four ser
 const machines = must(common.match(/bench\/results\/[\w-]+/), "the raw output of the common run")[0] + "/machines.txt";
 write(join(out, machines), read(machines));
 
+// The schemas for editors, one for each version. Every version stays at its address, so none is removed here.
+for (const file of must(tree.filter((f) => /^docs\/schema\/[^/]+\/pitu\.json$/.test(f)), "the schema for editors"))
+  write(join("public", file.slice("docs/".length)), read(file));
+
 // Facts on the front page.
 const state = text("docs/status.md");
 const status = section(state, "## Status");

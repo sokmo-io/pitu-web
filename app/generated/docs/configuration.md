@@ -6,6 +6,18 @@ On a Sokmo server the agent will write this file. You can write it by hand to tr
 
 A site needs a `host`, and either the `port` of its application or [`php`](#php) and `public`. Every other setting has a safe default. The [example file](../examples/pitu.toml) shows all of them.
 
+## Help in the editor
+
+If your TOML editor understands JSON Schema, copy the first line of the [example file](../examples/pitu.toml) to the top of `pitu.toml`.
+
+```text
+#:schema https://pitu.sokmo.io/schema/0.0.2/pitu.json
+```
+
+Use the version shown by `pitu --version`. To work offline, point the editor at the [local schema](schema/0.0.2/pitu.json) for that version.
+
+The editor can suggest keys, explain them and flag a mistake such as `port = "8001"`. Pitu reads the first line as a comment. Always run `pitu --check pitu.toml` before reloading. It also checks things the editor cannot see, such as two sites claiming the same name.
+
 ## Sites
 
 Each site is a `[[sites]]` table, and there must be at least one.
@@ -416,6 +428,10 @@ The check also looks at the [certificates](#https). It prints every problem with
 
 Send `SIGHUP` to load the file again. Pitu checks the whole file first, then changes all sites in one step.
 
+Pitu checks the file about once a minute. If it sees the same edit a minute later, it logs the edit time in UTC and the command to reload. Saving the same text again or changing permissions does not restart the wait or repeat the warning. Check the file before running the command. Pitu never reloads it on its own.
+
+Restoring the original text or reloading successfully before the second check prevents the warning. Pitu logs a refused reload and keeps the previous version in use. If the file is missing or unreadable for two checks in a row, Pitu logs that once too.
+
 - Connections stay open, and a request that has started keeps its application. One exception: when an address becomes a trusted proxy or stops being one, its HTTP/2 connections finish their requests and close.
 - A request that waits for a restart keeps waiting for the port it started with. If another site gets that port, the request gets 502.
 - A site that keeps its `id` and its `port` keeps its connections to the application.
@@ -497,6 +513,14 @@ If a request fails and it is not the fault of the visitor, `pitu --serve` writes
 ```
 
 It has the time in UTC, the `id` of the site, the reason and the status that Pitu chose. A visitor who left can still cause a line, if Pitu did not notice it yet. For each site and reason, the first three failures have a line of their own. While it goes on, one line a minute has the number of the others. After a minute without that failure, the next three have a line again. A reload that changes the port starts anew too, so a line always names the port that failed. The two about a trusted proxy and the last three in the table below have one line at first. The last two have no number either.
+
+After a failure on an application port, the first complete answer from that application gets one line:
+
+```text
+2026-12-26T03:15:08Z Site shop: the application on port 8001 answers again
+```
+
+Any status from the application counts. A file that Pitu sends itself or an answer that breaks off does not. If the log has no room for a new entry, Pitu tries again on the next complete answer. If the application keeps coming and going, the same rule applies to these lines. The first three appear separately and Pitu counts the rest once a minute. A reload keeps track of the failure only if the site keeps its `id` and port.
 
 A line of Pitu has nothing of the request or the answer: no address, no path, no query and no header. What a [PHP](#php) script writes for the log gets lines of its own, which begin with `PHP wrote:`. They can have anything in them that the script puts there. Pitu passes on at most 8 KiB for each request, and drops these lines first when nobody reads the log. Requests never wait for the log to be written. If whoever reads it stands still, the failures are still counted, and the lines come when it goes on. A stop waits one second for that. Lines that cannot be written, because the disk is full, are lost. If the failure goes on, there is a new line within a minute after there is room again.
 
