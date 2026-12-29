@@ -37,12 +37,7 @@ const often = [
 function Card({ group }: { group: Group }) {
   return (
     <section className={group.quiet ? "guide-card quiet" : "guide-card"} aria-labelledby={group.id}>
-      <h3 id={group.id}>
-        <span>
-          <Icon name={group.icon} size={18} />
-        </span>
-        {group.title}
-      </h3>
+      <h3 id={group.id}>{group.title}</h3>
       <div>
         {group.pages.map((page) => {
           const content = (
@@ -130,21 +125,18 @@ export default function Documents() {
       </section>
       <section className="docs-more" aria-label="More help">
         <a href={repo + "/issues"}>
-          <Icon name="help" size={20} />
           <span>
             <strong>Ask or report</strong>
             <span>Open an issue on GitHub, with the line from the log.</span>
           </span>
         </a>
         <a href={repo + "/blob/main/CONTRIBUTING.md"}>
-          <Icon name="edit" size={20} />
           <span>
             <strong>Work on Pitu</strong>
             <span>How to build, test and send a change.</span>
           </span>
         </a>
         <a href="/llms.txt">
-          <Icon name="file" size={20} />
           <span>
             <strong>Documents for AI agents</strong>
             <span>Every page as plain Markdown, listed in llms.txt.</span>

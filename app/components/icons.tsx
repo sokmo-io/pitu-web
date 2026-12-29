@@ -65,6 +65,14 @@ const paths = {
   edit: "M4 20l1-5L16 4l4 4L9 19zM13 7l4 4",
   home: "M4 11 12 4l8 7v9h-5v-6H9v6H4z",
   replay: "M4 5v5h5M4.6 10a8 8 0 1 1-.5 4",
+  code: "m8 7-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14",
+  chat: "M4 5h16v11H11l-5 4v-4H4z",
+  branch: "M7 4v16M7 12h6a4 4 0 0 0 4-4V4M4.5 6.5 7 4l2.5 2.5M14.5 6.5 17 4l2.5 2.5",
+  clock: "M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM12 7v5l3.5 2",
+  shield: "M12 3l8 3v6c0 4.5-3.2 7.6-8 9-4.8-1.4-8-4.5-8-9V6zM9 9.5l6 6M15 9.5l-6 6",
+  person: "M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM4.5 20.5c.8-4 3.8-6 7.5-6s6.7 2 7.5 6",
+  compress: "M4 12h16M12 3v6m-3-3 3 3 3-3M12 21v-6m-3 3 3-3 3 3",
+  server: "M4 4h16v7H4zM4 13h16v7H4zM7.5 7.5v.1M7.5 16.5v.1",
 };
 
 export type IconName = keyof typeof paths;

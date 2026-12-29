@@ -5,12 +5,10 @@ import { Features } from "~/components/features";
 import { Footer } from "~/components/footer";
 import { Header } from "~/components/header";
 import { Github } from "~/components/icons";
-import { Measured } from "~/components/measured";
+import { Overview } from "~/components/overview";
 import { Roadmap } from "~/components/roadmap";
 import { answer, mistake, Pane, plan, Terminal } from "~/components/terminal";
-import { run } from "~/data/compare";
-import { longDate } from "~/docs/library";
-import project from "~/generated/project.json";
+import { fact, system } from "~/data/compare";
 import Build from "~/generated/start/build.md";
 import { organization, pageMeta, repo, site } from "~/seo";
 import { Way } from "~/components/way";
@@ -19,10 +17,10 @@ import "./home.css";
 import "./front.css";
 
 const description =
-  "Pitu is a web server and reverse proxy in Rust for the Laravel sites on a Sokmo server. It is in development and not ready for production.";
+  "Pitu is an open source web server and reverse proxy in Rust for Laravel apps, by Sokmo. It is in development and not ready for production.";
 
 export function meta() {
-  return pageMeta("/", "Pitu · The web server for Laravel apps", description, [
+  return pageMeta("/", "Pitu · A web server for Laravel apps", description, [
     {
       "@context": "https://schema.org",
       "@graph": [
@@ -44,12 +42,12 @@ export function meta() {
   ]);
 }
 
-function Part({ id, title, text, children }: { id: string; title: string; text: ReactNode; children: ReactNode }) {
+function Part({ id, title, text, children }: { id: string; title: string; text?: ReactNode; children: ReactNode }) {
   return (
     <section id={id} className="wrap part">
       <header>
         <h2>{title}</h2>
-        <p>{text}</p>
+        {text && <p>{text}</p>}
       </header>
       {children}
     </section>
@@ -63,10 +61,9 @@ export default function Home() {
       <main id="main" className="home front">
         <div className="wrap hero">
           <div className="hero-text">
-            <h1>The web server for Laravel apps</h1>
+            <h1>A web server for Laravel apps</h1>
             <p className="lede">
-              Pitu gives your sites HTTPS, runs PHP through PHP-FPM and sends requests to your Rust and Go apps. It is open
-              source and written in Rust.
+              HTTPS for every site, PHP through PHP-FPM, and one file to set it up. Open source, written in Rust.
             </p>
             <div className="actions">
               <Link className="button primary" to="/docs/getting-started">
@@ -76,7 +73,7 @@ export default function Home() {
                 <Github /> View on GitHub
               </a>
             </div>
-            <p className="hero-status">Version {project.version} is for testing. Do not use it in production yet.</p>
+            <p className="hero-status">Pitu is in early development. Do not use it in production yet.</p>
           </div>
           <div className="panes stacked">
             <Pane name="pitu.toml">
@@ -91,7 +88,7 @@ export default function Home() {
         <Part
           id="way"
           title="One server in front of every site"
-          text="Each host name has its own application. PHP, Rust and Go sites run side by side on the same machine."
+          text="PHP, Rust and Go apps, side by side on the same machine."
         >
           <Way />
         </Part>
@@ -101,12 +98,12 @@ export default function Home() {
           title="Measured against nginx"
           text={
             <>
-              The same application on the same small server, measured on {longDate(run.date)}. The{" "}
-              <Link to="/benchmarks">Benchmarks page</Link> has every result, with Apache, Caddy and the commands.
+              HTTP/2 to a small test application, not PHP. {fact("Processors")} processors, {fact("Memory")} of memory, {system()}.{" "}
+              <Link to="/benchmarks">All results</Link>
             </>
           }
         >
-          <Measured />
+          <Overview />
         </Part>
 
         <Part
@@ -114,8 +111,7 @@ export default function Home() {
           title="What it does today"
           text={
             <>
-              Everything here is in version {project.version}. The <Link to="/docs/configuration">reference</Link> has
-              every setting.
+              There is no release yet, so you build it from its source. <Link to="/docs/configuration">All settings</Link>
             </>
           }
         >
@@ -125,7 +121,7 @@ export default function Home() {
         <Part
           id="configuration"
           title="See a change before you make it"
-          text="Pitu compares the file in use with your next one. If a file has a mistake, a reload keeps the one that works, and open connections stay open."
+          text="Pitu lists what a reload would change, and names the line of a mistake."
         >
           <div className="panes">
             <Pane name="What a reload would change">
@@ -140,7 +136,6 @@ export default function Home() {
         <Part
           id="roadmap"
           title="Roadmap"
-          text="Next comes a release switch with a health check, and HTTP/3 follows. There are no dates: a phase is done when its checks pass."
         >
           <Roadmap />
         </Part>
@@ -150,8 +145,7 @@ export default function Home() {
           title="Try it on your machine"
           text={
             <>
-              You need Rust 1.85 or newer, on Linux or macOS. The <Link to="/docs/getting-started">guide</Link> goes on
-              with a first site, HTTPS and a reload.
+              Rust 1.85 or newer, on Linux or macOS. <Link to="/docs/getting-started">The guide</Link> has every step.
             </>
           }
         >

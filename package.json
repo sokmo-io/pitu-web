@@ -4,10 +4,7 @@
   "type": "module",
   "scripts": {
     "sync": "node scripts/sync.mjs",
-    "benchmarks": "node scripts/benchmarks.mjs",
-    "check:benchmarks": "node scripts/benchmarks.mjs --check",
     "dev": "react-router dev",
-    "prebuild": "node scripts/benchmarks.mjs --check",
     "build": "react-router build",
     "postbuild": "node scripts/static.mjs && node scripts/files.mjs",
     "start": "node scripts/serve.mjs",

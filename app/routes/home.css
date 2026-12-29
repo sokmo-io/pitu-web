@@ -1,4 +1,4 @@
-/* Shared by the front page, the Benchmarks page, the speed page and the page for a missing address. */
+/* Shared by the front page, the Benchmarks page and the page for a missing address. */
 .home :is(h1, h2) {
   font-weight: 640;
   letter-spacing: -0.038em;
@@ -44,16 +44,17 @@
 
 /* Each section: a heading beside its introduction, then the matter itself. Both begin at the same height. */
 .block {
-  padding-top: clamp(64px, 6.4vw, 92px);
+  padding-top: clamp(80px, 10vw, 148px);
 }
 .block > header {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 16px 7%;
+  gap: 16px 48px;
   align-items: start;
-  padding-top: 28px;
-  border-top: 1px solid var(--line);
-  margin-bottom: clamp(28px, 3vw, 40px);
+  margin-bottom: clamp(32px, 4vw, 56px);
+}
+.block > header p {
+  font-size: 17px;
 }
 .block > .text-link,
 .links {
@@ -141,7 +142,7 @@
   margin-top: 1.5px;
 }
 
-/* A ruled list, on the speed page and the Benchmarks page */
+/* A ruled list */
 .ruled > div {
   display: grid;
   grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr) 130px;
@@ -149,8 +150,8 @@
   padding-block: 20px;
   border-bottom: 1px solid var(--edge);
 }
-.ruled > div:first-child {
-  padding-top: 0;
+.ruled {
+  border-top: 1px solid var(--line);
 }
 .ruled dd {
   color: var(--muted);
@@ -192,14 +193,9 @@
   }
 }
 @media (max-width: 760px) {
-  .block {
-    padding-top: 40px;
-  }
   .block > header {
     grid-template-columns: minmax(0, 1fr);
-    gap: 10px;
-    padding-top: 22px;
-    margin-bottom: 22px;
+    gap: 16px;
   }
   .ruled > div {
     grid-template-columns: minmax(0, 1fr);

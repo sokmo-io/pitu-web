@@ -5,7 +5,7 @@ export const repo = "https://github.com/sokmo-io/pitu";
 // The Pitu banner, copied from the repository by `npm run sync`.
 const image = {
   url: site + "/images/social.png",
-  alt: "Pitu, the web server for Laravel apps, built in Rust. By Sokmo.",
+  alt: "Pitu, a web server for Laravel apps, built in Rust. By Sokmo.",
 };
 
 // A static host serves each page at its directory URL, so canonical URLs end in a slash.

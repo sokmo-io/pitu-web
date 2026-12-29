@@ -11,7 +11,6 @@ const documents = groups
 
 export default [
   index("routes/home.tsx"),
-  route("speed", "routes/speed.tsx"),
   route("benchmarks", "routes/benchmarks.tsx"),
   route("docs", "routes/docs.tsx", [index("routes/docs-index.tsx"), ...documents]),
   route("*", "routes/not-found.tsx"),

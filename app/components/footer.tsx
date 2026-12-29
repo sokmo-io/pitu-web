@@ -39,7 +39,7 @@ export function Footer() {
         <div className="footer-top">
           <div className="footer-brand">
             <Brand />
-            <p>The web server for Laravel apps, by Sokmo.</p>
+            <p>A web server for Laravel apps, by Sokmo.</p>
           </div>
           {columns.map((col) => (
             <nav key={col.title} aria-label={col.title}>

@@ -63,6 +63,6 @@ The same in every Sokmo repository. SOLID, DRY, KISS and clean code, as far as t
 ### In this repository
 
 - Never edit `app/generated/`. The documents belong to the Pitu repository, and `npm run sync` brings them here.
-- Every speed figure comes from `app/data/` and has a published run in `bench/results/` of Pitu. A sentence names the measure of its number.
+- Every speed figure comes from the sync (`app/generated/bench.json`) and has a published run in `bench/results/` of Pitu. A sentence names the measure of its number.
 - A graphic shows what the server does.
 - Look at each changed page at 360 and 1440 pixels, in light and dark. Nothing moves while a person scrolls.

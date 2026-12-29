@@ -45,16 +45,9 @@ function Documents({ label }: { label: string }) {
   return (
     <nav className="guide-list" aria-label={label}>
       <Link to="/docs" className="guide-home" aria-current={page ? undefined : "page"}>
-        <Icon name="grid" size={17} />
         All documents
       </Link>
       {groups.map((group) => {
-        const name = (
-          <>
-            <Icon name={group.icon} size={17} />
-            {group.title}
-          </>
-        );
         const links = group.pages.map((p) =>
           p.path ? (
             <NavLink key={p.file} to={p.path}>
@@ -70,7 +63,7 @@ function Documents({ label }: { label: string }) {
         if (!group.quiet)
           return (
             <div key={group.id}>
-              <strong>{name}</strong>
+              <strong>{group.title}</strong>
               {links}
             </div>
           );
@@ -78,7 +71,7 @@ function Documents({ label }: { label: string }) {
         return (
           <details key={group.id + here} open={here}>
             <summary>
-              {name}
+              {group.title}
               <Icon name="more" size={15} />
             </summary>
             {links}

@@ -51,22 +51,9 @@ export function Progress({ done, all }: { done: string; all: string }) {
 
 /* Drawings in the head. The build works out what they show from the document (markdown/document.ts). */
 type Art =
-  | { steps: { id: string; title: string }[] }
   | { sites: { host: string; port: string }[] }
   | { counts: Record<string, number> }
-  | { percent: number[] };
-
-function Steps({ steps }: { steps: { id: string; title: string }[] }) {
-  return (
-    <ol className="art-steps">
-      {steps.map(({ id, title }) => (
-        <li key={id}>
-          <a href={"#" + id}>{title}</a>
-        </li>
-      ))}
-    </ol>
-  );
-}
+  | { percent: number[][] };
 
 /** One file, and the sites that it describes. */
 function Sites({ sites }: { sites: { host: string; port: string }[] }) {
@@ -153,17 +140,17 @@ function Columns({ counts }: { counts: Record<string, number> }) {
   );
 }
 
-/** The measured speed against nginx: up where Pitu answers more requests, down where it answers fewer. */
-function Percent({ percent }: { percent: number[] }) {
+/** The measured speed against nginx: up where Pitu answers more requests, down where it answers fewer. A colour only where every round agrees. */
+function Percent({ percent }: { percent: number[][] }) {
   return (
     <Link to="/benchmarks" className="art-link">
       <svg viewBox="0 0 250 84" aria-hidden="true">
-        {percent.map((p, i) => {
+        {percent.map(([p, low, high], i) => {
           const height = Math.abs(p - 100) * 1.3;
           return (
             <rect
               key={i}
-              className={Math.abs(p - 100) < 10 ? "level" : p > 100 ? "ahead" : "nginx-ahead"}
+              className={low > 100 ? "ahead" : high < 100 ? "nginx-ahead" : "level"}
               x={i * 31.6}
               y={(p > 100 ? 61 - height : 63).toFixed(1)}
               width="24"
@@ -176,7 +163,7 @@ function Percent({ percent }: { percent: number[] }) {
       </svg>
       <span>
         <strong>First results against nginx</strong>
-        Pitu is ahead in {percent.filter((p) => p >= 110).length} of {percent.length} tests of speed
+        Pitu answered more in every round of {percent.filter(([, low]) => low > 100).length} of {percent.length} tests
         <Icon name="arrow" size={16} />
       </span>
     </Link>
@@ -184,7 +171,6 @@ function Percent({ percent }: { percent: number[] }) {
 }
 
 function Drawing({ art }: { art: Art }) {
-  if ("steps" in art) return <Steps {...art} />;
   if ("sites" in art) return <Sites {...art} />;
   if ("counts" in art) return <Columns {...art} />;
   return <Percent {...art} />;
@@ -255,7 +241,8 @@ export function DocHead({ art, children }: { art?: string; children?: ReactNode 
       </div>
       {page?.path && (
         <div className="page-actions">
-          <Kind page={page} />
+          {/* What works needs no mark. The rest says what it is. */}
+          {page.kind !== "today" && <Kind page={page} />}
           <CopyMarkdown key={page.path} path={page.path} />
           <a href={page.path + ".md"}>
             <Icon name="file" size={16} />

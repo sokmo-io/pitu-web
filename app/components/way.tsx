@@ -47,7 +47,7 @@ export function Way() {
           </li>
         ))}
         <li>
-          <span className="way-line">Styles, scripts, uploads</span>
+          <span className="way-line">Styles, scripts, images</span>
           <span className="way-end">
             <Icon name="file" size={40} />
             <span>

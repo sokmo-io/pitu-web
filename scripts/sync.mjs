@@ -94,10 +94,23 @@ const date = git("show", "-s", "--format=%cs", commit).toString().trim();
 json("docs.json", { commit, date, groups });
 json("tree.json", tree); // Used by the build to check links, never sent to the browser.
 
-// The machine and the versions of the run on the Benchmarks page.
-const common = section(text("docs/research/engine-prototypes.md"), "### Four servers in one run");
-const machines = must(common.match(/bench\/results\/[\w-]+/), "the raw output of the common run")[0] + "/machines.txt";
-write(join(out, machines), read(machines));
+// The run on the Benchmarks page. Its figures are worked out beside the raw results (tables.py --json).
+const raw = must(
+  section(text("docs/research/engine-prototypes.md"), "### Four servers in one run").match(/bench\/results\/[\w-]+/),
+  "the raw output of the common run",
+)[0];
+const machine = (folder) => {
+  const facts = text(`${raw}/${folder}/machine.txt`);
+  return {
+    facts: Object.fromEntries(must(facts.match(/^[\w ]+: .+$/gm), `the facts of ${folder}`).map((line) => line.split(/: (.+)/, 2))),
+    run: JSON.parse(text(`${raw}/${folder}/figures.json`)),
+  };
+};
+json("bench.json", {
+  date: must(raw.match(/\d{4}-\d\d-\d\d/), "the date of the common run")[0],
+  raw,
+  machines: ["ubuntu-26.04", "ubuntu-24.04"].map(machine),
+});
 
 // The schemas for editors, one for each version. Every version stays at its address, so none is removed here.
 for (const file of must(tree.filter((f) => /^docs\/schema\/[^/]+\/pitu\.json$/.test(f)), "the schema for editors"))
