@@ -29,6 +29,7 @@
   "bench/https/report.py",
   "bench/https/run.py",
   "bench/https/test_failures.py",
+  "bench/https/test_p99.py",
   "bench/https/waves.py",
   "bench/linux/run.sh",
   "bench/linux/setup.sh",
