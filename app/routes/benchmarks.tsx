@@ -253,8 +253,8 @@ export default function Benchmarks() {
               ]}
             >
               <p className="verdict">
-                <strong>No server lost a request,</strong> because the client sends it again on a new connection. A
-                client that may not do that, for example for an order form, sees an error.
+                <strong>No request failed,</strong> because the client sends it again on a new connection. A client that may
+                not do that, for example for an order form, sees an error.
               </p>
             </CompareBars>
           </div>
@@ -262,7 +262,8 @@ export default function Benchmarks() {
             <Closed id="figures-reloads" title="All figures of ten reloads" count="9 measures">
               <p className="table-note">
                 Over HTTP/2, 2,000 requests a second are close to the most that Apache and Caddy can do here. Their
-                waiting times show a full server as well as a reload.
+                waiting times show a full server as well as a reload. Requests that were never sent are not in the
+                figures: with reloads, Apache answered 139,639 of about 240,000 over both protocols.
               </p>
               <FigureTable
                 label="Ten reloads"
@@ -270,7 +271,7 @@ export default function Benchmarks() {
                 rows={[
                   reloadRow("Connections closed, HTTP/1.1", "Connections closed, HTTP/1.1", "lower"),
                   reloadRow("Connections closed, HTTP/2", "Connections closed, HTTP/2", "lower"),
-                  reloadRow("Requests lost", "Requests lost"),
+                  reloadRow("Requests lost", "Failed requests"),
                   reloadRow("Requests sent again, HTTP/1.1", "Requests sent again, HTTP/1.1", "lower"),
                   reloadRow("Requests sent again, HTTP/2", "Requests sent again, HTTP/2", "lower"),
                   reloadRow("p99 without a reload, HTTP/1.1 (ms)", "p99 without a reload, HTTP/1.1, in ms", "lower"),
