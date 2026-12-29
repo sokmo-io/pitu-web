@@ -1,31 +1,22 @@
 import { Link } from "react-router";
-import { Code } from "~/components/code";
-import { Choices, Closed, CompareBars, FigureTable, Verdict } from "~/components/compare";
+import { Closed, FigureTable } from "~/components/compare";
 import { Footer } from "~/components/footer";
 import { Header } from "~/components/header";
 import { Icon } from "~/components/icons";
 import { Overview } from "~/components/overview";
-import Commands from "~/data/commands.md";
-import {
-  memory,
-  memoryVerdict,
-  reload,
-  run,
-  speed,
-  speedVerdict,
-  summary,
-} from "~/data/compare";
+import { Rig } from "~/components/rig";
+import { Reloads } from "~/components/versus";
+import { date, each, fact, first, memoryTitle, raw, reloadCase, run, second, speedCase, speedTitle, system } from "~/data/compare";
 import { longDate } from "~/docs/library";
 import { breadcrumbs, pageMeta, repo } from "~/seo";
 import "./home.css";
-import "./speed.css";
 import "./benchmarks.css";
 
 export function meta() {
   return pageMeta(
     "/benchmarks",
     "Benchmarks · Pitu",
-    "Pitu, nginx, Apache and Caddy on the same server over HTTPS: requests per second, memory and reloads, and where nginx is better.",
+    "Pitu, nginx, Apache and Caddy on the same server over HTTPS: requests per second, waiting time, memory and reloads, and where nginx is better.",
     [
       breadcrumbs([
         ["Pitu", "/"],
@@ -36,249 +27,150 @@ export function meta() {
 }
 
 const document = "/docs/research/engine-prototypes";
-const closed = reload("Connections closed, HTTP/1.1");
+const both = [first, second];
+/** The names of the facts in the table of both servers. */
+const facts = Object.keys(first.facts);
 
-const reloadRow = (measure: string, name: string, better?: "lower") => ({ name, better, figures: reload(measure) });
+const waits = (c: (typeof run.speed)[number]) => ({
+  name: speedTitle(c),
+  note: `The p99 of Pitu in percent of nginx: ${c.p99.ofBase[0]} (${c.p99.ofBase[1]} to ${c.p99.ofBase[2]})`,
+  best: c.p99.best,
+  figures: each(c, "p99"),
+  before: each(c, "p50"),
+});
+
+const measures: [string, string, number?][] = [
+  ["Connections closed", "reopened"],
+  ["Requests lost", "failed"],
+  ["Requests sent again", "retried"],
+  ["p99 without a reload, in ms", "p99", 0],
+  ["p99 with ten reloads, in ms", "p99"],
+  ["Answers to 40,000 requests", "done"],
+];
+const reloads = measures.flatMap(([title, measure, count]) =>
+  ["HTTP/1.1", "HTTP/2"].map((protocol) => {
+    const { best, servers } = reloadCase(protocol, measure, count);
+    return { name: `${title}, ${protocol}`, best, figures: servers };
+  }),
+);
 
 export default function Benchmarks() {
   return (
     <>
       <Header />
-      <main id="main" className="home speed benchmarks">
+      <main id="main" className="home benchmarks">
         <div className="wrap speed-intro">
           <h1>Benchmarks</h1>
-          <p className="lede">
-            Pitu answers {summary.more[0]}% to {summary.more[1]}% more requests than nginx in {summary.ahead} of{" "}
-            {summary.cases} tests. nginx answers more when 1,000 HTTP/2 connections ask for small answers: there Pitu
-            answers {summary.fewer}% fewer.
+          <p className="lede">Pitu beside nginx on the same server, over HTTPS.</p>
+          <Overview />
+          <p className="overview-note">
+            Measured on {longDate(date)} with HTTP/2 on {system()}. A server is better only when it wins every round on{" "}
+            <a href="#servers">both test servers</a>. The scale is logarithmic.
           </p>
-          <p className="lede">
-            Under load Pitu uses more memory, up to {summary.underLoad.toFixed(1)} times as much as nginx. One minute
-            after a load over HTTP/2 it uses at least {summary.afterwards}% less.
-          </p>
-          <p>
-            Measured on {longDate(run.date)} over HTTPS, on one small server. Apache and Caddy answer fewer requests than
-            both in every test. Pitu is in development, and this page belongs to it, so{" "}
-            <a href="#repeat">repeat the run</a> before you rely on it.
-          </p>
-          <Overview heading="h2" />
         </div>
-
-        <section className="wrap block" id="requests">
-          <header>
-            <h2>Requests per second</h2>
-            <p>
-              How many requests each server answers when it works alone at full load. Each figure is the middle of several
-              rounds. The percentages compare Pitu with nginx round by round, so they can differ a little from the
-              figures.
-            </p>
-          </header>
-          <div className="closed surface">
-            <Closed id="choose-requests" title="Choose a test and see all four servers" count="8 tests">
-          <div className="chooser">
-            <Choices
-              choices={[
-                {
-                  name: "protocol",
-                  legend: "Protocol",
-                  chosen: "HTTP/1.1",
-                  options: ["HTTP/1.1", "HTTP/2"].map((p) => ({ value: p, label: p })),
-                },
-                {
-                  name: "answer",
-                  legend: "Size of an answer",
-                  chosen: "1 KB",
-                  options: ["1 KB", "100 KB"].map((a) => ({ value: a, label: a })),
-                },
-                {
-                  name: "connections",
-                  legend: "Connections",
-                  chosen: "few",
-                  options: [
-                    { value: "few", label: "Few" },
-                    { value: "many", label: "1,000" },
-                  ],
-                },
-              ]}
-            />
-            <div className="cases">
-              {speed.map((c) => (
-                <div
-                  key={c.cell}
-                  data-protocol={c.protocol}
-                  data-answer={c.answer}
-                  data-connections={c.few ? "few" : "many"}
-                >
-                  <CompareBars title={c.title} better="higher" groups={[{ figures: c.requests }]}>
-                    <Verdict {...speedVerdict(c)} />
-                  </CompareBars>
-                </div>
-              ))}
-            </div>
-          </div>
-            </Closed>
-            <Closed id="figures-requests" title="All speed figures" count="8 cases">
-              <FigureTable
-                label="Requests per second"
-                first="Case"
-                rows={speed.map((c) => ({
-                  name: c.title,
-                  note: `Pitu round by round: ${c.pituOfNginx[0]}% of nginx (${c.pituOfNginx[1]} to ${c.pituOfNginx[2]})`,
-                  better: "higher",
-                  figures: c.requests,
-                }))}
-              />
-            </Closed>
-            <Closed id="figures-waiting" title="All waiting times, in ms" count="8 cases">
-              <p className="table-note">
-                p50 / p99: half of the requests are faster than the first number, and 99 of 100 faster than the second.
-                The range is that of the p99. With 1,000 connections, a request that still waits at the end of a run is
-                not counted, which flatters a server that lets some clients wait. nginx does that, so it is quicker for
-                most requests then and much slower for the others. Pitu treats all alike.{" "}
-                <Link to={document + "#speed-in-the-common-run"}>The document has the averages.</Link>
-              </p>
-              <FigureTable
-                label="Waiting time at full load"
-                first="Case"
-                rows={speed.map((c) => ({
-                  name: c.title,
-                  better: "lower",
-                  figures: c.waiting.map((w) => w.p99),
-                  before: c.waiting.map((w) => w.p50),
-                }))}
-              />
-            </Closed>
-          </div>
-        </section>
-
-        <section className="wrap block" id="memory">
-          <header>
-            <h2>Memory</h2>
-            <p>
-              All processes of a server together, in MiB. A quiet connection is open and waits. A busy one asks again as
-              soon as it has its answer.
-            </p>
-          </header>
-          <div className="closed surface">
-            <Closed id="choose-memory" title="Choose a test and see all four servers" count="6 tests">
-          <div className="chooser">
-            <Choices
-              choices={[
-                {
-                  name: "state",
-                  legend: "1,000 connections",
-                  chosen: "busy",
-                  options: [
-                    { value: "none", label: "None" },
-                    { value: "quiet", label: "Quiet" },
-                    { value: "busy", label: "Busy" },
-                  ],
-                },
-                ...["quiet", "busy"].map((state) => {
-                  const cases = memory.filter((m) => m.state === state);
-                  return {
-                    name: state,
-                    state,
-                    legend: state === "busy" ? "Protocol and size of an answer" : "Protocol",
-                    chosen: cases[0].id,
-                    options: cases.map((m) => ({ value: m.id, label: m.choice })),
-                  };
-                }),
-              ]}
-            />
-            <div className="cases">
-              {memory.map((m) => (
-                <div key={m.id} data-state={m.state} data-memory={m.id}>
-                  <CompareBars
-                    title={m.title}
-                    better="lower"
-                    unit="MiB"
-                    groups={
-                      m.later
-                        ? [
-                            { label: "Under load", figures: m.now },
-                            { label: "One minute later", figures: m.later },
-                          ]
-                        : [{ figures: m.now }]
-                    }
-                  >
-                    <Verdict {...memoryVerdict(m)} />
-                  </CompareBars>
-                </div>
-              ))}
-            </div>
-          </div>
-            </Closed>
-            <Closed id="figures-memory" title="All memory figures, in MiB" count="8 cases">
-              <FigureTable
-                label="Memory in MiB"
-                first="Case"
-                rows={memory.flatMap((m) => [
-                  {
-                    name: m.title,
-                    note: m.id === "busy-h1" ? "From the speed runs, published without a range" : undefined,
-                    better: "lower" as const,
-                    figures: m.now,
-                  },
-                  ...(m.later
-                    ? [
-                        {
-                          name: `One minute after the load, answers of ${m.id === "busy-1" ? 1 : 100} KB`,
-                          better: "lower" as const,
-                          figures: m.later,
-                        },
-                      ]
-                    : []),
-                ])}
-              />
-            </Closed>
-          </div>
-        </section>
 
         <section className="wrap block" id="reloads">
           <header>
-            <h2>Reloads</h2>
-            <p>
-              100 connections send 2,000 requests a second for 20 seconds, while the configuration changes ten times. A
-              server that closes every connection at each reload closes 1,000.
-            </p>
+            <h2>Ten configuration reloads, 100 clients</h2>
+            <p>Each square is one client at one reload. It is full when the connection stayed open.</p>
           </header>
-          <div className="surface">
-            <CompareBars
-              title="Connections closed in ten reloads"
-              better="lower"
-              groups={[
-                { label: "HTTP/1.1", figures: closed },
-                { label: "HTTP/2", figures: reload("Connections closed, HTTP/2") },
-              ]}
-            >
-              <p className="verdict">
-                <strong>No request failed,</strong> because the client sends it again on a new connection. A client that may
-                not do that, for example for an order form, sees an error.
-              </p>
-            </CompareBars>
-          </div>
-          <div className="closed surface">
-            <Closed id="figures-reloads" title="All figures of ten reloads" count="9 measures">
+          <Reloads />
+        </section>
+
+        <section className="wrap block" id="figures">
+          <header>
+            <h2>All figures</h2>
+            <p>All four servers. Bold is the best in every round on {system()}.</p>
+          </header>
+          <div className="closed">
+            <Closed id="figures-requests" title="Requests per second" count="full load">
+              <FigureTable
+                label="Requests per second"
+                first="Case"
+                rows={run.speed.map((c) => ({
+                  name: speedTitle(c),
+                  note: `Pitu in percent of nginx: ${c.requests.ofBase[0]} (${c.requests.ofBase[1]} to ${c.requests.ofBase[2]})`,
+                  best: c.requests.best,
+                  figures: each(c, "requests"),
+                }))}
+              />
+            </Closed>
+            <Closed id="figures-waiting" title="Waiting time, in ms" count="full load">
               <p className="table-note">
-                Over HTTP/2, 2,000 requests a second are close to the most that Apache and Caddy can do here. Their
-                waiting times show a full server as well as a reload. Requests that were never sent are not in the
-                figures: with reloads, Apache answered 139,639 of about 240,000 over both protocols.
+                p50 / p99: half of the requests are faster than the first number, and 99 of 100 faster than the second. The range is
+                that of the p99. A request that still waits at the end of a run is not counted, which flatters a server that lets
+                some clients wait. <Link to={document + "#speed-in-the-common-run"}>The document</Link> has the averages.
+              </p>
+              <FigureTable label="Waiting time at full load" first="Case" rows={run.speed.map(waits)} />
+            </Closed>
+            <Closed id="figures-steady" title="Waiting time, in ms" count="1,000 requests a second">
+              <p className="table-note">
+                p50 / p99 with 1,000 connections that send 1,000 requests a second together, which is less than each server can
+                answer.
+              </p>
+              <FigureTable label="Waiting time at 1,000 requests a second" first="Case" rows={run.steady.map(waits)} />
+            </Closed>
+            <Closed id="figures-uploads" title="Uploads of 100 KB per second" count="full load">
+              <p className="table-note">
+                nginx writes an upload of this size to a file by default. With other settings it stays in memory, or goes to
+                the application as it arrives, as in Pitu.
               </p>
               <FigureTable
-                label="Ten reloads"
-                first="Measure"
-                rows={[
-                  reloadRow("Connections closed, HTTP/1.1", "Connections closed, HTTP/1.1", "lower"),
-                  reloadRow("Connections closed, HTTP/2", "Connections closed, HTTP/2", "lower"),
-                  reloadRow("Requests lost", "Failed requests"),
-                  reloadRow("Requests sent again, HTTP/1.1", "Requests sent again, HTTP/1.1", "lower"),
-                  reloadRow("Requests sent again, HTTP/2", "Requests sent again, HTTP/2", "lower"),
-                  reloadRow("p99 without a reload, HTTP/1.1 (ms)", "p99 without a reload, HTTP/1.1, in ms", "lower"),
-                  reloadRow("p99 with ten reloads, HTTP/1.1 (ms)", "p99 with ten reloads, HTTP/1.1, in ms", "lower"),
-                  reloadRow("p99 without a reload, HTTP/2 (ms)", "p99 without a reload, HTTP/2, in ms", "lower"),
-                  reloadRow("p99 with ten reloads, HTTP/2 (ms)", "p99 with ten reloads, HTTP/2, in ms", "lower"),
-                ]}
+                label="Uploads per second"
+                first="Case"
+                columns={["Pitu", ...Object.keys(run.uploads[0].servers).filter((name) => name !== "Pitu")]}
+                rows={run.uploads.map((c) => ({
+                  name: `${c.protocol}, ${c.connections} connections${c.streams === "1" ? "" : `, ${c.streams} uploads each`}`,
+                  best: c.requests.best,
+                  figures: each(c, "requests"),
+                }))}
+              />
+            </Closed>
+            <Closed id="figures-memory" title="Memory, in MiB">
+              <p className="table-note">
+                All processes of a server together. A quiet connection is open and waits. A busy one asks again as soon as it has its
+                answer.
+              </p>
+              <FigureTable
+                label="Memory in MiB"
+                first="Case"
+                rows={run.memory.map((m) => ({
+                  name: memoryTitle(m),
+                  best: m.best,
+                  figures: m.servers,
+                }))}
+              />
+            </Closed>
+            <Closed id="figures-reloads" title="Ten reloads">
+              <p className="table-note">
+                100 connections send 2,000 requests a second for 20 seconds, while the configuration changes ten times. The client
+                sends a request again when its connection closes before the answer. A client that may not do that, for example for an
+                order form, sees an error. Only one to three runs count for each figure.
+              </p>
+              <FigureTable label="Ten reloads" first="Measure" rows={reloads} />
+            </Closed>
+            <Closed id="figures-second" title={`Pitu and nginx on ${system()} and ${system(second)}`}>
+              <p className="table-note">
+                The same run on a second server of the same size. Pitu in percent of nginx at full load, round by round: above 100 is
+                better for requests, and below 100 for the waiting time (p99). The raw results have all other figures of the second
+                server.
+              </p>
+              <FigureTable
+                label="Pitu in percent of nginx on two servers"
+                first="Case"
+                columns={both.flatMap((on) => [`Requests, ${system(on)}`, `p99, ${system(on)}`])}
+                rows={run.speed.map((c) => ({
+                  name: speedTitle(c),
+                  figures: Object.fromEntries(
+                    both.flatMap((on) => {
+                      const found = speedCase(c.cell, on.run);
+                      return [
+                        [`Requests, ${system(on)}`, found.requests.ofBase],
+                        [`p99, ${system(on)}`, found.p99.ofBase],
+                      ];
+                    }),
+                  ),
+                }))}
               />
             </Closed>
           </div>
@@ -288,73 +180,73 @@ export default function Benchmarks() {
           <header>
             <h2>How it was measured</h2>
             <p>
-              One run on one shared server. Differences below about 10% say little, and another machine gives other
-              numbers.
+              We make Pitu and we ran the tests. The scripts and results are public, so you can{" "}
+              <a href={`${repo}/blob/main/${raw}/full.sh`}>repeat them</a>.
             </p>
           </header>
-          <dl className="facts">
-            <div>
-              <dt>Runs</dt>
-              <dd>
-                {run.runs.notCounted} of {run.runs.made} speed runs do not count, because other machines on the same
-                host took more than {run.runs.steal}% of the web server’s processor, or more than {run.runs.loadSteal}% of
-                the load tool’s. They are marked in the raw results.{" "}
-                {run.runs.http1} rounds count over HTTP/1.1, and {run.runs.http2} over HTTP/2. Memory and reloads have
-                three rounds. The memory for HTTP/1.1 with 100 KB and 1,000 connections comes from the speed runs.
-              </dd>
-            </div>
-          </dl>
-          <div className="closed surface">
-            <Closed id="machine" title="Machine, versions and settings">
+          <Rig />
+          <div className="closed">
+            <Closed id="rounds" title="Rounds and settings">
               <dl className="facts">
                 <div>
-                  <dt>Date</dt>
-                  <dd>{longDate(run.date)}</dd>
-                </div>
-                <div>
-                  <dt>Versions</dt>
+                  <dt>Rounds</dt>
                   <dd>
-                    nginx {run.versions.nginx} with OpenSSL {run.versions.openssl}, Apache httpd {run.versions.apache}{" "}
-                    with the event MPM, Caddy {run.versions.caddy}, and Pitu built from its repository on that day
+                    Seven for speed, three for memory and reloads. The servers take turns for speed. A speed run warms up for 3 seconds and
+                    measures for 6.
                   </dd>
                 </div>
                 <div>
-                  <dt>Machine</dt>
+                  <dt>Not counted</dt>
                   <dd>
-                    {run.machine.processors} shared virtual processors and {run.machine.memory} of memory,{" "}
-                    {run.machine.system}. The web server has one processor. The application and the load share the
-                    other, so there is no network in these numbers.
+                    {run.runs.notCounted} of {run.runs.made} speed runs, because other machines on the same host took too much of the
+                    processor. They are marked in the raw results. Where a table says “Not counted”, that happened to every run.
                   </dd>
                 </div>
                 <div>
                   <dt>Settings</dt>
                   <dd>
-                    The same certificate, the same application and TLS 1.3 for all. No access logs, because Pitu has
-                    none yet. The <a href={repo + "/tree/main/bench/servers"}>configurations</a> say why a setting
-                    differs from its default.
+                    The same certificate and application for all, TLS 1.3, no access logs. The{" "}
+                    <a href={repo + "/tree/main/bench/servers"}>configurations</a> say why a setting differs from its default.
+                  </dd>
+                </div>
+                <div>
+                  <dt>Plan</dt>
+                  <dd>
+                    <a href={`${repo}/blob/main/${raw}/plan.md`}>Written before the run</a>.
                   </dd>
                 </div>
               </dl>
             </Closed>
-            <Closed id="commands" title="Commands to repeat it">
-              <p>
-                On a Linux server with two processors, as root, after the{" "}
-                <a href={repo + "/blob/main/bench/README.md#https-on-one-small-server"}>preparation</a>. The build of
-                Pitu is the file <code>pitu-main</code>. The figures over HTTP/2 have more than these five rounds, because
-                the machine was busy during the first ones.
-              </p>
-              <Commands components={{ pre: Code }} />
+            <Closed id="servers" title="Specifications and versions" count="both servers">
+              <section className="table-scroll" aria-label="Specifications and versions" tabIndex={0}>
+                <table className="specs">
+                  <thead>
+                    <tr>
+                      <th scope="col">Part</th>
+                      <th scope="col">First server</th>
+                      <th scope="col">Second server</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {facts.map((name) => (
+                      <tr key={name}>
+                        <th scope="row">{name}</th>
+                        {both.map((on, i) => (
+                          <td key={i}>{fact(name, on)}</td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </section>
             </Closed>
           </div>
           <div className="links">
-            <a className="text-link" href={`${repo}/tree/main/${run.raw}`}>
+            <a className="text-link" href={`${repo}/tree/main/${raw}`}>
               Raw results <Icon name="external" size={16} />
             </a>
             <Link className="text-link" to={document + "#four-servers-in-one-run"}>
               The document behind this page <Icon name="arrow" size={16} />
-            </Link>
-            <Link className="text-link" to="/speed">
-              Earlier runs with a prototype <Icon name="arrow" size={16} />
             </Link>
           </div>
         </section>
@@ -362,38 +254,24 @@ export default function Benchmarks() {
         <section className="wrap block" id="not-measured">
           <header>
             <h2>Not measured yet</h2>
-            <p>There is no estimate for these. They get numbers when there is a run.</p>
           </header>
-          <dl className="ruled open">
-            <div>
-              <dt>PHP</dt>
-              <dd>
-                Not measured yet. Pitu speaks to PHP-FPM as a first step. The same Laravel application behind nginx, Apache
-                and Pitu is measured when that is complete.
-              </dd>
-              <dd className="where">
-                <a href={repo + "/issues/39"}>Issue 39</a>
-              </dd>
-            </div>
-            <div>
-              <dt>
-                Files and <code>.htaccess</code>
-              </dt>
-              <dd>
-                Not measured yet. Pitu sends files from a folder, but does not read <code>.htaccess</code>.
-              </dd>
-              <dd className="where">
-                <a href={repo + "/issues/68"}>Issue 68</a>
-              </dd>
-            </div>
-            <div>
-              <dt>More processors, and a network</dt>
-              <dd>Not measured yet with these four servers. Each web server had one processor.</dd>
-              <dd className="where">
-                <Link to="/docs/benchmarks">Plan</Link>
-              </dd>
-            </div>
-          </dl>
+          <ul className="not-yet">
+            <li>
+              <Icon name="code" size={26} />
+              <strong>PHP</strong>
+              <a href={repo + "/issues/39"}>Issue 39</a>
+            </li>
+            <li>
+              <Icon name="file" size={26} />
+              <strong>Files from the disk</strong>
+              <a href={repo + "/issues/68"}>Issue 68</a>
+            </li>
+            <li>
+              <Icon name="layers" size={26} />
+              <strong>A network, more processors</strong>
+              <Link to="/docs/benchmarks">Plan</Link>
+            </li>
+          </ul>
         </section>
       </main>
       <Footer />

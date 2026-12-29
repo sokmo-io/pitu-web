@@ -106,100 +106,29 @@
 
 .features {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: 48px;
-}
-.features > div {
-  padding: 24px 0 30px;
-  border-top: 1px solid var(--edge);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 44px 28px;
 }
 .features dt {
-  font-size: 18px;
+  font-size: 17px;
   font-weight: 600;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.015em;
+}
+.features svg {
+  display: block;
+  margin-bottom: 14px;
+  color: var(--accent);
+}
+.features dt a {
+  text-decoration: underline;
+  text-decoration-color: var(--quiet);
+  text-underline-offset: 4px;
 }
 .features dd {
-  max-width: 32em;
-  margin-top: 6px;
-  color: var(--muted);
-  line-height: 1.6;
-}
-
-/* Two bars from zero for each measure. The better one is in the ink of the page. */
-.measured {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
-  gap: 0 48px;
-}
-.measured + .measured {
-  margin-top: 48px;
-}
-.front .measured h3 {
-  padding-top: 22px;
-  border-top: 1px solid var(--line);
-}
-.measured > div {
-  border-top: 1px solid var(--line);
-}
-.measure {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
-  gap: 12px 40px;
-  padding: 22px 0 24px;
-}
-.measure + .measure {
-  border-top: 1px solid var(--edge);
-}
-.measure h4 {
-  font-weight: 550;
-  line-height: 1.4;
-}
-.measure h4 small {
-  display: block;
-  margin-top: 2px;
+  margin-top: 4px;
   font-size: 15px;
-  font-weight: 400;
+  line-height: 1.5;
   color: var(--quiet);
-}
-.measure dl {
-  display: grid;
-  gap: 8px;
-  align-content: center;
-}
-.measure dl > div {
-  display: grid;
-  grid-template-columns: 52px minmax(0, 1fr);
-  align-items: center;
-  font-size: 15px;
-  color: var(--quiet);
-}
-.measure dl > .ahead {
-  color: var(--ink);
-}
-.measure dd {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 84px;
-  gap: 16px;
-  align-items: center;
-}
-.measure dd > span:last-child {
-  text-align: right;
-  white-space: nowrap;
-}
-.measure .ahead dd > span:last-child {
-  font-weight: 600;
-}
-.measure dd small {
-  font-size: 13px;
-  font-weight: 400;
-}
-.measure-track i {
-  display: block;
-  height: 8px;
-  background: var(--line);
-}
-.measure .pitu i {
-  background: var(--brand);
 }
 
 .roadmap {
@@ -207,7 +136,7 @@
 }
 .roadmap a {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr) 100px 17px;
+  grid-template-columns: 170px minmax(0, 1fr) minmax(0, 1.2fr) 100px 17px;
   gap: 4px 48px;
   align-items: center;
   padding-block: 20px;
@@ -220,6 +149,19 @@
 }
 .roadmap span {
   color: var(--muted);
+}
+.roadmap-steps {
+  display: flex;
+  gap: 3px;
+}
+.roadmap-steps i {
+  flex: 1;
+  height: 12px;
+  border-radius: 2px;
+  background: var(--line);
+}
+.roadmap-steps .done {
+  background: var(--brand);
 }
 .roadmap .roadmap-done,
 .roadmap svg {
@@ -237,12 +179,16 @@
   }
 }
 
+@media (max-width: 1080px) {
+  .features {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 32px 24px;
+  }
+}
 @media (max-width: 860px) {
   .front .hero,
   .panes,
-  .part > header,
-  .features,
-  .measured {
+  .part > header {
     grid-template-columns: minmax(0, 1fr);
   }
   .hero .panes {
@@ -265,9 +211,6 @@
   .pane pre {
     white-space: pre-wrap;
   }
-  .measured > div {
-    border-top: 0;
-  }
   .roadmap a {
     grid-template-columns: minmax(0, 1fr) 17px;
   }
@@ -275,12 +218,7 @@
     grid-column: 1;
   }
   .roadmap svg {
-    grid-area: 1 / 2 / span 3;
-  }
-}
-@media (max-width: 560px) {
-  .measure {
-    grid-template-columns: minmax(0, 1fr);
+    grid-area: 1 / 2 / span 4;
   }
 }
 

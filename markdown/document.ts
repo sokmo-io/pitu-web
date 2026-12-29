@@ -244,9 +244,6 @@ export function rehypeDocument() {
         return el("section", cls("step"), section.heading, ...section.content);
       });
       if (step < 3) fail("the numbered steps");
-      art = {
-        steps: sections.slice(0, step).map((s) => ({ id: id(s), title: heading(s).replace(/^\d+\.? /, "") })),
-      };
     } else if (from === "docs/roadmap.md") {
       const at = before.findIndex((n) => isElement(n, "table"));
       if (at < 0) fail("the table of the phases");
@@ -257,6 +254,9 @@ export function rehypeDocument() {
         if (!number) return el("section", cls("after-steps"), section.heading, ...section.content);
         const items = section.content.flatMap((n) => (isElement(n, "ul") ? elements(n, "li") : []));
         const done = items.filter((item) => elements(item, "input")[0]?.properties.checked);
+        // The same count as above: a point inside another one is a part of it.
+        const whole = section.content.flatMap((n) => (isElement(n, "ul") ? n.children.filter((c) => isElement(c, "li")) : []));
+        const finished = whole.filter((item) => done.includes(item as Element));
         if (!items.length) fail(`the work of phase ${number}`);
         const now = states.find((s) => s.number === number)?.state === "In progress";
         for (const item of done) item.properties.className = ["done"];
@@ -266,7 +266,7 @@ export function rehypeDocument() {
           "section",
           cls("phase-part", done.length === items.length ? "finished" : now ? "now" : "later"),
           section.heading,
-          component("Progress", { done: String(done.length), all: String(items.length) }),
+          component("Progress", { done: String(finished.length), all: String(whole.length) }),
           ...section.content,
         );
       });
@@ -379,8 +379,10 @@ export function rehypeDocument() {
           );
         }
         if (from === "docs/benchmarks.md") {
-          const run = JSON.parse(readFileSync("app/data/common-run.json", "utf8")) as { speed: { pituOfNginx: string[] }[] };
-          art = { percent: run.speed.map((c) => Number(c.pituOfNginx[0])).sort((a, b) => a - b) };
+          const { machines } = JSON.parse(readFileSync("app/generated/bench.json", "utf8")) as {
+            machines: { run: { speed: { requests: { ofBase: string[] } }[] } }[];
+          };
+          art = { percent: machines[0].run.speed.map((c) => c.requests.ofBase.map(Number)).sort((a, b) => a[0] - b[0]) };
         }
         const long = words(nodes) > 1900;
         parts = long

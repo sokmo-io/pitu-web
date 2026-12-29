@@ -40,14 +40,6 @@
   --bad: #ff9188;
   --shadow: 0 16px 40px #0003;
   /* Surfaces: light from above, an edge, and a shadow. */
-  --card: linear-gradient(180deg, #1a2026, #12161b);
-  --lift: inset 0 1px #ffffff14, inset 0 0 0 1px #ffffff14, 0 1px 2px #00000080, 0 16px 32px -14px #000000b3;
-  --sheet: linear-gradient(180deg, #12161b, #0d1014 220px);
-  --sheet-lift: inset 0 1px #ffffff0f, 0 1px 2px #00000066, 0 24px 48px -28px #000000cc;
-  --core: linear-gradient(180deg, #123430, #0c1c1b 46%, #0a1415);
-  --core-lift:
-    inset 0 1px #ffffff26, inset 0 0 0 1px #2bcbb452, 0 1px 2px #00000080, 0 44px 110px -30px #2bcbb46b,
-    0 18px 40px -18px #000000cc;
   --step: linear-gradient(180deg, #ffffff0d, #ffffff05);
   --step-solid: #11201f;
   --shine: #ffffff14;
@@ -83,12 +75,6 @@
     --warn: #96540b;
     --bad: #b3261e;
     --shadow: 0 16px 40px #1726350d;
-    --card: linear-gradient(180deg, #ffffff, #fbfcfd);
-    --lift: 0 0 0 1px #15223721, 0 1px 2px #15223714, 0 14px 28px -16px #15223740;
-    --sheet: linear-gradient(180deg, #ffffff, #f8fafb 220px);
-    --sheet-lift: 0 1px 2px #1522370d, 0 22px 44px -30px #15223738;
-    --core: linear-gradient(180deg, #d9f1ec, #e9f6f3 46%, #f0f8f6);
-    --core-lift: inset 0 1px #ffffff, inset 0 0 0 1px #0287796b, 0 34px 80px -34px #02877973;
     --step: linear-gradient(180deg, #ffffffd9, #ffffff8c);
     --step-solid: #ffffff;
     --shine: #ffffff;
@@ -101,7 +87,7 @@ body {
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
-:where(main, section, h1, h2, h3, h4, h5, h6)[id] {
+:where(main, section, details, h1, h2, h3, h4, h5, h6)[id] {
   scroll-margin-top: var(--anchor-offset);
 }
 :where(h1, h2, h3) {
@@ -196,7 +182,7 @@ main :focus-visible {
   border-color: var(--edge);
 }
 .top nav [aria-current] {
-  color: var(--accent);
+  color: var(--ink);
 }
 .top .wrap {
   height: var(--bar-height);
@@ -287,7 +273,6 @@ nav a,
   }
 }
 .text-link {
-  color: var(--accent);
   font-weight: 550;
 }
 .home p a {
@@ -450,7 +435,7 @@ dialog[data-closing] .menu-icon i {
   color: var(--quiet);
 }
 .top .menu-row[aria-current] {
-  color: var(--accent);
+  color: var(--ink);
 }
 .menu-row:active {
   background: var(--panel);

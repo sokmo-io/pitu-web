@@ -1,289 +1,130 @@
-// What the Benchmarks page says about the common run. The figures are in common-run.json, which
-// `npm run benchmarks` makes from Pitu's document. Nothing here repeats one of them.
+// The second common run, for the front page and the Benchmarks page. The figures come from the raw results in Pitu's
+// repository, through `npm run sync`. Nothing here repeats one of them, and who is better is decided there, not here.
 
-import run from "./common-run.json";
+import bench from "~/generated/bench.json";
 
+export type Server = "Pitu" | "nginx" | "Apache" | "Caddy";
+export const servers: Server[] = ["Pitu", "nginx", "Apache", "Caddy"];
+/** The middle round, the lowest and the highest. Digits as published. */
+export type Figure = string[];
+export type Figures = Record<string, Figure | null>;
+
+/** What all rounds agree on: the best of all, and the better one of Pitu and nginx. Null when they do not agree. */
+interface Judged {
+  best: string | null;
+  ahead: string | null;
+}
+interface SpeedCase {
+  cell: string;
+  protocol: string;
+  answer: string;
+  connections: string;
+  streams: string;
+  servers: Record<string, { rounds: number; requests: Figure | null; p50: Figure | null; p99: Figure | null }>;
+  /** `ofBase` is Pitu in percent of nginx, round by round. */
+  requests: Judged & { ofBase: Figure };
+  p99: Judged & { ofBase: Figure };
+}
+type MemoryCase = Judged & { case: string; later: boolean; servers: Figures };
+type ReloadCase = Judged & { protocol: string; reloads: number; measure: string; servers: Figures };
+export interface Run {
+  speed: SpeedCase[];
+  steady: SpeedCase[];
+  uploads: SpeedCase[];
+  memory: MemoryCase[];
+  reload: ReloadCase[];
+  runs: { made: number; notCounted: number };
+}
+
+export const { date, raw } = bench;
+export const [first, second] = bench.machines as unknown as { facts: Record<string, string>; run: Run }[];
+const { run } = first;
+/** A fact of the first server, as Pitu's raw results name it. */
+export function fact(name: string, { facts } = first) {
+  if (!facts[name]) throw new Error(`The raw results do not name: ${name}`);
+  return facts[name];
+}
+/** "Ubuntu 26.04.1 LTS" becomes "Ubuntu 26.04". */
+export const system = (machine = first) => fact("System", machine).match(/^\w+ \d+\.\d+/)![0];
 export { run };
 
-/** The middle, and the lowest and the highest round if there are several. Digits as published. */
-export type Figure = string[];
-
-export const servers = run.servers as Server[];
-export type Server = "Pitu" | "nginx" | "Apache" | "Caddy";
-
 export const value = (figure: string) => Number(figure.replaceAll(",", ""));
-export const of = (figures: Figure[], server: Server) => figures[servers.indexOf(server)][0];
+/** One measure of a speed case, by server. */
+export const each = (c: SpeedCase, key: "requests" | "p50" | "p99"): Figures =>
+  Object.fromEntries(Object.entries(c.servers).map(([name, figures]) => [name, figures[key]]));
 
-/** The lowest or highest figure of a row, or undefined when the best two are the same. */
-export function best(figures: Figure[], better: "higher" | "lower"): Server | undefined {
-  const order = servers
-    .map((server) => ({ server, n: value(of(figures, server)) }))
-    .sort((a, b) => (better === "higher" ? b.n - a.n : a.n - b.n));
-  return order[0].n === order[1].n ? undefined : order[0].server;
+function one<T>(list: T[], fits: (entry: T) => boolean, what: string) {
+  const found = list.filter(fits);
+  if (found.length !== 1) throw new Error(`${found.length} results for ${what}`);
+  return found[0];
 }
+export const speedCase = (cell: string, { speed, steady, uploads }: Run = run) =>
+  one([...speed, ...steady, ...uploads], (c) => c.cell === cell, cell);
+export const memoryCase = (name: string, later = false, { memory }: Run = run) =>
+  one(memory, (m) => m.case === name && m.later === later, name);
+export const reloadCase = (protocol: string, measure: string, reloads = 10, { reload }: Run = run) =>
+  one(reload, (r) => r.protocol === protocol && r.measure === measure && r.reloads === reloads, measure);
 
-export interface Group {
-  label?: string;
-  figures: Figure[];
-}
+export const speedTitle = (c: SpeedCase) =>
+  `${c.protocol}, ${c.answer}, ${c.connections} connections${c.streams === "1" ? "" : `, ${c.streams} requests each`}`;
 
-export type SpeedCase = (typeof run.speed)[number] & { few: boolean; title: string; cell: string };
-
-export const speed: SpeedCase[] = run.speed.map((row) => {
-  const few = value(row.connections) < 100;
-  const streams = row.streams === "1" ? "" : ` with ${row.streams} requests each`;
-  return {
-    ...row,
-    few,
-    title: `${row.protocol}, answers of ${row.answer}, ${row.connections} connections${streams}`,
-    // The name of the case for the scripts in bench/https.
-    cell: [row.protocol === "HTTP/2" ? "h2" : "h1", parseInt(row.answer), value(row.connections), row.streams].join(
-      ":",
-    ),
-  };
-});
-
-export function speedCase(protocol: string, answer: string, few: boolean) {
-  const found = speed.find((c) => c.protocol === protocol && c.answer === answer && c.few === few);
-  if (!found) throw new Error(`No case for ${protocol}, ${answer}`);
-  return found;
-}
-
-/** Below this distance in percent, two servers count as level: rounds of the same server differ by as much. */
-export const level = 10;
-
-// The first sentences of the page say this in words. A new run that changes it stops the build.
-const leads = speed.filter((c) => Number(c.pituOfNginx[0]) >= 100 + level).length;
-const behind = speed.filter((c) => Number(c.pituOfNginx[0]) <= 100 - level).map((c) => c.cell);
-const slower = speed.every((c) =>
-  (["Apache", "Caddy"] as const).every((s) =>
-    (["Pitu", "nginx"] as const).every((t) => value(of(c.requests, s)) < value(of(c.requests, t))),
-  ),
-);
-if (leads !== 6 || speed.length !== 8 || behind.join() !== "h2:1:1000:1" || !slower)
-  throw new Error("The introduction of the Benchmarks page does not fit the figures any more.");
-
-export function speedVerdict({ pituOfNginx }: SpeedCase) {
-  const middle = Number(pituOfNginx[0]);
-  const apart = Math.abs(middle - 100);
-  const lead =
-    middle >= 100 + level
-      ? "Pitu answers more."
-      : middle <= 100 - level
-        ? "nginx answers more."
-        : "Pitu and nginx are level.";
-  return {
-    lead,
-    text:
-      apart < level
-        ? `The difference is ${apart}%, which is too small to count.`
-        : middle > 100
-          ? `Compared round by round, ${apart}% more requests than nginx.`
-          : `Compared round by round, Pitu answers ${apart}% fewer requests.`,
-  };
-}
-
-const states = [
-  {
-    id: "none",
-    state: "none",
-    choice: "No connection",
-    short: ["No connection", "one site"],
-    first: "1 site, no connection",
-  },
-  {
-    id: "quiet-1",
-    state: "quiet",
-    choice: "HTTP/1.1",
-    short: ["HTTP/1.1", "quiet"],
-    first: "1,000 quiet HTTP/1.1 connections",
-  },
-  {
-    id: "quiet-2",
-    state: "quiet",
-    choice: "HTTP/2",
-    short: ["HTTP/2", "quiet"],
-    first: "1,000 quiet HTTP/2 connections",
-  },
-  {
-    id: "busy-1",
-    state: "busy",
-    choice: "HTTP/2, 1 KB",
-    short: ["HTTP/2, 1 KB", "busy"],
-    first: "HTTP/2, 1 KB, 1,000 × 1, full load",
-    later: true,
-  },
-  {
-    id: "busy-100",
-    state: "busy",
-    choice: "HTTP/2, 100 KB",
-    short: ["HTTP/2, 100 KB", "busy"],
-    first: "HTTP/2, 100 KB, 1,000 × 1, full load",
-    later: true,
-  },
-  {
-    id: "busy-h1",
-    state: "busy",
-    choice: "HTTP/1.1, 100 KB",
-    short: ["HTTP/1.1, 100 KB", "busy"],
-    first: "HTTP/1.1, 100 KB, 1,000, full load",
-  },
-];
-const titles: Record<string, string> = {
-  none: "One site, no connection",
-  "quiet-1": "1,000 quiet HTTP/1.1 connections",
-  "quiet-2": "1,000 quiet HTTP/2 connections",
-  "busy-1": "1,000 busy HTTP/2 connections, answers of 1 KB",
-  "busy-100": "1,000 busy HTTP/2 connections, answers of 100 KB",
-  "busy-h1": "1,000 busy HTTP/1.1 connections, answers of 100 KB",
+const memoryTitles: Record<string, string> = {
+  "sites:1": "One site, no connection",
+  "idle:h1:1000": "1,000 quiet HTTP/1.1 connections",
+  "idle:h2:1000": "1,000 quiet HTTP/2 connections",
+  "full:h1:1:1000:1": "1,000 busy HTTP/1.1 connections, 1 KB",
+  "full:h1:100:1000:1": "1,000 busy HTTP/1.1 connections, 100 KB",
+  "full:h2:1:1000:1": "1,000 busy HTTP/2 connections, 1 KB",
+  "full:h2:100:1000:1": "1,000 busy HTTP/2 connections, 100 KB",
 };
-
-export interface MemoryCase {
-  id: string;
-  state: string;
-  choice: string;
-  short: string[];
-  title: string;
-  now: Figure[];
-  later?: Figure[];
-}
-export const memory: MemoryCase[] = states.map(({ id, state, choice, short, first, later }) => {
-  const at = run.memory.findIndex((row) => row.measure === first);
-  if (at < 0) throw new Error(`No figures for: ${first}`);
-  const next = run.memory[at + 1];
-  if (later && next?.measure !== "One minute later") throw new Error(`No figures one minute after: ${first}`);
-  return {
-    id,
-    state,
-    choice,
-    short,
-    title: titles[id],
-    now: run.memory[at].figures,
-    later: later ? next.figures : undefined,
-  };
-});
-
-export function memoryCase(id: string) {
-  return memory.find((m) => m.id === id)!;
+export function memoryTitle(m: MemoryCase) {
+  const title = memoryTitles[m.case];
+  if (!title) throw new Error(`No name for the memory of ${m.case}`);
+  return m.later ? "One minute after that" : title;
 }
 
-export function memoryVerdict({ now, later }: MemoryCase) {
-  const ratio = (figures: Figure[]) => value(of(figures, "Pitu")) / value(of(figures, "nginx"));
-  const words = (r: number) =>
-    r >= 1.95
-      ? `${r.toFixed(1)} times as much as nginx`
-      : r >= 1
-        ? `${Math.round(r * 100 - 100)}% more than nginx`
-        : `${Math.round(100 - r * 100)}% less than nginx`;
-  const least = (figures: Figure[]) => best(figures, "lower");
-  return {
-    lead: later
-      ? `${least(now)} uses the least under load, ${least(later)} one minute later.`
-      : `${least(now)} uses the least.`,
-    text: `Pitu uses ${words(ratio(now))}${later ? ` under load, and ${words(ratio(later))} one minute later` : ""}.`,
-  };
-}
-
-/** Pitu against nginx, for the columns on the front page. The case where nginx is furthest ahead comes first. */
-export const against = speed
-  .map((c) => {
-    const percent = Number(c.pituOfNginx[0]);
-    return { cell: c.cell, percent, ahead: ahead(percent, "higher") };
-  })
-  .sort((a, b) => a.percent - b.percent);
-
-/** Who does better when Pitu reaches this many percent of nginx, or undefined when they are level. */
-export function ahead(percent: number, better: "higher" | "lower") {
-  if (Math.abs(percent - 100) < level) return undefined;
-  return percent > 100 === (better === "higher") ? ("Pitu" as const) : ("nginx" as const);
-}
-
-/** One everyday situation: what happens in it, and what the figures of Pitu and nginx mean in words. */
-export interface Situation {
+/** Pitu beside nginx in one test. Who is better holds in every round and on both servers. The rest is of the first one. */
+export interface Versus {
   title: string;
   detail: string;
-  figures: Figure[];
-  ahead?: "Pitu" | "nginx";
-  /** What the server that is ahead does better. */
-  lead: string;
-  /** How far apart they are, with nginx as the measure. */
+  figures: Figures;
+  /** Null when the rounds or the two servers do not agree, or when the difference is below 1%. */
+  ahead: string | null;
+  /** How many times as good the better one is, from the two figures that the page shows. */
+  factor: number;
   words: string;
 }
 
-const speedSituation = (title: string, answer: string, few: boolean): Situation => {
-  const found = speedCase("HTTP/2", answer, few);
-  const percent = Number(found.pituOfNginx[0]);
-  const winner = ahead(percent, "higher");
-  return {
-    title,
-    detail: `${answer}, ${found.connections} connections`,
-    figures: found.requests,
-    ahead: winner,
-    lead: "answers more",
-    words: !winner
-      ? "About the same"
-      : percent > 100
-        ? `${percent - 100}% more requests than nginx`
-        : `Pitu answers ${100 - percent}% fewer requests`,
-  };
-};
-export const ofNginx = (figures: Figure[]) => (value(of(figures, "Pitu")) / value(of(figures, "nginx"))) * 100;
-const memorySituation = (title: string, detail: string, figures: Figure[]): Situation => {
-  const percent = ofNginx(figures);
-  const winner = ahead(percent, "lower");
-  const apart = Math.round(Math.abs(percent - 100));
+/** More is better for requests, and less for time and memory. */
+function versus(title: string, detail: string, figures: Figures, judged: (string | null)[], more: boolean): Versus {
+  const ratio = value(figures.Pitu![0]) / value(figures.nginx![0]);
+  const factor = Math.max(ratio, 1 / ratio);
+  const shown = ratio > 1 === more ? "Pitu" : "nginx";
+  const percent = Math.round((more ? factor - 1 : 1 - 1 / factor) * 100);
   return {
     title,
     detail,
     figures,
-    ahead: winner,
-    lead: "uses less memory",
-    words: !winner
-      ? "About the same"
-      : percent >= 195
-        ? `Pitu uses ${(percent / 100).toFixed(1)} times as much`
-        : percent > 100
-          ? `Pitu uses ${apart}% more`
-          : `${apart}% less than nginx`,
+    ahead: percent > 0 && judged.every((who) => who === shown) ? shown : null,
+    factor,
+    words: !more ? `${percent}% less` : factor < 2 ? `${percent}% more` : `${factor.toFixed(1)} times as many`,
   };
+}
+const speed = (title: string, detail: string, cell: string, key: "requests" | "p99") => {
+  const [c, again] = [speedCase(cell), speedCase(cell, second.run)];
+  return versus(title, detail, each(c, key), [c[key].ahead, again[key].ahead], key === "requests");
 };
-
-const largest = memoryCase("busy-100");
-export const situations = {
-  speed: [
-    speedSituation("Small answers, few connections", "1 KB", true),
-    speedSituation("Small answers, many connections", "1 KB", false),
-    speedSituation("Large answers, few connections", "100 KB", true),
-    speedSituation("Large answers, many connections", "100 KB", false),
-  ],
-  memory: [
-    memorySituation("At rest", "one site, no connections", memoryCase("none").now),
-    memorySituation("Open connections, no requests", "1,000 connections", memoryCase("quiet-2").now),
-    memorySituation("Sending large answers", "100 KB each, 1,000 connections", largest.now),
-    memorySituation("One minute after the load", "all 1,000 connections are closed", largest.later!),
-  ],
-};
-
-const more = against.filter((c) => c.ahead === "Pitu").map((c) => c.percent - 100);
-const fewer = against.filter((c) => c.ahead === "nginx").map((c) => 100 - c.percent);
-const underLoad = memory.filter((m) => m.state === "busy").map((m) => ofNginx(m.now));
-const afterwards = memory.flatMap((m) => (m.later ? [100 - ofNginx(m.later)] : []));
-if (Math.min(...underLoad) <= 100 || Math.min(...afterwards) <= 0)
-  throw new Error("The summary of the memory does not fit the figures any more.");
-/** The figures of the summary, worked out from the run. */
-const few = speedCase("HTTP/2", "1 KB", true);
-export const summary = {
-  few: { connections: few.connections, streams: few.streams },
-  cases: speed.length,
-  ahead: more.length,
-  more: [Math.min(...more), Math.max(...more)],
-  fewer: fewer[0], // one case, checked above
-  underLoad: Math.max(...underLoad) / 100,
-  afterwards: Math.round(Math.min(...afterwards)),
-};
-
-export function reload(measure: string) {
-  const row = run.reload.find((r) => r.measure === measure);
-  if (!row) throw new Error(`No figures for: ${measure}`);
-  return row.figures;
+export const requests = (title: string, detail: string, cell: string) => speed(title, detail, cell, "requests");
+/** Against the nginx that keeps an upload in memory, the faster of its settings. */
+export function uploads(title: string, detail: string, cell: string) {
+  const memory = "nginx, in memory";
+  const [c, again] = [speedCase(cell), speedCase(cell, second.run)];
+  const { Pitu, [memory]: nginx } = each(c, "requests");
+  const judged = [c, again].map(({ requests: { ahead } }) => (ahead === memory ? "nginx" : ahead));
+  return versus(title, detail, { Pitu, nginx }, judged, true);
+}
+export const waiting = (title: string, detail: string, cell: string) => speed(title, detail, cell, "p99");
+export function memory(title: string, detail: string, name: string, later = false) {
+  const [c, again] = [memoryCase(name, later), memoryCase(name, later, second.run)];
+  return versus(title, detail, c.servers, [c.ahead, again.ahead], false);
 }

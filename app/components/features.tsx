@@ -1,83 +1,100 @@
-import type { ReactNode } from "react";
 import { Link } from "react-router";
 import project from "~/generated/project.json";
+import { Icon, type IconName } from "./icons";
 
 interface Feature {
-  /** The start of the sentence in docs/status.md that this stands for. */
-  status: string;
+  /** The start of each sentence in docs/status.md that this stands for. */
+  status: string[];
   title: string;
-  text: ReactNode;
+  icon: IconName;
+  text: string;
+  guide?: string;
 }
 
 const features: Feature[] = [
   {
-    status: "HTTPS with automatic certificates",
+    status: ["HTTPS with automatic certificates"],
     title: "Automatic HTTPS",
-    text: "Pitu orders certificates from Let’s Encrypt and renews them while connections stay open.",
+    icon: "lock",
+    text: "Certificates from Let’s Encrypt, renewed for you.",
   },
   {
-    status: "PHP sites through PHP-FPM, built in",
+    status: ["PHP sites through PHP-FPM, built in"],
     title: "PHP through PHP-FPM",
-    text: (
-      <>
-        A Laravel site needs no second web server. A slow upload holds no PHP process.{" "}
-        <Link to="/docs/guides/php">Read the guide</Link>
-      </>
-    ),
+    icon: "code",
+    text: "Built in. No second web server.",
+    guide: "/docs/guides/php",
   },
   {
-    status: "A server for HTTP/1.1 and HTTP/2 that sends each request to the right site",
+    status: ["A server for HTTP/1.1 and HTTP/2 that sends each request to the right site"],
     title: "Rust and Go apps",
-    text: "Visitors use HTTP/1.1 or HTTP/2. Pitu speaks HTTP/1.1 to the application, on a port of the same server.",
+    icon: "server",
+    text: "HTTP/1.1 and HTTP/2 for visitors.",
   },
   {
-    status: "WebSockets and event streams",
+    status: ["WebSockets and event streams"],
     title: "WebSockets",
-    text: (
-      <>
-        Live messages pass through as they come, in both directions, without a setting.{" "}
-        <Link to="/docs/guides/websockets">Read the guide</Link>
-      </>
-    ),
+    icon: "chat",
+    text: "They work without a setting.",
+    guide: "/docs/guides/websockets",
   },
   {
-    status: "Paths with a port and limits of their own",
+    status: ["Paths with a port and limits of their own"],
     title: "Rules for one path",
-    text: "A path can have its own port and limits. Pitu can also close a path to every visitor.",
+    icon: "branch",
+    text: "A port, limits or a block of its own.",
   },
   {
-    status: "Files from the public folder and uploads",
+    status: ["Files from the public folder and uploads"],
     title: "Files without the application",
-    text: "Pitu sends styles, scripts and uploads itself, also while the application is stopped.",
+    icon: "file",
+    text: "Styles, scripts and uploads.",
   },
   {
-    status: "Limits on size, time and connections, and requests that wait while an application restarts",
+    status: ["Gzip and zstd for files, PHP and application answers"],
+    title: "Compression",
+    icon: "compress",
+    text: "Gzip and zstd, on by default.",
+  },
+  {
+    status: ["Limits on size, time and connections, and requests that wait while an application restarts"],
     title: "Requests wait for a restart",
-    text: "Up to 1,000 requests of a site wait while its application restarts, for 10 seconds by default.",
+    icon: "clock",
+    text: "For 10 seconds by default.",
   },
   {
-    status: "Request checks that refuse malformed",
-    title: "Malformed requests stop here",
-    text: "Your application never sees a request with two lengths or two hosts. Fuzz tests run in CI.",
+    status: ["Request checks that refuse malformed", "Sensitive paths such as /.env"],
+    title: "Bad requests",
+    icon: "shield",
+    text: "Malformed ones and paths like /.env are refused.",
   },
   {
-    status: "Trusted proxies for each site",
+    status: ["Access rules by client address", "Rate limits by client address"],
+    title: "Access rules and rate limits",
+    icon: "sliders",
+    text: "For a site or for one path.",
+  },
+  {
+    status: ["Response headers for applications"],
+    title: "Response headers",
+    icon: "list",
+    text: "HSTS, and long caching for built files.",
+  },
+  {
+    status: ["Trusted proxies for each site"],
     title: "The visitor’s real address",
-    text: "Behind a CDN, Pitu believes only the proxies that a site names. One visitor has limits too.",
-  },
-  {
-    status: "Quiet connections that give their memory back",
-    title: "Small in memory",
-    text: "An HTTP/1.1 connection gives its buffers back after 250 ms without a request.",
+    icon: "person",
+    text: "Also behind a CDN that you name.",
   },
 ];
-// The section about the configuration says these.
+// The sections about the configuration and the speed say these.
 const elsewhere = [
   "A configuration check that names the line",
   "A check of the server before the first start, and a preview of a reload",
+  "Quiet connections that give their memory back",
 ];
 
-const known = [...elsewhere, ...features.map((feature) => feature.status)];
+const known = [...elsewhere, ...features.flatMap((feature) => feature.status)];
 for (const sentence of project.works)
   if (!known.some((start) => sentence.startsWith(start))) throw new Error("New in what works today: " + sentence);
 for (const start of known)
@@ -87,9 +104,12 @@ for (const start of known)
 export function Features() {
   return (
     <dl className="features">
-      {features.map(({ title, text }) => (
+      {features.map(({ title, icon, text, guide }) => (
         <div key={title}>
-          <dt>{title}</dt>
+          <dt>
+            <Icon name={icon} size={26} />
+            {guide ? <Link to={guide}>{title}</Link> : title}
+          </dt>
           <dd>{text}</dd>
         </div>
       ))}

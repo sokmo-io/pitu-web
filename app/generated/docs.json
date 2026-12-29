@@ -1,6 +1,6 @@
 {
-  "commit": "e01b36a60a9da6340c0322812bc5d12c9b7e8f4a",
-  "date": "2026-12-29",
+  "commit": "7418ce1c2c322cab89f90010c23f6212b393b07f",
+  "date": "2026-12-30",
   "groups": [
     {
       "title": "Get started",
@@ -138,8 +138,8 @@
           "plan": false,
           "kind": "plan",
           "progress": {
-            "done": 15,
-            "all": 54,
+            "done": 17,
+            "all": 56,
             "of": "items"
           },
           "file": "docs/roadmap.md",
@@ -283,6 +283,24 @@
           "state": "Draft",
           "file": "docs/rfcs/0010-editor-schema.md",
           "path": "/docs/rfcs/0010-editor-schema"
+        },
+        {
+          "title": "RFC 0011: Access logs",
+          "description": "One line for each request: what it says, what stays private, and what happens when the disk is full",
+          "plan": false,
+          "kind": "decision",
+          "state": "Draft",
+          "file": "docs/rfcs/0011-access-logs.md",
+          "path": "/docs/rfcs/0011-access-logs"
+        },
+        {
+          "title": "RFC 0012: Compressing answers",
+          "description": "Which answers leave as gzip or zstd, what changes in their headers, and how much memory that may take",
+          "plan": false,
+          "kind": "decision",
+          "state": "Draft",
+          "file": "docs/rfcs/0012-compression.md",
+          "path": "/docs/rfcs/0012-compression"
         },
         {
           "title": "Existing servers",

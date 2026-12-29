@@ -126,23 +126,17 @@
   gap: 1px;
 }
 .guide-list strong {
-  display: flex;
-  align-items: center;
-  gap: 10px;
   padding: 0 10px 7px;
   color: var(--ink);
-  font-size: 13.5px;
-  font-weight: 620;
-}
-.guide-list strong svg {
-  color: var(--quiet);
+  font-size: 14px;
+  font-weight: 600;
 }
 .guide-list a {
   display: flex;
   align-items: center;
   gap: 10px;
   min-height: 34px;
-  padding: 6px 10px 6px 37px;
+  padding: 6px 10px;
   border-radius: 8px;
   line-height: 1.35;
   color: var(--muted);
@@ -177,12 +171,11 @@
   transform: rotate(180deg);
 }
 .guide-list .guide-home {
-  padding-left: 10px;
   font-weight: 560;
 }
 .guide-list a[aria-current] {
-  background: var(--tint);
-  color: var(--accent);
+  background: var(--soft);
+  color: var(--ink);
   font-weight: 560;
 }
 .guide-list a:focus-visible,
@@ -224,11 +217,11 @@
   border-left: 1px solid transparent;
 }
 .toc a[aria-current] {
-  color: var(--accent);
+  color: var(--ink);
   font-weight: 560;
 }
 .docs-side .toc a[aria-current] {
-  border-left-color: var(--accent);
+  border-left-color: var(--ink);
 }
 .to-top {
   display: flex;
@@ -243,10 +236,11 @@
 
 /* A document */
 .docs-layout h1 {
-  font-size: clamp(30px, 3vw, 40px);
-  letter-spacing: -0.04em;
+  font-size: clamp(34px, 3.9vw, 54px);
+  letter-spacing: -0.045em;
   font-weight: 660;
-  line-height: 1.12;
+  line-height: 1.05;
+  text-wrap: balance;
 }
 .crumbs {
   display: flex;
@@ -256,29 +250,23 @@
   color: var(--quiet);
   font-size: 14px;
 }
-.crumbs a:last-child {
-  color: var(--accent);
-  font-weight: 540;
-}
 .page-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 20px;
-  padding-bottom: 24px;
+  align-items: center;
+  gap: 8px 22px;
+  margin-top: 24px;
+  padding-bottom: 20px;
   border-bottom: 1px solid var(--edge);
 }
 .page-actions > * {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  height: 34px;
-  padding-inline: 12px;
-  border-radius: 8px;
-  box-shadow: inset 0 0 0 1px var(--edge);
+  min-height: 34px;
   color: var(--muted);
-  font-size: 13.5px;
-  font-weight: 540;
+  font-size: 14px;
+  font-weight: 500;
 }
 .article-end {
   margin-top: 56px;
@@ -311,20 +299,16 @@
 .pager {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  margin-top: 8px;
+  border-block: 1px solid var(--edge);
 }
 .pager a {
   display: flex;
   align-items: center;
   gap: 14px;
-  min-height: 74px;
-  padding: 13px 16px;
-  border: 1px solid var(--edge);
-  border-radius: 12px;
-  background: var(--panel);
+  min-height: 84px;
+  padding-block: 16px;
   color: var(--quiet);
-  font-size: 13.5px;
+  font-size: 14px;
   line-height: 1.45;
 }
 .pager a > span {
@@ -335,8 +319,9 @@
   display: block;
   margin-top: 1px;
   color: var(--ink);
-  font-size: 15.5px;
+  font-size: 17px;
   font-weight: 600;
+  letter-spacing: -0.02em;
 }
 .pager a:last-child:not(.pager-previous) {
   text-align: right;
@@ -352,36 +337,31 @@
 .search-large {
   width: 100%;
   height: 54px;
-  margin: 24px 0 0;
+  margin: 28px 0 0;
   padding: 0 14px 0 18px;
   gap: 13px;
-  border-radius: 13px;
+  border-radius: 10px;
   font-size: 16px;
-}
-.search-large svg {
-  color: var(--accent);
 }
 .docs-often {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 4px 20px;
   margin-top: 14px;
-  font-size: 14px;
+  font-size: 15px;
 }
 .docs-often span {
-  margin-right: 4px;
   color: var(--quiet);
 }
 .docs-often a {
   display: inline-flex;
   align-items: center;
   min-height: 32px;
-  padding-inline: 12px;
-  border-radius: 99px;
-  box-shadow: inset 0 0 0 1px var(--edge);
-  color: var(--muted);
-  font-weight: 520;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 5px;
 }
 .docs-early {
   display: flex;
@@ -403,11 +383,11 @@
   text-underline-offset: 4px;
 }
 .docs-start h2 {
-  margin: 52px 0 18px;
-  font-size: 22px;
+  margin: clamp(56px, 6vw, 84px) 0 24px;
+  font-size: clamp(26px, 2.6vw, 34px);
   font-weight: 640;
-  letter-spacing: -0.03em;
-  line-height: 1.25;
+  letter-spacing: -0.04em;
+  line-height: 1.15;
 }
 .way-intro {
   margin: -8px 0 8px;
@@ -419,21 +399,22 @@
 .way {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 14px;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  background: var(--panel);
+  overflow: clip;
+}
+.way li + li {
+  border-left: 1px solid var(--edge);
 }
 .way a {
   display: flex;
   flex-direction: column;
   height: 100%;
-  border: 1px solid var(--edge);
-  border-radius: 14px;
-  background: var(--panel);
-  overflow: clip;
 }
 .way-picture {
   display: block;
-  padding: 10px 12px;
-  border-bottom: 1px solid var(--edge);
+  padding: 16px 18px 0;
 }
 .way-picture svg {
   display: block;
@@ -442,78 +423,67 @@
 }
 .way-text {
   display: grid;
-  padding: 14px 16px 17px;
+  padding: 14px 20px 22px;
   color: var(--muted);
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.5;
 }
 .way-text strong {
-  margin-block: 2px 3px;
+  margin-block: 2px 4px;
   color: var(--ink);
-  font-size: 16px;
-  font-weight: 620;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
 }
 .way-step {
-  color: var(--accent);
-  font-size: 13px;
-  font-weight: 580;
+  color: var(--quiet);
+  font-size: 14px;
 }
 .guide-cards {
-  columns: 2;
-  column-gap: 14px;
+  display: grid;
+  gap: 40px;
 }
 .guide-card {
-  break-inside: avoid;
-  margin-bottom: 14px;
-  padding: 6px;
-  border: 1px solid var(--edge);
-  border-radius: 14px;
-  background: var(--panel);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+  gap: 0 48px;
 }
 .docs .guide-card h3 {
   margin: 0;
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  padding: 10px 10px 8px;
-  font-size: 15.5px;
-  font-weight: 640;
-}
-.guide-card h3 span {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 9px;
-  background: var(--tint);
-  color: var(--accent);
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+  font-size: 18px;
+  font-weight: 600;
 }
 .guide-card a {
   position: relative;
   display: block;
-  padding: 10px 40px 11px 10px;
-  border-radius: 9px;
+  padding: 16px 40px 17px 0;
+  border-top: 1px solid var(--edge);
 }
 .guide-card a strong {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   gap: 0 10px;
-  font-size: 15px;
-  font-weight: 580;
+  font-size: 16.5px;
+  font-weight: 560;
   line-height: 1.45;
 }
 .guide-card a span {
   display: block;
   color: var(--muted);
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.5;
 }
 .guide-card a > svg {
   position: absolute;
   top: calc(50% - 8px);
-  right: 12px;
+  right: 0;
   color: var(--quiet);
+}
+.guide-card > div a:first-child {
+  border-top-color: var(--line);
 }
 .guide-card a strong .kind {
   width: auto;
@@ -524,37 +494,24 @@
 .guide-card a strong :is(.mark, small) {
   display: none;
 }
-/* How Pitu is made: there for who looks for it, and quieter than the guides. */
 .guide-card.quiet {
-  margin-block: 14px 0;
-}
-.guide-card.quiet > div {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0 8px;
+  margin-top: 40px;
 }
 .docs-more {
-  margin-top: 40px;
+  margin-top: 56px;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
+  gap: 0 48px;
+  border-top: 1px solid var(--line);
 }
 .docs-more a {
-  display: flex;
-  gap: 14px;
-  padding: 16px 18px;
-  border: 1px solid var(--edge);
-  border-radius: 14px;
-  font-size: 14px;
+  padding-block: 20px;
+  font-size: 15px;
   line-height: 1.5;
-}
-.docs-more a > svg {
-  margin-top: 2px;
-  color: var(--accent);
 }
 .docs-more strong {
   display: block;
-  font-size: 15px;
+  font-size: 16.5px;
   font-weight: 600;
 }
 .docs-more span span {
@@ -880,15 +837,14 @@
   .search-field:hover {
     box-shadow: inset 0 0 0 1px var(--quiet);
   }
-  :is(.page-actions > *, .docs-often a):hover {
-    background: var(--soft);
+  .page-actions > :not(.kind):hover {
     color: var(--ink);
   }
-  :is(.way a, .docs-more a, .pager a):hover {
-    border-color: color-mix(in srgb, var(--accent) 50%, transparent);
-  }
-  .guide-card a:hover {
+  .way a:hover {
     background: var(--soft);
+  }
+  :is(.guide-card, .docs-more, .pager) a:hover strong {
+    color: var(--accent);
   }
   .guide-card a:hover > svg {
     color: var(--accent);
@@ -898,6 +854,18 @@
 @media (max-width: 1240px) {
   .way {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .way li:nth-child(3) {
+    border-left: 0;
+  }
+  .way li:nth-child(n + 3) {
+    border-top: 1px solid var(--edge);
+  }
+  .guide-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .guide-card > div a:first-child {
+    border-top: 0;
   }
 }
 
@@ -1006,7 +974,7 @@
     padding-bottom: 20px;
   }
   .page-actions > * {
-    height: 38px;
+    min-height: 40px;
   }
   .callout {
     gap: 11px;
@@ -1015,32 +983,28 @@
   }
   .pager {
     grid-template-columns: minmax(0, 1fr);
-    gap: 10px;
   }
   .pager a:last-child:not(.pager-previous) {
     order: -1;
+    border-bottom: 1px solid var(--edge);
     text-align: left;
   }
   .search-large {
     height: 52px;
     margin-top: 18px;
   }
-  .docs-often {
-    gap: 8px;
-  }
   .docs-often span {
     width: 100%;
   }
   .docs-often a {
-    min-height: 38px;
-  }
-  .docs-start h2 {
-    margin: 38px 0 14px;
-    font-size: 20px;
+    min-height: 40px;
   }
   .way {
     grid-template-columns: minmax(0, 1fr);
-    gap: 10px;
+  }
+  .way li:nth-child(n + 2) {
+    border-top: 1px solid var(--edge);
+    border-left: 0;
   }
   .way a {
     flex-direction: row;
@@ -1055,15 +1019,6 @@
   .way-text {
     padding: 13px 14px;
   }
-  .guide-cards {
-    columns: auto;
-  }
-  .guide-card.quiet > div {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .guide-card a {
-    padding-block: 11px;
-  }
   .guide-card a span {
     display: -webkit-box;
     overflow: hidden;
@@ -1072,7 +1027,9 @@
   }
   .docs-more {
     grid-template-columns: minmax(0, 1fr);
-    gap: 10px;
+  }
+  .docs-more a + a {
+    border-top: 1px solid var(--edge);
   }
   /* The search takes the whole screen, so that the keyboard leaves room for the results. */
   .docs-search {

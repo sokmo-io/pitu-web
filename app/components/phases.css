@@ -1,162 +1,86 @@
-/* Roadmap */
+/* The phases of the roadmap: how much of each is done, its name and its goal. */
 .phases {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 22px;
 }
 .phase a {
   display: block;
   height: 100%;
-  padding-right: 22px;
   line-height: 1.45;
 }
 .phase-line {
-  position: relative;
   display: block;
-  height: 34px;
-  margin-right: -22px;
-}
-.phase-line::before,
-.phase-line i {
-  content: "";
-  position: absolute;
-  top: 15px;
-  left: 0;
   height: 4px;
-}
-.phase-line::before {
-  right: 0;
   background: var(--line);
 }
-.phase:last-child .phase-line::before {
-  right: 22px;
-  border-radius: 0 2px 2px 0;
-}
 .phase-line i {
-  left: 34px;
-  max-width: calc(100% - 34px);
+  display: block;
+  height: 100%;
   background: var(--brand);
-  border-radius: 0 2px 2px 0;
-}
-.phase-line b {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  font: 600 14px/1 var(--mono);
-  color: var(--quiet);
-  background: var(--raised);
-  box-shadow:
-    inset 0 0 0 1.5px var(--line),
-    0 0 0 6px var(--bg);
-}
-.phase.done b {
-  color: var(--on-action);
-  background: var(--action);
-}
-.phase.now b {
-  color: var(--accent);
-  background: color-mix(in srgb, var(--brand) 14%, var(--bg));
-  box-shadow:
-    inset 0 0 0 2px var(--accent),
-    0 0 0 6px var(--bg),
-    0 0 34px 4px color-mix(in srgb, var(--brand) 46%, transparent);
 }
 .phase-title {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 4px 9px;
-  margin-top: 18px;
+  display: block;
+  margin-top: 14px;
 }
 .phase-title strong {
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 600;
-  letter-spacing: -0.02em;
-  transition: color var(--quick) ease;
+  letter-spacing: -0.015em;
 }
 .phase-now {
-  padding: 2px 9px;
-  border-radius: 7px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--on-action);
-  background: var(--action);
+  margin-left: 8px;
+  font-size: 14px;
+  color: var(--accent);
 }
 .phase-goal,
 .phase-count {
-  text-wrap: balance;
   display: block;
-  font-size: 15px;
-  color: var(--muted);
+  font-size: 14px;
+  text-wrap: balance;
 }
 .phase-goal {
   margin-top: 4px;
+  color: var(--muted);
 }
 .phase-count {
-  margin-top: 10px;
-  font-size: 14px;
+  margin-top: 8px;
   color: var(--quiet);
-}
-.phase.now .phase-count {
-  color: var(--ink);
 }
 @media (hover: hover) and (pointer: fine) {
   .phase a:hover strong {
-    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    text-decoration-thickness: 1px;
   }
 }
 @media (max-width: 760px) {
-  /* The line of the roadmap goes down. */
   .phases {
     grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    border-bottom: 1px solid var(--edge);
   }
   .phase a {
     display: grid;
-    grid-template-columns: 34px minmax(0, 1fr);
-    column-gap: 16px;
-    padding: 0 0 14px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 2px 16px;
+    padding-block: 14px;
+    border-top: 1px solid var(--edge);
   }
-  .phase-line {
-    grid-row: 1 / 4;
-    height: calc(100% + 14px);
-    margin: 0;
-  }
-  .phase:last-child .phase-line {
-    height: 34px;
-  }
-  .phase-line::before {
-    inset: 0 auto 0 15px;
-    width: 4px;
-    height: 100%;
-  }
-  .phase-line i {
-    display: none;
-  }
-  .phase.done .phase-line::before {
-    background: var(--brand);
-  }
-  .phase-title {
-    margin-top: 4px;
-  }
-  .phase a {
-    grid-template-columns: 34px minmax(0, 1fr) auto;
-    min-height: 58px;
-  }
-  .phase-count {
-    grid-area: 1 / 3;
-    margin-top: 7px;
-  }
-  .phase-goal {
-    grid-column: 2 / -1;
-    margin-top: 2px;
-    font-size: 14px;
-  }
+  .phase-line,
   .phase-count span {
     display: none;
   }
-  .phase.later .phase-goal {
-    display: none;
+  .phase-title,
+  .phase-count {
+    margin-top: 0;
+  }
+  .phase-count {
+    grid-area: 1 / 2;
+    line-height: 23px;
+  }
+  .phase-goal {
+    grid-column: 1 / -1;
+    margin-top: 0;
   }
 }
