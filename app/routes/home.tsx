@@ -1,26 +1,21 @@
+import type { ReactNode } from "react";
 import { Link } from "react-router";
-import { useArrive } from "~/components/arrive";
 import { Code } from "~/components/code";
-import { Compared } from "~/components/compared";
-import { Flow } from "~/components/flow";
+import { Features } from "~/components/features";
 import { Footer } from "~/components/footer";
 import { Header } from "~/components/header";
-import { Github, Icon } from "~/components/icons";
-import { Mark } from "~/components/marks";
-import { Numbers } from "~/components/numbers";
-import { Overview } from "~/components/overview";
-import { Phases } from "~/components/phases";
-import { Routing } from "~/components/routing";
-import { Start } from "~/components/start";
-import { PlannedForLaravel, ReleaseSwitch } from "~/components/switch";
-import { Works, WorksIntro } from "~/components/works";
-import Example from "~/generated/example.md";
-import Mistake from "~/generated/start/mistake.md";
+import { Github } from "~/components/icons";
+import { Measured } from "~/components/measured";
+import { Roadmap } from "~/components/roadmap";
+import { answer, mistake, Pane, plan, Terminal } from "~/components/terminal";
+import { run } from "~/data/compare";
+import { longDate } from "~/docs/library";
 import project from "~/generated/project.json";
+import Build from "~/generated/start/build.md";
 import { organization, pageMeta, repo, site } from "~/seo";
+import File from "~/snippets/front/file.md";
 import "./home.css";
 import "./front.css";
-import "~/components/flow.css";
 
 const description =
   "Pitu is a web server and reverse proxy in Rust for the Laravel sites on a Sokmo server. It is in development and not ready for production.";
@@ -48,147 +43,111 @@ export function meta() {
   ]);
 }
 
-const help = [
-  ["Changelog", repo + "/blob/main/CHANGELOG.md"],
-  ["Issues", repo + "/issues"],
-  ["Contribute", repo + "/blob/main/CONTRIBUTING.md"],
-  ["Report a vulnerability", repo + "/security/advisories/new"],
-] as const;
+function Part({ id, title, text, children }: { id: string; title: string; text: ReactNode; children: ReactNode }) {
+  return (
+    <section id={id} className="wrap part">
+      <header>
+        <h2>{title}</h2>
+        <p>{text}</p>
+      </header>
+      {children}
+    </section>
+  );
+}
 
 export default function Home() {
-  useArrive();
   return (
     <>
       <Header />
       <main id="main" className="home front">
         <div className="wrap hero">
           <div className="hero-text">
-            <h1>
-              The web server for Laravel apps. <span>Built in Rust.</span>
-            </h1>
-            <div>
-              <p className="lede">
-                Pitu answers your visitors over HTTPS and sends each request to the right application on your server.
-              </p>
-              <p className="warning">
-                <Icon name="warning" size={18} />
-                Version {project.version}. Not for production yet.
-              </p>
-              <div className="actions">
-                <Link className="button primary" to="/docs/getting-started">
-                  Try it on your machine
-                </Link>
-                <a className="button" href={repo}>
-                  <Github /> GitHub
-                </a>
-              </div>
+            <h1>The web server for Laravel apps</h1>
+            <p className="lede">
+              Pitu gives your sites HTTPS, runs PHP through PHP-FPM and sends requests to your Rust and Go apps. It is open
+              source and written in Rust.
+            </p>
+            <div className="actions">
+              <Link className="button primary" to="/docs/getting-started">
+                Get started
+              </Link>
+              <a className="button" href={repo}>
+                <Github /> View on GitHub
+              </a>
             </div>
+            <p className="hero-status">Version {project.version} is for testing. Do not use it in production yet.</p>
           </div>
-          <Flow />
+          <div className="panes stacked">
+            <Pane name="pitu.toml">
+              <File components={{ pre: ({ children }: { children?: ReactNode }) => <pre tabIndex={0}>{children}</pre> }} />
+            </Pane>
+            <Pane name="Terminal">
+              <Terminal runs={answer} />
+            </Pane>
+          </div>
         </div>
 
-        <Numbers />
+        <Part
+          id="speed"
+          title="Measured against nginx"
+          text={
+            <>
+              The same application on the same small server, measured on {longDate(run.date)}. The{" "}
+              <Link to="/benchmarks">Benchmarks page</Link> has every result, with Apache, Caddy and the commands.
+            </>
+          }
+        >
+          <Measured />
+        </Part>
 
-        <section id="works" className="wrap block">
-          <header>
-            <h2>What works today</h2>
-            <WorksIntro />
-          </header>
-          <Works />
-        </section>
+        <Part
+          id="works"
+          title="What it does today"
+          text={
+            <>
+              Everything here is in version {project.version}. The <Link to="/docs/configuration">reference</Link> has
+              every setting.
+            </>
+          }
+        >
+          <Features />
+        </Part>
 
-        <section id="configuration" className="wrap block">
-          <header>
-            <h2>One short file for your sites</h2>
-            <p>Choose a request to see which lines decide about it.</p>
-          </header>
-          <Routing>
-            <Example components={{ pre: Code }} />
-          </Routing>
-          <div className="mistake arrive">
-            <Mistake />
-            <p>Pitu names the line and column of a mistake, and keeps the file that worked.</p>
+        <Part
+          id="configuration"
+          title="See a change before you make it"
+          text="Pitu compares the file in use with your next one. If a file has a mistake, a reload keeps the one that works, and open connections stay open."
+        >
+          <div className="panes">
+            <Pane name="What a reload would change">
+              <Terminal runs={plan} />
+            </Pane>
+            <Pane name="A mistake, with its line and column">
+              <Terminal runs={mistake} />
+            </Pane>
           </div>
-        </section>
+        </Part>
 
-        <section id="speed" className="wrap block">
-          <header>
-            <h2>Speed and memory against nginx</h2>
-            <p>
-              The same application on the same small server. The <Link to="/benchmarks">Benchmarks page</Link> has every
-              test, with Apache, Caddy and waiting times.
-            </p>
-          </header>
-          <Overview heading="h3" folded />
-        </section>
+        <Part
+          id="roadmap"
+          title="Roadmap"
+          text="Next comes a release switch with a health check, and HTTP/3 follows. There are no dates: a phase is done when its checks pass."
+        >
+          <Roadmap />
+        </Part>
 
-        <section id="switch" className="band">
-          <div className="wrap">
-            <header>
-              <h2>Next: a release switch</h2>
-              <div>
-                <p className="planned-note">
-                  <Mark state="planned" /> Planned for phase 1, <a href={repo + "/issues/15"}>issue 15</a>
-                </p>
-                <p>
-                  Pitu will check a new release before visitors see it. If a check fails, they stay on the old one or go
-                  back to it.
-                </p>
-              </div>
-            </header>
-            <ReleaseSwitch />
-            <PlannedForLaravel repo={repo} />
-          </div>
-        </section>
-
-        <section id="different" className="wrap block">
-          <header>
-            <h2>Compared with nginx and Caddy</h2>
-            <p className="legend">
-              {(
-                [
-                  ["yes", "Yes"],
-                  ["partly", "In part"],
-                  ["no", "No"],
-                  ["planned", "Planned"],
-                ] as const
-              ).map(([state, text]) => (
-                <span key={state}>
-                  <Mark state={state} /> {text}
-                </span>
-              ))}
-            </p>
-          </header>
-          <Compared />
-        </section>
-
-        <section id="roadmap" className="wrap block">
-          <header>
-            <h2>Roadmap</h2>
-            <p>There are no dates. A phase is done when its checks pass.</p>
-          </header>
-          <Phases />
-        </section>
-
-        <section id="try" className="wrap block">
-          <header>
-            <h2>Try it on your machine</h2>
-            <p>
-              The <Link to="/docs/getting-started">guide</Link> goes on with HTTPS and a reload.
-            </p>
-          </header>
-          <Start />
-          <ul className="help" id="help">
-            {help.map(([title, href]) => (
-              <li key={title}>
-                <a href={href}>
-                  <strong>{title}</strong>
-                  <Icon name="external" size={16} />
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
+        <Part
+          id="try"
+          title="Try it on your machine"
+          text={
+            <>
+              You need Rust 1.85 or newer, on Linux or macOS. The <Link to="/docs/getting-started">guide</Link> goes on
+              with a first site, HTTPS and a reload.
+            </>
+          }
+        >
+          <Build components={{ pre: Code }} />
+        </Part>
       </main>
       <Footer />
     </>

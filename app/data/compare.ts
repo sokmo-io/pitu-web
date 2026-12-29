@@ -192,7 +192,8 @@ export const against = speed
   })
   .sort((a, b) => a.percent - b.percent);
 
-function ahead(percent: number, better: "higher" | "lower") {
+/** Who does better when Pitu reaches this many percent of nginx, or undefined when they are level. */
+export function ahead(percent: number, better: "higher" | "lower") {
   if (Math.abs(percent - 100) < level) return undefined;
   return percent > 100 === (better === "higher") ? ("Pitu" as const) : ("nginx" as const);
 }
@@ -226,7 +227,7 @@ const speedSituation = (title: string, answer: string, few: boolean): Situation 
         : `Pitu answers ${100 - percent}% fewer requests`,
   };
 };
-const ofNginx = (figures: Figure[]) => (value(of(figures, "Pitu")) / value(of(figures, "nginx"))) * 100;
+export const ofNginx = (figures: Figure[]) => (value(of(figures, "Pitu")) / value(of(figures, "nginx"))) * 100;
 const memorySituation = (title: string, detail: string, figures: Figure[]): Situation => {
   const percent = ofNginx(figures);
   const winner = ahead(percent, "lower");
