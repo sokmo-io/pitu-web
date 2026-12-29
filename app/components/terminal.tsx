@@ -40,6 +40,31 @@ export function Pane({ name, children }: { name: string; children: ReactNode }) 
   );
 }
 
+/** The colours are ours, Pitu prints none. What was added or worked, what changes, where a mistake is, and the values. */
+const colours: [string, RegExp][] = [
+  ["good", /^(?:Added|HTTP\/2 200)/],
+  ["changes", /\bchange[sd]\b/],
+  ["mistake", /^[\w.-]+:\d+:\d+/],
+  ["value", /[\w-]+(?:\.[a-z]\w*)+|(?<![\w-])\d+\b/],
+];
+const anyColour = new RegExp(colours.map(([, { source }]) => `(${source})`).join("|"), "gm");
+
+function coloured(output: string): ReactNode[] {
+  const parts: ReactNode[] = [];
+  let end = 0;
+  for (const match of output.matchAll(anyColour)) {
+    const [name] = colours[match.slice(1).findIndex((group) => group !== undefined)];
+    parts.push(
+      output.slice(end, match.index),
+      <span key={match.index} className={name}>
+        {match[0]}
+      </span>,
+    );
+    end = match.index + match[0].length;
+  }
+  return [...parts, output.slice(end)];
+}
+
 export function Terminal({ runs }: { runs: Run[] }) {
   return (
     <pre tabIndex={0}>
@@ -47,7 +72,9 @@ export function Terminal({ runs }: { runs: Run[] }) {
         <code key={command}>
           <span className="prompt">$ </span>
           <b>{command}</b>
-          {"\n" + output + "\n"}
+          {"\n"}
+          {coloured(output)}
+          {"\n"}
         </code>
       ))}
     </pre>

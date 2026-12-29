@@ -78,6 +78,18 @@
   color: var(--quiet);
   user-select: none;
 }
+.pane .good {
+  color: var(--accent);
+}
+.pane .changes {
+  color: var(--warn);
+}
+.pane .mistake {
+  color: var(--bad);
+}
+.pane .value {
+  color: var(--ink);
+}
 
 .part {
   padding-top: clamp(80px, 10vw, 148px);

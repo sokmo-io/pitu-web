@@ -37,6 +37,7 @@
   --action: #42d6bb;
   --on-action: #05251e;
   --warn: #eebb70;
+  --bad: #ff9188;
   --shadow: 0 16px 40px #0003;
   /* Surfaces: light from above, an edge, and a shadow. */
   --card: linear-gradient(180deg, #1a2026, #12161b);
@@ -80,6 +81,7 @@
     --accent: #006d60;
     --on-action: white;
     --warn: #96540b;
+    --bad: #b3261e;
     --shadow: 0 16px 40px #1726350d;
     --card: linear-gradient(180deg, #ffffff, #fbfcfd);
     --lift: 0 0 0 1px #15223721, 0 1px 2px #15223714, 0 14px 28px -16px #15223740;
