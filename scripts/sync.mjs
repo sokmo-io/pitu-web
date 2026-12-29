@@ -136,28 +136,11 @@ json("project.json", {
     pitu: r[column("Pitu")],
   })),
 });
-// The drawing beside it on the home page lights these lines by number (home.css). `id` is optional, so it stays out.
-const example = must(section(text("docs/configuration.md"), "## Sites").match(/^```toml\n(\[\[sites\]\][\s\S]*?)```$/m), "the example")[0].replace(/^id = .*\n/m, "");
-const heads = [2, 3, 4, 5, 8, 9].map((n) => example.split("\n")[n].split(" ")[0]).join(" ");
-must(heads === "host aliases redirect_from port host port" || null, "the lines of the example that the home page lights");
-write(join(out, "example.md"), example + "\n");
 
-// The commands under "Try it" on the front page are those of the guide.
-const guide = text("docs/getting-started.md");
-const step = (heading, language) =>
-  must(section(guide, heading).match(new RegExp("^```" + language + "\\n([\\s\\S]*?)```$", "m")), `the block of "${heading}"`)[1].trimEnd();
-const blocks = {
-  build: step("## 1. Build it", "sh"),
-  app: step("## 2. Start an application", "sh"),
-  site: step("## 3. Describe the site", "toml"),
-  serve: must(step("## 4. Serve it", "console").match(/^\$ (.+)$/m), "the command that serves")[1],
-  ask: must(section(guide, "## 4. Serve it").match(/^\| `(curl [^`]+)`/m), "the first request")[1],
-};
-// As Markdown, so the build colours them like the documents.
-const block = (name, language, code) => write(join(out, `start/${name}.md`), "```" + language + "\n" + code + "\n```\n");
-for (const [name, code] of Object.entries(blocks)) block(name, name === "site" ? "toml" : "sh", code);
-// The mistake that the front page shows below the file.
-block("mistake", "text", step("## 5. Change it while it runs", "text").split("\n")[0]);
+// The commands under "Try it" on the front page are those of the guide. As Markdown, so the build colours them
+// like the documents.
+const build = section(text("docs/getting-started.md"), "## 1. Build it").match(/^```sh\n[\s\S]*?^```$/m);
+write(join(out, "start/build.md"), must(build, "the commands that build Pitu")[0] + "\n");
 
 // The logo and the banner.
 for (const [from, to] of [

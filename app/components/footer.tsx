@@ -9,7 +9,6 @@ const columns = [
     links: [
       ["Features", "/#works"],
       ["Benchmarks", "/benchmarks"],
-      ["Release switch", "/#switch"],
       ["Roadmap", "/#roadmap"],
     ],
   },
