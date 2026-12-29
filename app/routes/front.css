@@ -271,3 +271,111 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* The way of a request, from left to right. On a phone from top to bottom. */
+.way {
+  display: grid;
+  grid-template-columns: auto 200px minmax(0, 1fr);
+  align-items: stretch;
+}
+.way-visitors {
+  display: grid;
+  align-content: center;
+  padding-right: 96px;
+  background: linear-gradient(var(--line), var(--line)) right center / 80px 1px no-repeat;
+}
+.way strong {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+.way small,
+.way-visitors span {
+  font-size: 15px;
+  color: var(--quiet);
+}
+.way-pitu {
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+}
+.way li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 240px;
+  align-items: center;
+  min-height: 104px;
+}
+.way-line {
+  position: relative;
+  padding: 0 24px 34px;
+  font-size: 15px;
+  color: var(--muted);
+}
+.way-line::before {
+  content: "";
+  position: absolute;
+  inset: 50% 24px auto 0;
+  border-top: 1px solid var(--line);
+}
+.way-end {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  color: var(--muted);
+}
+.way-end > span {
+  display: grid;
+}
+.way-end svg {
+  flex: none;
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+@media (max-width: 860px) {
+  .way {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .way-visitors {
+    padding: 0 0 40px;
+    background: linear-gradient(var(--line), var(--line)) 32px bottom / 1px 28px no-repeat;
+  }
+  .way-pitu {
+    padding-block: 20px;
+  }
+  .way ul {
+    margin-left: 32px;
+  }
+  .way li {
+    position: relative;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    padding: 22px 0 0 32px;
+    min-height: 0;
+    border-left: 1px solid var(--line);
+  }
+  .way li:last-child {
+    border-left-color: transparent;
+  }
+  .way li:last-child::after {
+    content: "";
+    position: absolute;
+    inset: 0 auto auto -1px;
+    height: 75px;
+    border-left: 1px solid var(--line);
+  }
+  .way-line {
+    padding: 0;
+  }
+  .way-line::before {
+    inset: 53px auto auto -32px;
+    width: 20px;
+  }
+}

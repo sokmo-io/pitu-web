@@ -28,7 +28,7 @@ const features: Feature[] = [
   {
     status: "A server for HTTP/1.1 and HTTP/2 that sends each request to the right site",
     title: "Rust and Go apps",
-    text: "Pitu takes HTTP/1.1 and HTTP/2 from visitors, and sends each host name to the port of its application.",
+    text: "Visitors use HTTP/1.1 or HTTP/2. Pitu speaks HTTP/1.1 to the application, on a port of the same server.",
   },
   {
     status: "WebSockets and event streams",
