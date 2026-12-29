@@ -13,6 +13,7 @@ import { longDate } from "~/docs/library";
 import project from "~/generated/project.json";
 import Build from "~/generated/start/build.md";
 import { organization, pageMeta, repo, site } from "~/seo";
+import { Way } from "~/components/way";
 import File from "~/snippets/front/file.md";
 import "./home.css";
 import "./front.css";
@@ -86,6 +87,14 @@ export default function Home() {
             </Pane>
           </div>
         </div>
+
+        <Part
+          id="way"
+          title="One server in front of every site"
+          text="Each host name has its own application. PHP, Rust and Go sites run side by side on the same machine."
+        >
+          <Way />
+        </Part>
 
         <Part
           id="speed"

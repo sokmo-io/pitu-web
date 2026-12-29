@@ -39,3 +39,8 @@ To try the second point: `KEEP_FROM=http://127.0.0.1:8851 npm run build`, with a
 ## Licence
 
 [MIT](LICENSE).
+
+The marks of PHP, Rust and Go on the front page are the versions of [Simple Icons](https://simpleicons.org/), each in one
+colour. The [Rust logo](https://www.rust-lang.org/policies/media-guide) and the
+[PHP logo](https://www.php.net/download-logos.php) are used under
+[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Each mark belongs to its owner.
