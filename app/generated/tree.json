@@ -564,6 +564,7 @@
   "crates/pitu/tests/certificates.rs",
   "crates/pitu/tests/certs.rs",
   "crates/pitu/tests/cli.rs",
+  "crates/pitu/tests/cli/server_json.rs",
   "crates/pitu/tests/editor.rs",
   "crates/pitu/tests/editor/keys.rs",
   "crates/pitu/tests/hostile.rs",
