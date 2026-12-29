@@ -31,6 +31,21 @@ const features: Feature[] = [
     text: "Pitu takes HTTP/1.1 and HTTP/2 from visitors, and sends each host name to the port of its application.",
   },
   {
+    status: "WebSockets and event streams",
+    title: "WebSockets",
+    text: (
+      <>
+        Live messages pass through as they come, in both directions, without a setting.{" "}
+        <Link to="/docs/guides/websockets">Read the guide</Link>
+      </>
+    ),
+  },
+  {
+    status: "Paths with a port and limits of their own",
+    title: "Rules for one path",
+    text: "A path can have its own port and limits. Pitu can also close a path to every visitor.",
+  },
+  {
     status: "Files from the public folder and uploads",
     title: "Files without the application",
     text: "Pitu sends styles, scripts and uploads itself, also while the application is stopped.",
@@ -56,8 +71,11 @@ const features: Feature[] = [
     text: "An HTTP/1.1 connection gives its buffers back after 250 ms without a request.",
   },
 ];
-// The section about the configuration says this one.
-const elsewhere = ["A configuration check that names the line"];
+// The section about the configuration says these.
+const elsewhere = [
+  "A configuration check that names the line",
+  "A check of the server before the first start, and a preview of a reload",
+];
 
 const known = [...elsewhere, ...features.map((feature) => feature.status)];
 for (const sentence of project.works)
