@@ -1,4 +1,4 @@
-/* The front page: type, hairlines and real output. No card, no picture beside a sentence, nothing that moves. */
+/* The front page: type, hairlines and real output. No card and no picture beside a sentence. */
 .front .hero {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -23,6 +23,43 @@
   margin-top: 16px;
   font-size: 15px;
   color: var(--quiet);
+}
+
+/* The entrance of the first screen, as on sokmo.io: the words, then the file, then its answer. It ends within a
+   second, plays once, and nothing below the first screen moves. */
+html:not([data-entered]) .front .hero {
+  :where(.hero-text > *, .panes, .pane + .pane) {
+    animation: rise 640ms var(--ease) backwards;
+  }
+  .lede {
+    animation-delay: 60ms;
+  }
+  .actions {
+    animation-delay: 120ms;
+  }
+  .hero-status {
+    animation-delay: 180ms;
+  }
+  .panes {
+    animation-delay: 160ms;
+    animation-duration: 740ms;
+  }
+  .pane + .pane {
+    animation-name: appear;
+    animation-delay: 420ms;
+    animation-duration: 400ms;
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
 }
 
 /* A file and a terminal in one frame, with one line between them. */

@@ -22,7 +22,9 @@ export function Closed({
         {count && <span>{count}</span>}
         <Icon name="chevron" size={18} />
       </summary>
-      <div>{children}</div>
+      <div className="closed-body">
+        <div>{children}</div>
+      </div>
     </details>
   );
 }

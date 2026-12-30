@@ -1,123 +1,97 @@
-/* Pitu beside nginx: one bar for each test, from the middle towards the better one. */
-.home .versus {
-  width: 100%;
-  border-collapse: collapse;
-  table-layout: fixed;
-  font-size: 16px;
+/* Pitu beside nginx: two bars for each test, from the same start. */
+.versus {
+  display: grid;
+  gap: clamp(44px, 5vw, 64px);
 }
-.home .versus :is(th, td) {
+.versus :is(ul, dl, dd) {
+  margin: 0;
   padding: 0;
-  border: 0;
-  text-align: left;
-  vertical-align: middle;
+  list-style: none;
 }
-.versus th:first-child {
-  width: 27%;
+.home .versus p {
+  margin: 0;
+  line-height: 1.4;
 }
-.versus thead th:nth-child(2),
-.versus thead th:last-child {
-  width: 92px;
-}
-.home .versus thead th {
-  padding-bottom: 6px;
+.versus small {
   font-size: 15px;
-  font-weight: 600;
-  color: var(--ink);
-}
-.home .versus :is(thead th:nth-child(2), td:nth-child(2)) {
-  text-align: right;
-}
-.home .versus .versus-sides {
-  font-weight: 400;
   color: var(--quiet);
 }
-.versus-sides span {
-  display: inline-block;
-  width: 50%;
-  padding-inline: 14px;
+.home .versus .versus-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 10px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
 }
-.versus-sides span:nth-child(2) {
-  text-align: right;
-}
-.home .versus .versus-group th {
-  padding: 30px 0 8px;
+.versus-group strong {
   font-size: 20px;
   font-weight: 600;
   letter-spacing: -0.02em;
   color: var(--ink);
 }
-.home .versus tbody th {
-  font-weight: 500;
+.versus-group span {
+  margin-left: auto;
+  font-size: 15px;
   color: var(--ink);
 }
-.versus small {
+.versus li {
+  display: grid;
+  grid-template-columns: 27% minmax(0, 1fr) 190px;
+  gap: 0 32px;
+  align-items: center;
+  padding-block: 18px;
+}
+.versus-test strong {
   display: block;
-  font-size: 14px;
-  font-weight: 400;
-  letter-spacing: 0;
-  color: var(--quiet);
-}
-.versus-group small {
-  display: inline;
-  margin-left: 8px;
-}
-.versus tbody tr:not(.versus-group) {
-  height: 58px;
-}
-.versus .figure {
-  margin: 0;
-  font-size: 16px;
-  font-variant-numeric: tabular-nums;
-  color: var(--quiet);
-}
-.versus .figure.lead {
-  font-weight: 600;
+  font-weight: 550;
   color: var(--ink);
 }
-.versus-way {
-  position: relative;
-  height: 58px;
-  background: linear-gradient(var(--line), var(--line)) center / 1px 100% no-repeat;
+.versus dl {
+  display: grid;
+  gap: 4px;
 }
 .versus-bar {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  align-items: center;
+  font-size: 16px;
+  line-height: 24px;
+}
+.versus-bar dt {
+  font-weight: 400;
+  color: var(--muted);
+}
+.home .versus dd {
   display: flex;
   align-items: center;
   gap: 10px;
-  width: 50%;
-  height: 100%;
-  padding-inline: 1px 14px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
 }
-.versus-bar.right {
-  margin-left: 50%;
-}
-.versus-bar.left {
-  flex-direction: row-reverse;
-  padding-inline: 14px 1px;
+.home .versus dd.lead {
+  font-weight: 600;
+  color: var(--ink);
 }
 .versus-bar i {
   flex: none;
-  /* The words beside the longest bar keep their place, and every bar has the same scale. */
-  width: calc((100% - var(--words)) * var(--along));
-  height: 26px;
+  /* The figure beside the longest bar keeps its place, so both bars have the same scale. */
+  width: calc((100% - 76px) * var(--share));
+  min-width: 2px;
+  height: 18px;
   border-radius: 0 4px 4px 0;
-  background: var(--brand);
-}
-.versus-bar.left i {
-  border-radius: 4px 0 0 4px;
   background: var(--quiet);
 }
-.versus-bar b {
+.versus-bar.own i {
+  background: var(--brand);
+}
+.home .versus-result {
   font-weight: 600;
-  white-space: nowrap;
+  text-align: right;
   color: var(--ink);
 }
-.versus-even {
-  display: block;
-  width: fit-content;
-  margin: auto;
-  padding-inline: 10px;
-  background: var(--bg);
-  font-size: 15px;
+.home .versus-result.even {
+  font-weight: 400;
   color: var(--quiet);
 }
 @media (forced-colors: active) {
@@ -126,70 +100,20 @@
   }
 }
 @media (max-width: 1000px) {
-  /* The name, then the two figures with the words beside the better one, then the bar over the whole width. */
-  .versus,
-  .versus :is(thead, tbody) {
-    display: block;
+  /* The name beside the result, then the bars over the whole width. */
+  .versus li {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 10px 16px;
+    align-items: start;
+    padding-block: 16px;
   }
-  .versus tr {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    align-items: baseline;
+  .versus dl {
+    grid-area: 2 / 1 / auto / -1;
   }
-  .home .versus :is(thead, tbody) :is(th, td):nth-child(n) {
-    width: auto;
-  }
-  .versus tbody tr:not(.versus-group) {
-    height: auto;
-    padding-block: 12px;
-  }
-  .versus tr > :first-child {
-    grid-column: 1 / -1;
-  }
-  .versus tr > :nth-child(3) {
-    grid-area: 3 / 1 / auto / -1;
-  }
-  .versus tbody th small {
-    display: inline;
-    margin-left: 6px;
-  }
-  .home .versus tr:not(.versus-group) > :nth-child(2) {
-    text-align: left;
-  }
-  .home .versus tr:not(.versus-group) > :last-child {
-    text-align: right;
-  }
-  .home .versus thead th {
-    font-size: 15px;
-  }
-  .home .versus tbody td {
-    line-height: 28px;
-  }
-  .versus-way {
-    display: grid;
-    height: 22px;
-  }
-  .versus-bar {
-    position: relative;
-    padding-inline: 1px 0;
-  }
-  .versus-bar.left {
-    padding-inline: 0 1px;
-  }
-  .versus-bar i {
-    width: calc(100% * var(--along));
-    height: 18px;
-  }
-  .versus-bar b {
-    position: absolute;
-    bottom: 100%;
-    right: 72px;
-    font-size: 15px;
-    line-height: 28px;
-  }
-  .versus-bar.left b {
-    right: auto;
-    left: 72px;
+}
+@media (max-width: 640px) {
+  .versus-group span {
+    flex-basis: 100%;
   }
 }
 

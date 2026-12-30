@@ -1,11 +1,12 @@
 import { memory, requests, uploads, waiting } from "~/data/compare";
-import { VersusChart } from "./versus";
+import { VersusChart, type Group } from "./versus";
 
 /** The same tests on the front page and on the Benchmarks page, so nothing is chosen for one of them. */
-const groups = [
+const groups: Group[] = [
   {
     title: "Speed",
     unit: "requests a second",
+    better: "Longer",
     rows: [
       requests("Small answers", "1 KB, 64 requests at once", "h2:1:8:8"),
       requests("Small answers", "1 KB, 1,000 at once", "h2:1:1000:1"),
@@ -17,6 +18,7 @@ const groups = [
   {
     title: "Waiting time",
     unit: "ms, for 99 of 100 requests",
+    better: "Shorter",
     rows: [
       waiting("Steady load", "1 KB, 1,000 requests a second", "h2:1:1000:1:1000"),
       waiting("Full load, small answers", "1 KB, 1,000 at once", "h2:1:1000:1"),
@@ -26,6 +28,7 @@ const groups = [
   {
     title: "Memory",
     unit: "MiB",
+    better: "Shorter",
     rows: [
       memory("At rest", "no connection", "sites:1"),
       memory("Open connections", "1,000, no requests", "idle:h2:1000"),

@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { Link } from "react-router";
 import { Code } from "~/components/code";
 import { Features } from "~/components/features";
@@ -55,6 +55,13 @@ function Part({ id, title, text, children }: { id: string; title: string; text?:
 }
 
 export default function Home() {
+  // The entrance plays once. Somebody who comes back from another page of the website has seen it.
+  useEffect(
+    () => () => {
+      document.documentElement.dataset.entered = "";
+    },
+    [],
+  );
   return (
     <>
       <Header />

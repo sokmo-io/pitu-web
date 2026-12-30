@@ -65,7 +65,7 @@ export default function Benchmarks() {
           <Overview />
           <p className="overview-note">
             Measured on {longDate(date)} with HTTP/2 on {system()}. A server is better only when it wins every round on{" "}
-            <a href="#servers">both test servers</a>. The scale is logarithmic.
+            <a href="#servers">both test servers</a>. Each test has its own scale.
           </p>
         </div>
 

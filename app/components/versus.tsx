@@ -2,66 +2,57 @@ import type { CSSProperties } from "react";
 import { reloadCase, value, type Server, type Versus } from "~/data/compare";
 import "./versus.css";
 
-/** How far a bar goes. Even steps for even factors: twice as good is as far from the middle on both sides. */
-const along = (factor: number, longest: number) => (Math.log(factor) / Math.log(longest)).toFixed(3);
+const pair = ["Pitu", "nginx"] as const;
 
-/** Who is better and by how much. The bar leaves the middle towards the better server, so it needs no colour. */
-function Bar({ ahead, factor, words, longest }: Versus & { longest: number }) {
-  if (!ahead) return <span className="versus-even">No clear difference</span>;
+/** Two bars from the same start, so the longer one is the larger figure. The words say who is better. */
+function Test({ title, detail, figures, ahead, words }: Versus) {
+  const longest = Math.max(...pair.map((name) => value(figures[name]![0])));
   return (
-    <span className={ahead === "Pitu" ? "versus-bar right" : "versus-bar left"}>
-      <span className="sr-only">{ahead} is better: </span>
-      <i style={{ "--along": along(factor, longest) } as CSSProperties} />
-      <b>{words}</b>
-    </span>
+    <li>
+      <p className="versus-test">
+        <strong>{title}</strong> <small>{detail}</small>
+      </p>
+      <dl>
+        {pair.map((name) => (
+          <div key={name} className={name === "Pitu" ? "versus-bar own" : "versus-bar"}>
+            <dt>{name}</dt>
+            <dd className={ahead === name ? "lead" : undefined}>
+              <i style={{ "--share": (value(figures[name]![0]) / longest).toFixed(3) } as CSSProperties} />
+              {figures[name]![0]}
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <p className={ahead ? "versus-result" : "versus-result even"}>{ahead ? `${ahead} ${words}` : "No clear difference"}</p>
+    </li>
   );
 }
 
-export function VersusChart({ label, groups }: { label: string; groups: { title: string; unit: string; rows: Versus[] }[] }) {
-  const won = groups.flatMap(({ rows }) => rows).filter(({ ahead }) => ahead);
-  const longest = Math.max(4, ...won.map(({ factor }) => factor));
-  const words = Math.max(...won.map((row) => row.words.length));
+export interface Group {
+  title: string;
+  unit: string;
+  /** Which bar is the better one. */
+  better: "Longer" | "Shorter";
+  rows: Versus[];
+}
+
+export function VersusChart({ label, groups }: { label: string; groups: Group[] }) {
   return (
-    <table className="versus" style={{ "--words": `${words * 9 + 26}px` } as CSSProperties}>
-      <caption className="sr-only">{label}</caption>
-      <thead>
-        <tr>
-          <th scope="col">
-            <span className="sr-only">Test</span>
-          </th>
-          <th scope="col">nginx</th>
-          <th scope="col" className="versus-sides">
-            <span className="sr-only">Difference</span>
-            <span aria-hidden="true">nginx is better</span>
-            <span aria-hidden="true">Pitu is better</span>
-          </th>
-          <th scope="col">Pitu</th>
-        </tr>
-      </thead>
-      {groups.map(({ title, unit, rows }) => (
-        <tbody key={title}>
-          <tr className="versus-group">
-            <th scope="rowgroup" colSpan={4}>
-              {title}
-              <span className="sr-only">, </span> <small>{unit}</small>
-            </th>
-          </tr>
-          {rows.map((row) => (
-            <tr key={row.title + row.detail}>
-              <th scope="row">
-                {row.title}
-                <span className="sr-only">, </span> <small>{row.detail}</small>
-              </th>
-              <td className={row.ahead === "nginx" ? "figure lead" : "figure"}>{row.figures.nginx![0]}</td>
-              <td className="versus-way">
-                <Bar {...row} longest={longest} />
-              </td>
-              <td className={row.ahead === "Pitu" ? "figure lead" : "figure"}>{row.figures.Pitu![0]}</td>
-            </tr>
-          ))}
-        </tbody>
+    <div className="versus" role="group" aria-label={label}>
+      {groups.map(({ title, unit, better, rows }) => (
+        <section key={title} aria-label={title}>
+          <p className="versus-group">
+            <strong>{title}</strong> <small>{unit}</small>
+            <span>{better} is better</span>
+          </p>
+          <ul>
+            {rows.map((row) => (
+              <Test key={row.title + row.detail} {...row} />
+            ))}
+          </ul>
+        </section>
       ))}
-    </table>
+    </div>
   );
 }
 
