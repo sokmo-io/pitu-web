@@ -1,5 +1,5 @@
 {
-  "commit": "6d0ecbb5a805fdd580f0a3e9e86fdcf6d68fd711",
+  "commit": "f8c412dbbab53b28b64eb734b9fb5aebaead003b",
   "date": "2026-12-30",
   "groups": [
     {
@@ -301,6 +301,15 @@
           "state": "Draft",
           "file": "docs/rfcs/0012-compression.md",
           "path": "/docs/rfcs/0012-compression"
+        },
+        {
+          "title": "RFC 0013: Metrics",
+          "description": "What Pitu hands to the connection, how answers end and what the agent can read over a private Unix socket",
+          "plan": false,
+          "kind": "decision",
+          "state": "Draft",
+          "file": "docs/rfcs/0013-metrics.md",
+          "path": "/docs/rfcs/0013-metrics"
         },
         {
           "title": "Existing servers",
