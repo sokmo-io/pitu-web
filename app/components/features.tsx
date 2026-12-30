@@ -57,10 +57,13 @@ const features: Feature[] = [
     text: "Gzip and zstd, on by default.",
   },
   {
-    status: ["Limits on size, time and connections, and requests that wait while an application restarts"],
-    title: "Requests wait for a restart",
+    status: [
+      "Limits on size, time and connections, and requests that wait while an application restarts",
+      "Maintenance pages with 503",
+    ],
+    title: "Restarts and maintenance",
     icon: "clock",
-    text: "For 10 seconds by default.",
+    text: "Requests wait for a restart. A closed site shows your page.",
   },
   {
     status: ["Request checks that refuse malformed", "Sensitive paths such as /.env"],

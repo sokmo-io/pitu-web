@@ -50,6 +50,7 @@ port = 8002
 | `sensitive_paths` | No | `true` | Answer 404 for [sensitive paths](#sensitive-paths) |
 | `access` | No | | [Client addresses](#access-rules) to allow or deny on this site |
 | `rate` | No | None | [Requests allowed per client](#rate-limits) |
+| `maintenance` | No | Off | [Show a maintenance page](#maintenance-mode) even when the application is stopped |
 | `paths` | No | `[]` | [Paths](#path-rules) to block or give their own port, limits, access rules or rate |
 | `trusted_proxies` | No | Nobody | Who may state the address of a visitor. See [trusted proxies](#trusted-proxies) |
 
@@ -105,7 +106,7 @@ block = true
 - A prefix covers whole segments. The first rule blocks `/internal` and `/internal/reports`, but leaves `/internally` alone. A longer rule cannot undo a block. The prefix `/` covers every path, but not `OPTIONS *`, which has none.
 - An exact rule covers one path. The second rule blocks `/preview` and `/preview/`, and leaves `/preview/page` alone. Both kinds respect upper and lower case and ignore the query.
 
-**Sites with path rules or site access rules check the spelling.** Pitu answers 400 for a broken percent escape or `%00`. It decodes escapes once, so `%2F` becomes a slash and `%252F` stays `%2F`. It treats `%5C` and a backslash as slashes too, and counts repeated slashes as one. A segment of `.` or `..`, even escaped, gets 400. Pitu drops the final slash except on `/`. On other sites the [sensitive path check](#sensitive-paths) does not add a 400.
+**Sites with path rules, site access rules or maintenance mode check the spelling.** Pitu answers 400 for a broken percent escape or `%00`. It decodes escapes once, so `%2F` becomes a slash and `%252F` stays `%2F`. It treats `%5C` and a backslash as slashes too, and counts repeated slashes as one. A segment of `.` or `..`, even escaped, gets 400. Pitu drops the final slash except on `/`. On other sites the [sensitive path check](#sensitive-paths) does not add a 400.
 
 Once the spelling passes, Pitu answers a pending certificate challenge and applies redirects from other names and to HTTPS before checking for a block. A match gets 404 for every method, including an upgrade request. Pitu looks for no file and asks neither PHP nor the application. When the request goes through, the application gets the original path and query.
 
@@ -130,7 +131,7 @@ Pitu checks every [reading of the path](#blocking-paths) in normal form and igno
 
 Pending certificate challenges and redirects come first. The list applies alongside blocks, before address rules, rate limits, files, PHP and the application. No path rule, even `public = true`, can lift it. `sensitive_paths = false` stands under `[[sites]]` and turns off the whole list for that site. Explicit blocks still apply.
 
-**Unusual paths.** Without path or address rules, the application still receives `/a/../b` and `/%zz` as written. When a path has no normal form, Pitu decodes valid escapes once and leaves broken escapes in place. Applications resolve `.` and `..` in different orders, so a path with one of them is refused when `composer.json`, `composer.lock` or a name ending in `.php` stands anywhere in it, or `storage` with `logs` somewhere after it. For a zero byte it checks the part before the first zero and the path with zeros removed. A match such as `/a/../composer.json` or `/%zz/.git` gets 404. Pitu uses these spellings only for this check.
+**Unusual paths.** Outside maintenance mode, a site without path or address rules still sends the application `/a/../b` and `/%zz` as written. When a path has no normal form, Pitu decodes valid escapes once and leaves broken escapes in place. Applications resolve `.` and `..` in different orders, so a path with one of them is refused when `composer.json`, `composer.lock` or a name ending in `.php` stands anywhere in it, or `storage` with `logs` somewhere after it. For a zero byte it checks the part before the first zero and the path with zeros removed. A match such as `/a/../composer.json` or `/%zz/.git` gets 404. Pitu uses these spellings only for this check.
 
 Some spellings mean a sensitive file only to certain applications, and Pitu lets them through: `/.env;x` for one that cuts off everything after a semicolon, `/%252eenv` for one that decodes twice, and `/.env%3Fx` for one that decodes before it cuts off the query. Keep such files out of the folder that the application serves.
 
@@ -159,7 +160,7 @@ public = true
 - Give `deny`, `allow` or both. Each list needs at least one address, range or name from [`[networks]`](#trusted-proxies). An unknown name is an error. An access rule cannot use a list whose name reads like an address or a range.
 - Pitu checks `deny` first. A match gets 403 even if it also matches `allow`. When `allow` is present, everyone outside it gets 403. Pitu uses the visitor address established by [trusted proxies](#trusted-proxies) or the connection itself. IPv4 inside IPv6 counts as IPv4. An unspecified address such as `0.0.0.0` never passes `allow`.
 - **Every matching rule must let the visitor through.** The site rule and all matching path rules apply in any order. A match on any [reading of the path](#blocking-paths) counts, so `/index.php/reports` and `//host/%72eports` also require `192.0.2.8`. Case matters. Only the site rule applies to `OPTIONS *`.
-- **Only the exact spelling lifts access rules.** In the example, `/up?probe=1` is open. The rules still apply to `/up/`, `/%75p`, `//host/up` and `/index.php/up`. Every reading must agree with the path as written. Use `public = true` only with `exact`, without `access` on that entry. Blocks, sensitive paths, rate limits and body limits still apply. The site's own `public` setting still names a folder.
+- **Only the exact spelling lifts access rules and maintenance.** In the example, `/up?probe=1` is open. The rules still apply to `/up/`, `/%75p`, `//host/up` and `/index.php/up`. Every reading must agree with the path as written. Use `public = true` only with `exact`, without `access` on that entry. Blocks, sensitive paths, rate limits and body limits still apply. The site's own `public` setting still names a folder.
 
 Pitu answers pending certificate challenges, redirects and blocks first. A refused visitor gets 403 with the site's security headers before Pitu waits for a body, handles an upgrade, looks for a file or contacts PHP or an application. The [server check](#checking-the-server) probes applications directly. It needs no public path.
 
@@ -184,14 +185,53 @@ Give all three numbers. Set `requests` from 1 to 1,000,000, `per_seconds` from 1
 
 - Pitu uses the same [client address](#trusted-proxies) as access rules. An IPv6 network of size /64 shares one allowance. Mapped IPv4 addresses count as IPv4. A proxy that gives no visitor address counts as the client itself. A connection with no known IP shares one allowance with all other unknown clients.
 - The site and each matching path have separate allowances. A match on any [reading](#blocking-paths) counts once, so `/login`, `/%6cogin/` and `/index.php/login` use the same login allowance. Only the site rate applies to `OPTIONS *`. Even an exact path with `public = true` keeps all matching rates.
-- Pending certificate challenges, redirects, blocks and access refusals use no allowance. Pitu checks rates before the body size, files, PHP or the application. A rate refusal spends nothing on any rule. It gives 429 with `Retry-After` in whole seconds, rounded up to cover every rule. Another request using the same allowance can extend the wait. A request that `max_requests_per_ip` refuses afterwards has used its allowance.
+- Pending certificate challenges, redirects, blocks and access refusals use no allowance. Pitu checks rates before maintenance, body size, files, PHP or the application. A rate refusal spends nothing on any rule. It gives 429 with `Retry-After` in whole seconds, rounded up to cover every rule. Another request using the same allowance can extend the wait. A request that `max_requests_per_ip` refuses afterwards has used its allowance.
 - A reload keeps the count for the same site `id`, selector and three numbers, even after reordering paths. Changing a rule starts that rule full. Changing or removing a rule leaves its old places in use until they expire. Restarting the server clears the counts.
 
 The [address table](architecture.md#rate-limits) has 65,536 places across all sites. Each place belongs to one client at one rule. A rule can take a new place only while it holds fewer than three times as many places as are free at that moment. A lone rule stops at 49,152, leaving 16,384 for other rules, even for a site added by a reload. Several busy rules can fill the table together. A client keeps its place until its allowance has refilled and any promised retry has passed.
 
 When a rule cannot take a place, it sorts new clients into 256 shared allowances by network (/24 for IPv4 and /48 for IPv6). A client that gets a place later starts with what is left of the shared allowance. Changing places never gives a fresh burst.
 
-Pitu logs one warning when a rule first uses a shared allowance or the last place fills, whichever comes first. It can warn again after at least half the table has been free.
+All cores use the same table. Even if the first requests arrive on several cores at once, the client gets one burst.
+
+When a rule first uses a shared allowance or takes the last place, Pitu logs the site ID, the rule and how many places are in use. For a path rule it gives the configured `prefix` or `exact` selector. The warning covers the whole table. Pitu can warn again only after at least half the places have been free for one continuous second.
+
+## Maintenance mode
+
+1. On a [server running the Pitu service](guides/server.md), create the folder and page as the user `pitu`. For a short text instead, skip this step and leave out `page` below.
+
+   ```sh
+   sudo -u pitu mkdir -p /var/lib/pitu/pages
+   echo '<p>Back soon. Please try again in five minutes.</p>' | sudo -u pitu tee /var/lib/pitu/pages/shop.html
+   ```
+
+2. In `/etc/pitu/pitu.toml`, add this table at the end of your site, before the next `[[sites]]`.
+
+   <!-- pitu: with-site -->
+   ```toml
+   [sites.maintenance]
+   page = "/var/lib/pitu/pages/shop.html"
+   retry_after_seconds = 300
+   ```
+
+3. [Reload](#reloading) and check Pitu's log. Even if `systemctl` succeeds, Pitu can refuse the reload. The log tells you why.
+
+   ```sh
+   sudo systemctl reload pitu
+   sudo journalctl -u pitu -n 20
+   ```
+
+4. Look at your site. Replace `example.com` with your domain and run `curl -i https://example.com/`. Add `-k` if the site still has a test certificate. Expect 503, `Retry-After: 300` and your page. The wait (1 to 86400 seconds, default 300) tells visitors when to try again. It does not reopen the site.
+
+5. To reopen the site, remove the table and its settings, then run `sudo systemctl reload pitu` again.
+
+**Reload after editing the HTML too.** Pitu keeps the page in memory until a successful reload or a restart. If a page is missing or unreadable, Pitu refuses a reload and keeps the previous settings and pages. At startup it logs the problem, keeps that site in maintenance with the short 503 text and starts the other sites as usual. Until you repair the page, each reload logs the problem again and still applies your other changes.
+
+Use regular files under `/var/lib/pitu/pages/`, up to 1 MiB each and 16 MiB in total. Sites can share a page. Pitu allows links above `pages`, but refuses links at `pages` and below.
+
+Certificate checks, redirects, blocks, sensitive paths, address rules and rate limits come first. To keep a health check open, use [an exact public path](#access-rules) such as `/up`.
+
+Pitu answers uploads and WebSocket requests too. It skips the upload, public files, PHP and the application. The page has the site's security headers and `Cache-Control: no-store`. Pitu sends it without compression. A `HEAD` request gets only the headers.
 
 ## Response headers
 
@@ -345,7 +385,13 @@ The table belongs to the `[[sites]]` entry above it.
 
 **Waiting for a restart.** When nothing listens on the port of the application, Pitu tries again every 250 ms. It does the same when the system has no free port for the connection. Requests that started to wait together are spread over that time, so the application does not get them all at once. No part of the request was sent, so this is safe for every method. A request that may have reached the application is never sent again. At most 1,000 requests of a site wait at once, and more get 502 immediately. `0` turns waiting off.
 
-**Slow uploads.** A request body must arrive at 500 bytes per second or more. A client that stops gets 408 after 20 seconds. One that is too slow has 20 seconds to spare, and each byte that arrives earns some of that back: at 250 bytes per second the 408 comes after about 40 seconds. Time in which the application is slow to read does not count. Over HTTP/2, neither does time in which Pitu holds as much of all uploads on the connection as it can, because then the client may not send. If that lasts for `stream_idle_seconds`, the client gets 504 and not 408. This is not a setting.
+**Slow uploads.** Each upload starts with 20 seconds to spare. Waiting for the client uses that time. An upload earns back one second per 500 bytes, up to 20 seconds. A single upload that sends nothing gets 408 after 20 seconds of waiting. At 250 bytes per second it gets 408 after about 40 seconds.
+
+Over HTTP/2 a visitor can send uploads in order. Bytes count when the application takes them, so up to 1 MiB sent earlier on the connection (64 KiB per stream) can earn time later.
+
+The connection owes 500 bytes per second for each upload the applications are waiting to read. With 90 waiting uploads that takes 45 KB per second. After a shortfall the connection must make up the missing bytes as well, even if all the applications pause between reads. Until the connection catches up, only an upload's own bytes earn it time and it can still get 408. Once the connection catches up, Pitu discounts the time an upload has spent waiting for its current turn. Opening or ending another upload gives it no extra time.
+
+When Pitu holds as much of all uploads on the connection as it can, the client may not send and the time stands still too. If that lasts for `stream_idle_seconds`, the client gets 504. The [upload rate](architecture.md#limits) is fixed. The separate limit on time without a byte still applies.
 
 **Slow visitors.** While bytes of an answer wait for the visitor, at least 30,000 of them must leave in time. A browser over HTTP/2 says how much it still takes, and when it takes no more, the time is 60 seconds. When the connection itself takes no more, it is 180 seconds, because on a slow line what is already on its way has to arrive first. After that, Pitu gives the answer up: over HTTP/2 this answer alone, and the connection if the visitor holds up all of its answers or does not read at all. While the whole connection is held up, the time of a single answer runs at a tenth of its speed. So an answer that the visitor does not take ends after 10 minutes at the latest, also beside a slow download that goes on. With `visitor_engine = "pitu-http"`, the time of an answer that the visitor would take, and that only waits for its turn, stands still. Hyper does not tell Pitu which answers those are, so with `visitor_engine = "hyper"` they have 10 minutes for their 30,000 bytes too. With 100 pictures at once, that needs a line with at least 5 KB per second. Only time in which something waits for the visitor counts, so a quiet event stream and an application that is slow to answer have all of `stream_idle_seconds`. A WebSocket has that too, whoever is quiet. So a download that somebody pauses ends after one to four minutes if nothing else is on the connection, and the browser has to ask for the rest. This is not a setting. Pitu learns from the system how much has left. On Linux the system keeps about 128 KiB for each connection that it has not sent yet, so it reports that in small steps. But what is already on its way through the network counts only when the visitor's system confirms it. If a fast line suddenly drops to about 4 KB per second, with much on its way, that can take longer than the 180 seconds. Then the download ends although the visitor still reads.
 
@@ -626,6 +672,12 @@ With the [service](guides/server.md), run `sudo -u pitu pitu --check /etc/pitu/p
 
 The file can also be a pipe such as `/dev/stdin`, but only for the check. A server reads the file again with each reload, so it needs a plain file. In both cases it has at most 16 MiB.
 
+The check points to the line and column of `public = true` when an [access exception](#access-rules) cannot work. This advice leaves the exit code unchanged.
+
+- If a block covers the path or another reading of it, Pitu answers 404. For example, a block on the prefix `/private` also covers `/private/up`. Choose a path outside the block.
+- If the path is a [sensitive path](#sensitive-paths), Pitu answers 404 too. Choose another path.
+- If the path has another reading, access rules for either reading still apply. For example, Pitu also reads `/index.php/up` as `/up`. Use `/up` for both the exception and the request.
+
 If `[acme]` names the Let's Encrypt test issuer, Pitu points to the `directory` line and suggests removing it before going live. Browsers do not trust those certificates. The message starts with the file, line and column and says `advice` on standard error. The file is valid and the exit code stays 0.
 
 With `[acme]`, the plain file check points out names that cannot get a public certificate. It gives this advice before looking at your certificate files, so it can include sites that use your own certificates. The advice does not change the exit code. For automatic certificates, use public names you control.
@@ -654,6 +706,8 @@ pitu.toml:5:12: Site 1: body_mib must be from 1 to 10240.
 ```
 
 The check also looks at the [certificates](#https). It prints every problem with them as an error message, but the exit code stays 0, because the file is valid and the other sites work. A certificate that has expired, or is not valid yet, is one of them. So is a file for `directory_ca` that is missing or holds no certificate. Without `--server`, the check uses no network. It also checks the site folders and the path to each PHP socket. With `[acme]`, a site that has no certificate yet is not a problem.
+
+If a [maintenance page](#maintenance-mode) cannot be loaded on this computer, `--check` names the site and points to the `page` setting. A valid configuration still gives exit code 0. With `--server`, the same problem gives exit code 1.
 
 ## Checking the server
 
@@ -724,6 +778,8 @@ The panel gets one object on standard output, even if the file is missing or inv
 | --- | --- |
 | `configuration` | Reading and validating the file |
 | `test_issuer`, `acme_name` | The test issuer or a name for a public certificate |
+| `public_blocked` | A block or the list of sensitive paths covers a path with `public = true` |
+| `public_readings` | A path with `public = true` has another reading |
 | `dns_missing` | The resolver found no A or AAAA record |
 | `dns_address` | An address is absent from this server or unreachable by a public issuer |
 | `dns_unknown` | The lookup or local address check was inconclusive or ran out of time |
@@ -746,6 +802,8 @@ Give the file in use first and the proposed file second. Pitu lists the changes 
 www.example.com now redirects to example.com (site shop). In the current file it serves site shop.
 Site shop changed.
 ```
+
+The plan shows when `maintenance` changes from `false` to `true` or back. While it stays on, the plan reports changes to the wait and the page path. It does not read the page or print the path.
 
 The plan shows changes to `response.hsts_seconds` in seconds and both `sensitive_paths` and `response.compress` as `true` or `false`. It names `response.immutable` without showing its prefixes. The order of these prefixes, path rules, addresses within a network and names in `trusted_proxies.from` does not matter. A change to the rules, including a path port or limit, shows up as `paths changed.` without the paths themselves. Pitu compares file and folder names as written, including a final slash.
 
@@ -812,7 +870,7 @@ Each entry in `changes` has a `kind`, a value `before` and a value `after`. A mi
 | `name` | `name` is the lower-case name. Each destination gives the site id in `site` and the redirect host in `redirect`, or `null` for a name that serves the site. |
 | `site` | `site` is the id. Values are the application port or `"php-fpm"`. The `settings` array lists the other changes. A change to names alone leaves it empty. |
 
-Each site setting has `field`, `before` and `after`. The primary name (`host`) is a string. Site limits, rate values, `php.processes` and `response.hsts_seconds` are numbers. `sensitive_paths` and `response.compress` are booleans. For an added or removed site, the plan shows `sensitive_paths` only when it is `false` and omits limits and response settings that match the defaults. For `php.socket`, `public`, `storage`, `paths`, `access`, `paths.access`, `paths.public`, `paths.rate`, `response.immutable` and `trusted_proxies`, only the presence of a value is shown. An empty list of prefixes counts as absent. As with certificate settings and networks, two `true` values mean the private value changed.
+Each site setting has `field`, `before` and `after`. The primary name (`host`) is a string. Site limits, rate values, `maintenance.retry_after_seconds`, `php.processes` and `response.hsts_seconds` are numbers. `maintenance`, `sensitive_paths` and `response.compress` are booleans. For an added or removed site, the plan shows `sensitive_paths` only when it is `false` and omits limits and response settings that match the defaults. For `maintenance.page`, `php.socket`, `public`, `storage`, `paths`, `access`, `paths.access`, `paths.public`, `paths.rate`, `response.immutable` and `trusted_proxies`, only the presence of a value is shown. An empty list of prefixes counts as absent. As with certificate settings and networks, two `true` values mean the private value changed.
 
 ### Checking expected routes
 
@@ -849,7 +907,7 @@ Give exactly one expected answer per question.
 
 - `site` is the site's `id`, which defaults to its main host in lower case. A file served by that site counts too. A path with its own port keeps the same site ID. Questions check the site, redirect or refusal and do not report the application port or limits.
 - `redirect` is the exact URL Pitu should send in `Location`, including the path and any query.
-- `refused = true` means Pitu should refuse the request, for example because no site has that name, the site blocks the path, the [sensitive path list](#sensitive-paths) applies or the spelling gets a 400.
+- `refused = true` means Pitu should refuse the request, for example because no site has that name, the site is in maintenance mode, the site blocks the path, the [sensitive path list](#sensitive-paths) applies or the spelling gets a 400.
 
 Each question assumes a direct visitor from `192.0.2.1` on the port of the URL. Use `refused = true` when an [access rule](#access-rules) excludes that address. Pitu checks a direct GET against the proposed file's `header_kib` limit. It counts bytes as HTTP/1.1 does, including the request line, the `Host` header and the final blank line. HTTP/2 counts fields differently.
 
@@ -892,7 +950,7 @@ Write a new version to another file and rename it into place, so Pitu never read
 
 | Command | What it does |
 | --- | --- |
-| `pitu --check <file> [--server [--json]]` | Checks a file, certificates and site folders, and exits |
+| `pitu --check <file> [--server [--json]]` | Checks a file, certificates, site folders and maintenance pages, and exits |
 | `pitu plan <current> <next> [--json]` | [Shows what a reload would change](#previewing-a-reload) and whether it needs a restart |
 | `pitu plan <next> --questions <file> [--json]` | [Checks expected routes](#checking-expected-routes) against the proposed file |
 | `pitu certs <file>` | [Lists the certificates](#listing-certificates) and last errors on disk |
