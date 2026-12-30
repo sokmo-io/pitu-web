@@ -128,7 +128,12 @@ export default function Home() {
         <Part
           id="configuration"
           title="See a change before you make it"
-          text="Pitu lists what a reload would change, and names the line of a mistake."
+          text={
+            <>
+              Pitu lists what a reload would change, and names the line of a mistake. No file yet?{" "}
+              <Link to="/builder">Build your pitu.toml</Link>
+            </>
+          }
         >
           <div className="panes">
             <Pane name="What a reload would change">

@@ -132,7 +132,14 @@ const sections = [
 ];
 
 const groups: [string, [string, string][]][] = [
-  ["Pitu", [...sections.map(([id, title]): [string, string] => ["/#" + id, title]), ["/benchmarks", "Benchmarks"]]],
+  [
+    "Pitu",
+    [
+      ...sections.map(([id, title]): [string, string] => ["/#" + id, title]),
+      ["/builder", "Config builder"],
+      ["/benchmarks", "Benchmarks"],
+    ],
+  ],
   [
     "Documentation",
     [

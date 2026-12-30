@@ -1,0 +1,330 @@
+.builder-intro {
+  padding-top: clamp(40px, 6vw, 84px);
+}
+.builder-intro .lede {
+  margin-top: 16px;
+}
+.builder-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  gap: clamp(32px, 6vw, 88px);
+  align-items: start;
+  margin-top: clamp(32px, 4vw, 56px);
+  padding-bottom: clamp(64px, 8vw, 120px);
+}
+
+/* The questions */
+.builder :is(.questions, fieldset, .certificates, .more-settings, .own-files) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+.builder .questions {
+  gap: 40px;
+}
+.builder fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.builder :is(legend, .then h2) {
+  margin-bottom: 14px;
+  padding: 0;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: -0.02em;
+}
+.choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.choice {
+  display: flex;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  cursor: pointer;
+  transition: border-color var(--quick) ease;
+}
+.choice:has(input:checked) {
+  border-color: var(--accent);
+  background: var(--panel);
+}
+.choice:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.choice input:focus-visible {
+  outline: 0;
+}
+.choice strong {
+  display: block;
+  font-weight: 590;
+}
+.choice small {
+  display: block;
+  margin-top: 4px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.builder :is([type="radio"], [type="checkbox"]) {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 3px 0 0;
+  accent-color: var(--action);
+}
+.field label {
+  display: block;
+  margin-bottom: 7px;
+  font-size: 15px;
+  font-weight: 550;
+}
+.field input {
+  width: 100%;
+  height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--raised);
+  color: var(--ink);
+  font-size: 16px;
+}
+.field input.short {
+  max-width: 10rem;
+}
+.field input::placeholder {
+  color: var(--quiet);
+}
+.field input[aria-invalid] {
+  border-color: var(--bad);
+}
+.builder :is(.field, .own-files) p {
+  margin-top: 7px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.field p.wrong {
+  color: var(--bad);
+}
+.own-files code {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.check {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-height: 44px;
+  padding-block: 8px;
+  line-height: 1.5;
+  cursor: pointer;
+}
+.check span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.builder details {
+  border-block: 1px solid var(--edge);
+}
+.builder summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 56px;
+  font-weight: 590;
+  list-style: none;
+  cursor: pointer;
+}
+.builder summary::-webkit-details-marker {
+  display: none;
+}
+.builder summary svg {
+  color: var(--muted);
+  rotate: 90deg;
+  transition: rotate var(--quick) var(--ease);
+}
+.builder details[open] summary svg {
+  rotate: -90deg;
+}
+.more-settings {
+  gap: 24px;
+  padding: 8px 0 28px;
+}
+
+/* More than one site */
+.sites {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.sites button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  font-size: 15px;
+  color: var(--muted);
+}
+.sites button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--panel);
+  color: var(--ink);
+}
+.sites button > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sites svg {
+  flex: none;
+  color: var(--bad);
+}
+.site-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+}
+.builder .quiet {
+  min-height: 44px;
+  font-size: 15px;
+  color: var(--muted);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* The file */
+.result {
+  position: sticky;
+  top: calc(var(--bar-height) + 20px);
+  min-width: 0;
+}
+.result :is(.result-file, .code) {
+  position: relative;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  background: var(--panel);
+  overflow: hidden;
+}
+.result-name {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 24px 0;
+  font-size: 14px;
+  color: var(--quiet);
+}
+.result pre {
+  padding: 14px 24px 24px;
+  overflow-x: auto;
+  overflow-wrap: normal;
+  white-space: pre;
+  font-size: 15px;
+  line-height: 1.8;
+  color: var(--muted);
+}
+.result-file pre {
+  max-height: max(260px, 100vh - 470px);
+  overflow-y: auto;
+  overscroll-behavior-x: contain;
+}
+.result code {
+  font-size: inherit;
+}
+.result :is(.head, .key) {
+  color: var(--ink);
+}
+.result .value {
+  color: var(--accent);
+}
+.result-file code {
+  transition: opacity var(--quick) ease;
+}
+.result-file.waits code {
+  opacity: 0.5;
+}
+/* A new line shows where it came in. What is typed changes in its place. */
+.result .line {
+  transition: opacity 240ms var(--ease);
+  @starting-style {
+    opacity: 0;
+  }
+}
+.result-actions {
+  margin-top: 14px;
+}
+.result .button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.result-actions p {
+  min-height: 24px;
+  margin-top: 10px;
+  font-size: 15px;
+  line-height: 24px;
+}
+.result-actions p button {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.then {
+  margin-top: 18px;
+}
+.then pre {
+  padding-block: 13px;
+  padding-right: 56px;
+  font-size: 14px;
+  color: var(--ink);
+}
+.then p {
+  margin-top: 12px;
+  font-size: 15px;
+}
+
+@media (max-width: 900px) {
+  .builder-body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 48px;
+  }
+  .result {
+    position: static;
+  }
+  .result-file pre {
+    max-height: none;
+  }
+}
+@media (max-width: 540px) {
+  .choices {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .result-name {
+    padding-inline: 16px;
+  }
+  .result pre {
+    padding-inline: 16px;
+    font-size: 13px;
+  }
+  .result-actions .actions {
+    flex-direction: row;
+  }
+  .result-actions .button {
+    flex: 1;
+    padding-inline: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .builder summary svg {
+    transition: none;
+  }
+}

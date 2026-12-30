@@ -9,6 +9,7 @@
     "postbuild": "node scripts/static.mjs && node scripts/files.mjs",
     "start": "node scripts/serve.mjs",
     "typecheck": "react-router typegen && tsc",
+    "check:builder": "node scripts/check-builder.mjs",
     "check:live": "node scripts/check-live.mjs",
     "check:links": "python3 scripts/check_links.py",
     "test": "node --test scripts/*.test.mjs"
