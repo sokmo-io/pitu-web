@@ -17,7 +17,7 @@
     "Quiet connections that give their memory back.",
     "Limits on size, time and connections, and requests that wait while an application restarts.",
     "Trusted proxies for each site, such as a CDN, and limits for one visitor.",
-    "Files from the public folder and uploads, sent without the application. Not yet: files that are compressed already, and build files of earlier releases.",
+    "Files from the public folder and uploads, sent without the application. Pitu can send precompressed public files. Build files of earlier releases still need work.",
     "PHP sites through PHP-FPM, built in. A slow upload holds no process, however large it is. With processes, visitors take turns when every process is busy, and /up goes first."
   ],
   "next": "Release switches, the rest of PHP-FPM and certificates over port 443 come next.",

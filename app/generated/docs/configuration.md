@@ -2,7 +2,7 @@
 
 Pitu reads one [TOML](https://toml.io) file that describes every site on the server. This page covers what works today. [RFC 0004](rfcs/0004-site-settings.md) describes the settings that are planned, such as sign-in. Each one is added here when it works.
 
-On a Sokmo server the agent will write this file. You can write it by hand to try Pitu.
+On a Sokmo server the agent will write this file. You can write it by hand to try Pitu. The service in the [Debian package](guides/debian.md) reads `/etc/pitu/pitu.toml`.
 
 A site needs a `host`, and either the `port` of its application or [`php`](#php) and `public`. Every other setting has a safe default. The [example file](../examples/pitu.toml) shows all of them.
 
@@ -277,19 +277,33 @@ For a hashed filename below a prefix, Pitu adds `Cache-Control: public, max-age=
 
 Pitu needs one `Content-Type` and a length of at least 512 bytes or an unknown length. It can compress HTML, plain text, CSS, XML, JavaScript, JSON, JSON-LD, web manifests, RSS, Atom, WebAssembly, SVG and TrueType or OpenType fonts. WebSockets and event streams pass through unchanged.
 
-- Pitu reads all `Accept-Encoding` lines together. It chooses the higher `q` weight and prefers zstd on a tie. The default weight is 1. A weight of 0 rules out that encoding. A name overrides `*`, and `x-gzip` means gzip. If a name appears more than once, the lowest weight counts. For example, `*, gzip;Q=0` accepts zstd and refuses gzip. A missing, empty, malformed or overlong list (more than 1 KiB) gets the plain answer.
+- Pitu reads all `Accept-Encoding` lines together. It chooses the highest `q` weight. When making a copy itself, Pitu prefers zstd on a tie. The default weight is 1. A weight of 0 rules out that encoding. A name overrides `*`, and `x-gzip` means gzip. If a name appears more than once, the lowest weight counts. For example, `*, gzip;Q=0` accepts zstd and refuses gzip. A missing, empty, malformed or overlong list (more than 1 KiB) gets the plain answer.
 - Pitu skips requests with `Range`, `If-Range` or `If-Match`. It skips 1xx, 204, 205, 206 and 304 answers, and those with `Content-Range`, `Cache-Control: no-transform`, `X-Accel-Buffering: no`, `Content-Digest`, `Repr-Digest`, `Content-MD5` or `Signature-Input`.
 - Both formats share a limit of 64 compressors across all sites. If Pitu needs a compressor and none is available, the plain answer leaves immediately. When Pitu already has a whole answer of up to 64 KiB, it sends the smaller form. Compressed answers omit `Accept-Ranges`. A streamed compressed answer also omits `Content-Length`.
 
-For [public files up to 1 MiB](rfcs/0012-compression.md#files), Pitu can prepare a copy in the requested format in the background. The file’s change time (`ctime`) must be at least two seconds behind the server clock. If the file is too new or the time is in the future, Pitu checks again on the next request. Visitors never wait for a copy. A ready copy has a `Content-Length`. If it saves less than 10%, Pitu remembers to send the original. All sites share a 16 MiB budget. Unused copies expire after ten minutes.
+For [public files up to 1 MiB](rfcs/0012-compression.md#files), Pitu can prepare a copy in the requested format in the background. The file’s change time (`ctime`) must be at least two seconds behind the server clock. If the file is too new or the time is in the future, Pitu checks again on the next request. Visitors never wait for a copy. Pitu still opens the file and checks its facts on each request. When it sends a ready copy, it includes `Content-Length` and skips reading the original bytes. If it saves less than 10%, Pitu remembers to send the original. All sites share a 16 MiB budget. Unused copies expire after ten minutes.
 
 When an application or PHP pauses, Pitu flushes the first waiting bytes at once and later ones at most once every 100 milliseconds. For pieces that must always leave at once, send `X-Accel-Buffering: no`. A pause while reading a file never causes a flush.
 
-**Caches.** Pitu adds `Accept-Encoding` to `Vary` on eligible answers even when it sends the original bytes. It keeps `Vary: *`. For requests that allow either encoding, a strong `ETag` becomes weak. `Last-Modified` stays the same. A `HEAD` request gets the same cache headers as `GET` and omits the length and encoding when Pitu could compress the answer.
+**Caches.** Pitu adds `Accept-Encoding` to `Vary` on eligible answers even when it sends the original bytes. It keeps `Vary: *`. For requests that allow a coding Pitu can use, a strong `ETag` becomes weak. `Last-Modified` stays the same. A `HEAD` request gets the same cache headers as `GET` and omits the length and encoding when Pitu could compress the answer.
 
-A file's 304 uses the same rules as its 200. For an application or PHP, Pitu adds `Accept-Encoding` to `Vary` on a 304 and weakens a strong tag only if the same weak tag appears in `If-None-Match`.
+A file's 304 uses the same rules as its 200. A 206 for part of a file keeps the full file's `Vary` even for a single byte. The range and its length refer to the original bytes.
+
+For an application or PHP, Pitu adds `Accept-Encoding` to `Vary` on a 304 and weakens a strong tag only if the same weak tag appears in `If-None-Match`. If the 304 carries a field that rules out compression of the 200, such as `Signature-Input` or `Cache-Control: no-transform`, Pitu keeps the supplied `Content-Length`. Otherwise it omits the length when the request allows a coding Pitu can use or the tag identifies a weak copy. A missing `Content-Type` on a 304 leaves compression possible.
 
 **BREACH.** Even over HTTPS, the size of a compressed page can reveal a secret if an attacker can put text beside it and observe how the size changes. For a page that mixes a long-lived secret with visitor input, send `Cache-Control: no-transform` and disable compression in the application too. Use `compress = false` to disable Pitu's compression for the whole site.
+
+#### Precompressed files
+
+With `compress = true`, a build can put `app-BkX3f9aZ.css.br` beside `app-BkX3f9aZ.css`. A visitor who asks for the CSS and accepts Brotli can then get the smaller file without using a compressor. Pitu passes the bytes through. It cannot make or decode Brotli. Asking for the `.br` file itself still downloads it as an ordinary file.
+
+Keep both files in the same release of `public`. The original must meet the type and size rules above. Pitu skips `storage`, links, empty files and copies as large as the original or larger. **Rebuild the copy whenever you edit the original.** Pitu skips an older copy but cannot tell whether a copy with the same or a later modification time has the right contents. A copy whose time is that of the original, cut to microseconds, milliseconds or whole seconds, counts as the same, because some versions of `gzip`, `brotli` and `zstd` leave it so.
+
+Pitu uses a copy only once its change time is at least two seconds behind the server clock, so that a visitor does not get one that a program is still writing. A program that pauses for longer can still leave half a copy there. Compress the files before the release goes live, or write the copy under another name and rename it.
+
+The highest accepted `q` wins. At equal weights Pitu tries `.zst`, `.br` and `.gz` in that order before a copy it made itself. For example, `gzip, br;q=0.5` prefers gzip even if the build supplied only Brotli. The answer keeps the original type, cache policy and modification date, with `Vary: Accept-Encoding` and the original tag in weak form. `If-None-Match` can use that tag for a 304. Ranges always count the original bytes. Neither `HEAD` nor a 304 needs to open a copy.
+
+After opening the original, Pitu tries each candidate at most once in the same five-second lookup. It remembers copies that are missing or that it cannot use, for up to 1,024 originals across sites, until the next five-second check. A repeat request for an unchanged file in that table skips those names. Once the table fills, Pitu checks other files again on each request. A copy added or repaired in place may therefore take up to five seconds longer to appear.
 
 ## Files
 
@@ -310,8 +324,14 @@ With `public`, Pitu sends the files in this folder itself after checking [sensit
 - `ETag`, `Last-Modified`, the four conditions and one range for each request work as in RFC 9110. The site’s [response headers](#response-headers) also apply to files.
 - Pitu opens the folders at the start and at a reload. After a deploy, [reload it](#reloading).
 - Links on the way to the folder are followed, such as `current`. The first place on the way that belongs neither to root nor to the user of Pitu decides: the folder must have the same owner. A folder with `artisan` or `.env` in it is refused, because it is the whole application.
-- A file that needs more than one part counts for `max_connections` in the same way as a connection to an application.
-- If the disk says nothing for five seconds, the application gets the request.
+- A file that needs more than one part counts for `max_connections` in the same way as a connection to an application, unless Pitu has a complete copy of it in memory.
+- When both wait for the disk, looking up a file and reading the next part of a download [take turns](rfcs/0008-public-files.md#the-disk-memory-and-open-files). If 1,024 jobs are already waiting, a new request for a file goes to the application.
+- A file lookup has five seconds, including the wait for a disk thread and the first read. If time runs out, Pitu logs the delay and sends the request to the application. The application then has its usual time to answer.
+- A request such as `GET /orders` skips the lookup even when all disk threads are busy. A lookup still in line when time runs out gives back its place at once. One that a thread has started keeps its place until the disk answers.
+
+**Build files.** For a full GET without conditions or a range, Pitu can keep the original bytes of a hashed public file under a [prefix in `response.immutable`](#response-headers). This applies to types outside the compression list, such as WOFF2 and PNG, larger than 64 KiB and up to 256 KiB. The file’s change time must be at least two seconds behind the server clock. Pitu still opens the file and checks it on every request. A new release gets its own copies after a reload.
+
+All sites share 2 MiB for these copies, separate from the compressed copies. The files of one public folder take at most half of that. The least recently used files go first, and only if that makes enough room. A copy still going to a visitor counts until the visitor lets it go. While one visitor’s request reads a file into memory, others get it from the disk as usual. Set `immutable = []` to turn off both this reuse and the year-long browser policy for the site. Files in `storage` never enter this cache.
 
 ## PHP
 
@@ -330,10 +350,13 @@ With `php`, PHP-FPM answers every request that is no [file](#files). [The guide]
 - If a reload cannot use the socket, the site keeps the last folder and socket. If others can write on the way to that one now, the site answers with 502.
 - Only `index.php` of the public folder runs, whatever the address is. It has to be a file and not a link. Pitu finds its real path at the start and at a reload. If a reload cannot use the folder, the site keeps the last one together with its socket, or answers with 502 if `index.php` is gone there too.
 - `processes` is `pm.max_children` of the pool, from 1 to 1000. With it, only so many requests are at PHP-FPM, and the others wait in Pitu in order. Up to 64 wait for each process, for at most 10 seconds, and visitors take turns. One request at a time for `/up` goes in front, in addition to that number. Without `processes`, all requests go to PHP-FPM at once. Sites with the same socket need the same number, because they share the processes. If two different paths lead to one socket and the numbers differ, Pitu says so and uses the smallest. [The guide](guides/php.md#when-every-process-is-busy) says more.
-- Pitu connects for each request. While there is no socket, nobody listens or the queue of PHP-FPM is full, a request waits for up to `restart_wait_seconds`, for all its attempts together. After the first byte of a request has left, Pitu never sends it again.
+- Pitu connects for each complete request and closes its sending side as soon as it has sent the last record. While there is no socket, nobody listens or the queue of PHP-FPM is full, a request waits for up to `restart_wait_seconds`, for all its attempts together. After the first byte of a request has left, Pitu never sends it again.
 - If a reload gives the socket to another site, a request that has not left yet goes to the new socket of its own site, or gets a 502 if there is none.
 - PHP hears of a request when all of its body is there, with or without a `Content-Length`. Up to 64 KiB wait in memory, and a larger body in a file in `/var/lib/pitu/uploads`. All these files take at most half of the free space, those of one visitor a quarter, and about 1 GiB stays free. [The guide](guides/php.md#uploads) says more.
+- On HTTP/1.1 and HTTP/2 the same [upload limits](#limits-of-a-site) apply as for a site with a `port`. An application on a port can start reading while the visitor sends. PHP gets the saved body in parts, with its length. A visitor who stops halfway through the upload starts no script.
+- `body_mib` limits the request only. Downloads and event streams can be larger. Once the response headers arrive, `response_seconds` no longer limits the answer. Send and flush events or comments often enough to stay within `stream_idle_seconds`. If a stream goes quiet for too long, Pitu closes the HTTP/1.1 connection or resets that HTTP/2 stream.
 - Pitu reads up to 512 KiB of an answer ahead of a slow visitor. All bodies and answers read ahead have about 32 MiB together. The first part of a body is taken above that too, so that a form that arrives in one piece is never refused. That is at most 64 KiB for each open request, or `header_kib` if that is more, and `max_connections` limits those.
+- Even when there is no room to read ahead, a visitor who asks for more gets the next part. Pitu counts the whole part once, including any bytes still in the queue. Those bytes leave less room to read ahead and keep the space for forms free.
 - An answer is complete with the `Content-Length` that the script announced, or without one when PHP-FPM reports its end. If the connection closes before that, the visitor's connection or stream is cut too. A visitor with HTTP/1.0 cannot tell that from a good end if there is no length.
 - A script that works on after its answer has up to `stream_idle_seconds` for that, and 30 seconds when Pitu stops. It no longer counts for the limits of the visitor. After `fastcgi_finish_request()` it has no limit from Pitu. If the visitor leaves before the end of the answer, Pitu closes the connection, and PHP stops the script when it writes next. With `processes`, Pitu closes it only when PHP writes, or after `response_seconds`, because the process is busy until then. It sends nothing more of the request in that time. After a reload with fewer processes, Pitu closes the connections that are too many.
 - `application_client` changes nothing here, and a WebSocket needs a server of its own.
@@ -479,7 +502,7 @@ pitu.toml:3:8: Site 1: "example.com" cannot use port 80, because Pitu itself lis
 pitu.toml: [server]: max_connections = 10000 needs 20064 open files, and the system allows 4096. Raise that limit (LimitNOFILE in systemd, ulimit -n in a shell) or set at most 2016 connections.
 ```
 
-A request that waits for its application keeps the folders of its time open until the answer begins. So after several deploys within a few minutes there can be more of them. If a reload finds no room for a folder, the site keeps the last one, and the log says so.
+Once Pitu has looked for a file, a request that waits for its application or PHP-FPM keeps no folder of a site open. A lookup in progress does, and a download keeps only its own file open. If a reload finds no room for a folder, the site keeps the last one, and the log says so.
 
 Only [`--check` with `--server`](#checking-the-server) checks this limit. The service can have a different `LimitNOFILE` from your shell.
 
@@ -528,12 +551,14 @@ All limits in this file are the same with both. These are the differences on pur
 
 | | `"hyper"` | `"pitu-http"` |
 | --- | --- | --- |
-| The `priority` of a request, which browsers send | Ignored: open answers take turns | [Followed](rfcs/0005-http2-for-visitors.md#priorities) |
+| The `priority` of a request, which browsers send | Ignored: open answers take turns | [Followed](rfcs/0005-http2-for-visitors.md#priorities) with [these limits](research/rfc9218.md) |
 | A malformed name or value of a header | The connection closes, with all its requests | Only that request ends |
 | A space at the start or end of a value | Accepted | That request ends |
 | An address that is not a path, such as `GET *` | 400 | That request ends |
 | A scheme other than `http` or `https` in a request that names its host only in `Host` | Accepted as if it were `https`, because the h2 library does not pass the scheme on | That request ends |
 | Many frames that do nothing, such as `PING` | Accepted | The connection closes after [1,000 of them](rfcs/0005-http2-for-visitors.md#limits), with 10 more for each second |
+
+With `visitor_engine = "pitu-http"`, an HTTP/2 answer without a length can end even when the visitor allows no more bytes. Only body bytes wait for a [window](rfcs/0005-http2-for-visitors.md#flow-control).
 
 WebSockets work over HTTP/1.1 with both engines, and over HTTP/2 with neither. Browsers open an HTTP/1.1 connection for them.
 
@@ -674,11 +699,18 @@ With the [service](guides/server.md), run `sudo -u pitu pitu --check /etc/pitu/p
 
 The file can also be a pipe such as `/dev/stdin`, but only for the check. A server reads the file again with each reload, so it needs a plain file. In both cases it has at most 16 MiB.
 
+If you set `max_connections_per_ip` or `max_requests_per_ip` above [`max_connections`](#server) (10,000 by default), the check points to that value. Pitu refuses new connections or answers 503 for new requests before one visitor can reach the higher limit. This advice leaves the exit code unchanged.
+
+When a [blocked prefix](#blocking-paths) or the [sensitive path list](#sensitive-paths) covers a path, the check points to each unused `port`, `limits`, `rate` or `access` key. For example, blocking the prefix `/private` leaves a body limit on `/private/reports` unused. Remove the rule or choose another path. The exit code stays 0.
+
+For a prefix, the block must also cover all its children. An exact block on `/private` leaves `/private/reports` open. Likewise, the sensitive path list covers `/composer.json` but leaves `/composer.json/info` open. A block on `/private` gives no advice for a rule on `/index.php/private`, because `/index.php/index.php/private` matches that rule and gets past the block.
+
 The check points to the line and column of `public = true` when an [access exception](#access-rules) cannot work. This advice leaves the exit code unchanged.
 
 - If a block covers the path or another reading of it, Pitu answers 404. For example, a block on the prefix `/private` also covers `/private/up`. Choose a path outside the block.
 - If the path is a [sensitive path](#sensitive-paths), Pitu answers 404 too. Choose another path.
 - If the path has another reading, access rules for either reading still apply. For example, Pitu also reads `/index.php/up` as `/up`. Use `/up` for both the exception and the request.
+- A browser sends `/a%20b` for `/a b` and `/caf%C3%A9` for `/café`. `public = true` compares the path as it was sent, before Pitu reads `%20` as a space, so it has no effect there. A path rule cannot contain `%`. Choose a short path such as `/up` for both the rule and the request. The check stays silent about `{`, `}`, `"` and `^`: browsers escape them, but curl can send them as they are.
 
 If `[acme]` names the Let's Encrypt test issuer, Pitu points to the `directory` line and suggests removing it before going live. Browsers do not trust those certificates. The message starts with the file, line and column and says `advice` on standard error. The file is valid and the exit code stays 0.
 
@@ -694,6 +726,17 @@ Pitu reports the first problem with its line and column:
 ```text
 pitu.toml:6:8: Site 2: the name "example.com" is already in use by site 1.
 ```
+
+Pitu refuses an unknown key. If one spelling is clearly closest, the message suggests it. If the key belongs elsewhere, the message names the line to put it directly below. Otherwise it lists the keys you can use here.
+
+```text
+pitu.toml:2:1: `hots` is no setting. Did you mean `host`?
+pitu.toml:4:1: `hsts_seconds` is no setting here. It belongs directly below `[sites.response]`.
+```
+
+Put a site's own keys directly below `[[sites]]`, before the next line that starts with `[`. A key after `[sites.php]` belongs to PHP.
+
+Correct the file and run the check again. The check, plan, startup and reload all give the same correction. Pitu shortens long key names, escapes special characters and leaves out the value.
 
 If you write `max_connections = "500"` under `[server]`, the quotes make `500` text. The check tells you how to write the number.
 
@@ -774,14 +817,17 @@ The panel gets one object on standard output, even if the file is missing or inv
 
 `version` is the format number. `ok` is true for exit code 0 and false for 1. Advice alone leaves it true. An argument error, including `--json` without `--server` on a file check, gives exit code 2 and only a message on standard error.
 
-`diagnostics` follows file order. It is empty when the check has nothing to report. Each name with DNS advice has its own entry and location, even when the text groups several names. Each `result` is `advice` or `error`. The line and column count from 1 and are both `null` when unknown. The object leaves out paths, values and diagnostic text. Run the same command without `--json` for the details and next steps.
+`diagnostics` follows file order. It is empty when the check has nothing to report. Each name with DNS advice has its own entry and location, even when the text groups several names. Each `result` is `advice` or `error`. The line and column count from 1 and are both `null` when unknown. For an unknown configuration key, `message` gives the same text as the file check. Other diagnostics omit `message`, and so does an unknown key with characters other than letters, digits, `_` and `-`, because it can be a path or an address. The report leaves out file paths and values. Run the same command without `--json` for the details and next steps.
 
 | `kind` | What Pitu checked |
 | --- | --- |
 | `configuration` | Reading and validating the file |
 | `test_issuer`, `acme_name` | The test issuer or a name for a public certificate |
+| `visitor_limit` | A limit for one visitor is above `max_connections` |
+| `path_blocked` | A blocked prefix or the sensitive path list covers a path with `port`, `limits`, `rate` or `access` |
 | `public_blocked` | A block or the list of sensitive paths covers a path with `public = true` |
 | `public_readings` | A path with `public = true` has another reading |
+| `public_spelling` | A browser sends a path with `public = true` in another spelling, so the exception has no effect |
 | `dns_missing` | The resolver found no A or AAAA record |
 | `dns_address` | An address is absent from this server or unreachable by a public issuer |
 | `dns_unknown` | The lookup or local address check was inconclusive or ran out of time |
@@ -859,7 +905,7 @@ Pitu writes one object to standard output. For the same change from an alias to 
 - `refused` means the proposed file could not be read, was invalid or sends an application to a port Pitu has open. `refusal_reason` says why. A port conflict and a change of listening addresses can set both `refused` and `restart_required`.
 - If the current file cannot be read or is invalid, `current_error` gives the reason. Pitu stops before checking the proposed file. All three flags are false.
 
-The exit codes stay the same. A completed comparison exits with 0, even if a reload would fail. A file error exits with 1 and an empty list of changes. The object gives the line and column when known and omits paths and input from error messages. Invalid arguments exit with 2 and print only a usage message on standard error.
+The exit codes stay the same. A completed comparison exits with 0, even if a reload would fail. A file error exits with 1 and an empty list of changes. The object gives the line and column when known. For an unknown key it includes the same message as the file check, unless the key has characters other than letters, digits, `_` and `-`. File errors omit paths and values. Invalid arguments exit with 2 and print only a usage message on standard error.
 
 Each entry in `changes` has a `kind`, a value `before` and a value `after`. A missing side is `null`. Entries follow the text plan in order.
 
@@ -924,6 +970,8 @@ With `--json`, the object has `version` 1, a `questions` array and an `error` th
 Send `SIGHUP` to load the file again. Pitu checks the whole file first, then changes all sites in one step.
 
 At startup and after a successful reload, the log gives the time in UTC and the number of sites. Each `[[sites]]` table counts once, however many names it has.
+
+With the [example service](guides/server.md#4-add-the-service), `systemctl status pitu` shows the same for the last start or reload. Even if `systemctl reload` succeeds, Pitu can refuse the file. The status then shows when, and the line and column if the error has them. Pitu tells systemd this through the socket in `NOTIFY_SOCKET`, and tells nobody without it.
 
 Pitu checks the file about once a minute. If it sees the same edit a minute later, it logs the edit time in UTC and the command to reload. Saving the same text again or changing permissions does not restart the wait or repeat the warning. Check the file before running the command. Pitu never reloads it on its own.
 
@@ -1003,8 +1051,8 @@ If Pitu cannot write a message to standard error, the message is lost. This does
 | 429 | The visitor reached a [rate limit](#rate-limits), has `max_requests_per_ip` open requests already, or [dropped too many](architecture.md#dropped-requests) behind a trusted proxy. `Retry-After` says when to come back |
 | 431 | The headers are larger than `header_kib`, or there are more than 100, or one is too large for [PHP](#php) |
 | 501 | Pitu does not support the method `CONNECT` or this transfer coding |
-| 502 | The application did not accept the connection, or broke it before it answered. [The log](#when-a-request-fails) has the reason |
-| 503 | There are already `max_connections` connections or requests, or `max_connections_per_ip` connections from this address, or there is no room for the body of a request for [PHP](#php), or all its processes are busy. Only the last one has `Retry-After: 10` |
+| 502 | Pitu could not connect to the application or get a valid answer from it. [The log](#when-a-request-fails) has the reason |
+| 503 | There are already `max_connections` connections or requests, or `max_connections_per_ip` connections from this address, or there is no room for the body of a request for [PHP](#php), or all its processes are busy. Only a full queue in Pitu or a wait of 10 seconds there gives `Retry-After: 10` |
 | 504 | The application did not answer within `response_seconds`, or did not get the whole body in time. [The log](#when-a-request-fails) says which |
 
 Over HTTP/1.1, the connection closes after 400, 403, 404, 408, 413, 421, 429, 431, 501 and 503. Over HTTP/2 only the request ends. A request that breaks the rules of HTTP/2 itself is reset without a status.
@@ -1024,7 +1072,7 @@ If a request fails and it is not the fault of the visitor, `pitu --serve` writes
 2026-12-26T03:15:05Z Site shop: the application does not listen on port 8001 (502), and 1,240 more in the last minute
 ```
 
-It has the time in UTC, the `id` of the site, the reason and the status that Pitu chose. A visitor who left can still cause a line, if Pitu did not notice it yet. For each site and reason, the first three failures have a line of their own. While it goes on, one line a minute has the number of the others. After a minute without that failure, the next three have a line again. A reload that changes the port starts anew too, so a line always names the port that failed. The two about a trusted proxy and the last three in the table below have one line at first. The last two have no number either.
+It has the time in UTC, the `id` of the site, the reason and the status that Pitu chose. If the answer already began, the line has no status. A complete 502 from the application itself gets no failure line. A visitor who left can still cause a line, if Pitu did not notice it yet. For each site and reason, the first three failures have a line of their own. While it goes on, one line a minute has the number of the others. After a minute without that failure, the next three have a line again. A reload that changes the port starts anew too, so a line always names the port that failed. The two about a trusted proxy and the last three in the table below have one line at first. The last two have no number either.
 
 After a failure on an application port, the first complete answer from that application gets one line:
 
@@ -1034,7 +1082,25 @@ After a failure on an application port, the first complete answer from that appl
 
 Any status from the application counts. A file that Pitu sends itself or an answer that breaks off does not. If the log has no room for a new entry, Pitu tries again on the next complete answer. If the application keeps coming and going, the same rule applies to these lines. The first three appear separately and Pitu counts the rest once a minute. A reload keeps track of the failure only if the site keeps its `id` and port.
 
-A line of Pitu has nothing of the request or the answer: no address, no path, no query and no header. What a [PHP](#php) script writes for the log gets lines of its own, which begin with `PHP wrote:`. They can have anything in them that the script puts there. Pitu passes on at most 8 KiB for each request, and drops these lines first when nobody reads the log. Requests never wait for the log to be written. If whoever reads it stands still, the failures are still counted, and the lines come when it goes on. A stop waits one second for that. Lines that cannot be written, because the disk is full, are lost. If the failure goes on, there is a new line within a minute after there is room again.
+A line of Pitu has nothing of the request or the answer: no address, no path, no query and no header. What a [PHP](#php) script writes for the log gets lines of its own, which begin with `PHP wrote:`. They can have anything in them that the script puts there. Pitu passes on at most 8 KiB for each request.
+
+Once a second, Pitu checks when each core last signalled that it was running. `Core 2 has made no progress since …` means that its last signal is at least five seconds old. Its visitors may be waiting. Check the server load at the time shown. When Pitu sees a new signal, it logs how long the core stood still, for example `Core 2 resumed after 8 seconds.` The [server counter](rfcs/0013-metrics.md#server-totals) `pitu_core_stalls_total` counts one standstill per core at the first warning. It survives a reload. Pitu keeps these totals only in tests and benchmarks today.
+
+With the [packaged or example service](guides/server.md#when-a-core-stops-answering), a core still stuck at 30 seconds gets another line, for example `Core 2 has made no progress for 30 seconds.` The service restarts Pitu about 34 to 35 seconds after the last signal, plus the two seconds before starting again. There is no setting in this file. Pitu sends reports only with a notification socket and a positive `WATCHDOG_USEC`. If set, `WATCHDOG_PID` must name this process. Without the watchdog, Pitu just logs the warning and recovery.
+
+If a check is a second or more late, Pitu skips it to give all cores time to run after a pause of the whole computer. Pitu makes the next check even if it too is late. A standstill that ends between checks can go unreported.
+
+Requests never wait for the log to be written. If whoever reads it stands still, Pitu keeps counting request failures. Other messages wait in a queue. Once 500 messages are waiting, Pitu drops further lines from PHP. At 1,000 it drops server messages too. When writing resumes, a line marks the first missing message.
+
+```text
+2026-12-30T09:00:00Z 312 log messages are missing because too many were waiting.
+```
+
+The time is when Pitu writes the line, so messages after it can have an earlier one. Each time the writer empties the queue, it writes at most one such line. The number includes each nonempty PHP line and each server message dropped since it last emptied the queue. A stop gives the writer up to one second to finish, including this line.
+
+Lines that the disk refuses are lost separately and do not count here. If a request failure goes on, there is a new line about it within a minute after there is room again.
+
+Each reason also has a number in the [server counter](rfcs/0013-metrics.md#why-requests-failed) `pitu_failures_total`, for all sites together. It has every failure, also those without a line of their own, and survives a reload. Like the counter above, nothing outside Pitu can read it yet.
 
 With PHP-FPM, the same lines say `PHP-FPM` in place of `the application on port …`.
 
@@ -1042,35 +1108,43 @@ With PHP-FPM, the same lines say `PHP-FPM` in place of `the application on port 
 | --- | --- |
 | the application does not listen on port … | Is the application running? If it is, compare the port on which it listens with `port` of the site. A restart that takes longer than `restart_wait_seconds` shows up here too, and so do more than 1,000 requests that wait for one. |
 | the application on port … did not take the connection in time | It runs, and is too busy to take connections, or it hangs. Look at its processor time and its number of workers, and restart it if it hangs. The time is `connect_seconds`. |
-| the application on port … cannot be reached | The system refuses the connection. Look at the rules of the firewall for 127.0.0.1. |
+| Pitu has no right to connect to the application on port … | Check which connections the system allows the service to open. |
+| the application on port … cannot be reached | The connection failed for another reason. Look at the rules of the firewall for 127.0.0.1. |
 | its port … belongs to another site now | A reload gave the port away while requests still waited for it. It ends by itself. |
 | its socket belongs to another site now | The same for a site that has no PHP any more. |
 | the system has no free port left to connect to the application on port … | Very many short connections. An application that keeps its connections open needs fewer of them. |
 | the system has no file left to connect to the application on port … | Raise the number of files that Pitu may open (`LimitNOFILE` in systemd, `ulimit -n` in a shell), or that the whole system may open. |
-| the application on port … closed the connection before it answered, or spoke before the request | It crashed or was stopped during the request. Its own log has the error. Memory that ran out is a common reason. If it runs and its log has nothing, something else can listen on that port that speaks first, such as a mail server or a database. |
+| Pitu could not use the connection to the application on port … to send the request | The connection ended before the first byte left. Check whether the application restarts, or closes each connection at once. |
+| the application on port … closed the connection before it answered | It crashed or was stopped during the request. Look in its log for the error. |
+| an answer of the application on port … broke off in the headers | The answer began but its headers never ended. Look in the application log for a crash or restart. |
 | the application on port … sent too many headers, or too large ones | There can be 100 of them, with 64 KiB together. With `application_client = "hyper"`, it is at least 400 KiB over HTTP/1.1. Look for very long cookies or a header for debugging. |
-| the application on port … did not send a valid HTTP answer | Check that the port speaks plain HTTP. A service that expects HTTPS can cause this. If the port is right, check the status line and headers. |
+| the application on port … did not send a valid HTTP answer | Check that the port speaks plain HTTP. A service that expects HTTPS can cause this, or one that speaks first, such as a mail server. If the port is right, check the status line and headers. |
 | the application on port … sent an invalid or conflicting Content-Length | Send one length in decimal digits. Repeated lengths must agree. Never send a length together with `Transfer-Encoding`. |
 | the application on port … tried to switch protocols without agreement | Check that the application sends 101 only for a protocol the visitor asked for. WebSockets need `application_client = "pitu-http"`. |
 | Pitu could not send an answer over HTTP/1.1 | Only with `visitor_engine = "pitu-http"`. A mistake in Pitu. Please [report it](https://github.com/sokmo-io/pitu/issues). |
+| PHP-FPM sent less than its Content-Length | The whole answer came with the headers, so Pitu could still send a 502. Check the length the script sets. |
 | Pitu refused the answer of PHP-FPM | Look in the PHP log for a broken response or headers that contradict each other. |
 | Pitu could not pass a request on to the application on port … | A mistake in Pitu. Please [report it](https://github.com/sokmo-io/pitu/issues). |
 | the request did not reach the application on port … in time | Usually the application hangs in the middle of an upload. Over HTTP/2, all uploads of a visitor share one limit, so it can also be another upload, whose application takes nothing. The time is `stream_idle_seconds`. |
 | the application on port … did not answer in time | It works on the request for longer than `response_seconds`. Move long work to a queue, or raise the limit. |
-| an answer of the application on port … broke off in the middle | It crashed or was stopped while it answered, or a part of the answer was not valid HTTP. Its own log has the error. The visitor already had the status, and sees a page or a download that ends too early. |
+| an answer of the application on port … broke off in the middle | The connection ended before the body was complete. Check the application log for a crash or restart. The visitor already had the status, and sees a page or a download that ends too early. |
+| the application on port … sent an invalid body | Check the chunks and trailers of the HTTP answer, or the records from PHP-FPM. The visitor already had the status. |
 | Pitu has no right to read a file of the public folder, so the application on port … got the request | Give the user of Pitu the right to read the files, and to go through every folder on the way. A deploy has to do that for each release. |
 | the disk did not find a file of the public folder in time, so the application on port … got the request | The disk is very slow or hangs. Look at its load, and at the network if the folder is on another server. |
 | Pitu could not read a file of the public folder, so the application on port … got the request | Usually Pitu has no file handle left. Raise the number as above. If that is not it, look for errors of the disk in the log of the system. |
 | a file of the public folder changed or could not be read any more while it was sent | Something wrote into a file that visitors load. [Write a new file instead](guides/files.md#uploads). The visitor sees a download that ends too early. |
+| Pitu could not find the socket of PHP-FPM | Check that PHP-FPM started and that the path in `socket` exists. |
 | PHP-FPM does not listen on its socket | Is PHP-FPM running? If it is, compare `socket` with `listen` in the file of its pool. |
 | Pitu has no right to open the socket of PHP-FPM | Look at `listen.owner`, `listen.group` and `listen.mode` in the file of the pool. |
 | every process of PHP-FPM is busy, and its queue is full | Look for slow pages first. If they are as fast as usual, raise `pm.max_children` if the server has the memory for it. |
-| all 8 PHP processes are busy | The same. Requests waited for 10 seconds, or the queue of Pitu was full. If you change `pm.max_children`, change `processes` too. There is one line and then a count for each minute. |
+| the queue for 8 PHP processes is full | Pitu had no place for the request. Look for slow pages first. Then check that `processes` matches `pm.max_children`. There is one line and then a count for each minute. |
+| a request waited 10 seconds in the queue for 8 PHP processes | The request had a place but its turn never came. Look for slow pages. This has its own line and count. |
 | processes is not the same as for site …, and … is the same socket | Two paths lead to one socket. Give both sites the same number, the `pm.max_children` of its pool. Until then the smallest one counts for both. |
 | the socket or the public folder with its index.php cannot be used, see the last reload | The line of the last reload or start says why. |
 | slow visitors of PHP sites hold as much memory as they may, and there is no room for another body | Very many visitors read or send slowly at the same time. It ends by itself. If it does not, look for one address with many connections. |
 | the disk has no room for a large body … | Make room on the disk with the folder for uploads, or name a folder on another one with `--uploads`. If the disk has much room, very many uploads arrive at the same time, and it ends by itself. |
 | one visitor has several large bodies on the disk … | Usually somebody sends very much at once, and then the limit does its work. If it is a proxy or a CDN, [name it](guides/proxies.md). |
+| Pitu could not read the request body from disk after PHP-FPM answered | Check the disk that holds uploads. PHP-FPM started its answer before it got the whole request. |
 | Pitu could not keep a large body on the disk, or not in time … | At a start and a reload, Pitu looks at the folder for uploads and says what is wrong with it. If there is no such line, the disk fails or is very slow. |
 | No room for another connection or request: max_connections is … | The visitor got a 503. A new connection over HTTPS was closed without an answer. Raise `max_connections` if the server has the memory for it. If the number of visitors is usual, look for an application that became slow, because its requests stay open for longer. |
 | No room for another connection from one address: max_connections_per_ip is … | Often a proxy or a CDN that you did not name, which has connections for many visitors. [Name it](guides/proxies.md). Or somebody opens very many connections, and then the limit does its work. |

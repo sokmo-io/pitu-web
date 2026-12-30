@@ -25,6 +25,7 @@ The [phase 1 plan](plans/phase-1.md) describes each slice.
 - [x] Configuration, routing and request checks
   - [x] [Help in the editor](configuration.md#help-in-the-editor) for `pitu.toml` ([#225](https://github.com/sokmo-io/pitu/issues/225))
   - [x] [Say what kind of value an option takes](configuration.md#checking-a-file) ([#263](https://github.com/sokmo-io/pitu/issues/263))
+  - [x] [Suggest the spelling or table for an unknown key](configuration.md#checking-a-file) ([#308](https://github.com/sokmo-io/pitu/issues/308))
 - [x] HTTP/1.1 server with a streaming proxy and reload
   - [x] Help at the first start and when checking a file ([#200](https://github.com/sokmo-io/pitu/issues/200))
   - [x] [Check the server before the first start](configuration.md#checking-the-server) ([#215](https://github.com/sokmo-io/pitu/issues/215))
@@ -38,7 +39,7 @@ The [phase 1 plan](plans/phase-1.md) describes each slice.
 - [x] TLS and HTTP/2 ([#12](https://github.com/sokmo-io/pitu/issues/12))
 - [x] Automatic certificates over port 80 ([#13](https://github.com/sokmo-io/pitu/issues/13))
 - [ ] Automatic certificates over port 443 ([#14](https://github.com/sokmo-io/pitu/issues/14))
-- [ ] Release switches ([#15](https://github.com/sokmo-io/pitu/issues/15))
+- [ ] Release switches over [the control socket](rfcs/0015-control-socket.md) (draft, [#15](https://github.com/sokmo-io/pitu/issues/15))
 - [x] Trusted proxies ([#16](https://github.com/sokmo-io/pitu/issues/16))
 - [ ] Path routing and WebSockets ([#17](https://github.com/sokmo-io/pitu/issues/17))
   - [x] [A port, limits or a block for a path](configuration.md#path-rules). A test with a real Reverb server is left
@@ -53,6 +54,7 @@ The [phase 1 plan](plans/phase-1.md) describes each slice.
 - [ ] Maintenance mode ([#23](https://github.com/sokmo-io/pitu/issues/23))
   - [x] [Serve a maintenance page](configuration.md#maintenance-mode) while the application is stopped
 - [ ] Files from the public directory ([design](rfcs/0008-public-files.md), [#32](https://github.com/sokmo-io/pitu/issues/32))
+  - [x] [Serve precompressed public files](configuration.md#precompressed-files)
   - [x] Keep the port and public folder together on reload ([#227](https://github.com/sokmo-io/pitu/issues/227))
 - [ ] PHP sites through PHP-FPM, built in ([design](rfcs/0009-php-fpm.md), [#39](https://github.com/sokmo-io/pitu/issues/39)). Sites, large uploads and a queue in order [work](guides/php.md). [What nginx and Apache reach](research/engine-prototypes.md#php-behind-nginx-and-apache) is measured
 - [ ] Every parity check on a test server ([#25](https://github.com/sokmo-io/pitu/issues/25))
@@ -60,13 +62,14 @@ The [phase 1 plan](plans/phase-1.md) describes each slice.
 ## Phase 2: Sokmo integration
 
 - [ ] A package and a hardened service ([#28](https://github.com/sokmo-io/pitu/issues/28))
+  - [x] [Build and install a local Debian package](guides/debian.md) with the service
 - [ ] The agent writes the configuration ([#29](https://github.com/sokmo-io/pitu/issues/29))
 - [ ] Moving a server from Caddy to Pitu and back ([#30](https://github.com/sokmo-io/pitu/issues/30))
 - [ ] Wildcard hosts, DNS-01 and uploaded certificates ([#31](https://github.com/sokmo-io/pitu/issues/31))
 - [ ] HTTP/3 ([#24](https://github.com/sokmo-io/pitu/issues/24), [design](rfcs/0006-http3.md)). It moved here on 26 December 2026: most Laravel sites need PHP-FPM, and every browser that speaks HTTP/3 also speaks HTTP/2
 - [ ] Active health checks and a status page ([#33](https://github.com/sokmo-io/pitu/issues/33))
 - [ ] Custom redirects ([#34](https://github.com/sokmo-io/pitu/issues/34))
-- [ ] Load balancers and Unix sockets ([#35](https://github.com/sokmo-io/pitu/issues/35))
+- [ ] Load balancers, Unix sockets and limits per site ([#35](https://github.com/sokmo-io/pitu/issues/35), [draft](rfcs/0014-connections.md))
 - [ ] Protected dashboards and a server behind its CDN ([#36](https://github.com/sokmo-io/pitu/issues/36))
 - [ ] Request IDs ([#37](https://github.com/sokmo-io/pitu/issues/37))
 - [ ] Tell the agent when errors rise after a switch ([#52](https://github.com/sokmo-io/pitu/issues/52))

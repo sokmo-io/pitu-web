@@ -8,6 +8,7 @@ Pitu is in early development. Pages marked **plan** describe what it will do. Ev
 | --- | --- |
 | [Getting started](getting-started.md) | Build Pitu, serve a site on your own machine and reload it |
 | [Run Pitu on a server](guides/server.md) | Install it as a service on a server for tests, with HTTPS |
+| [Install the Debian package](guides/debian.md) | Build, install, upgrade and remove Pitu on Ubuntu |
 
 ## Guides
 
@@ -59,8 +60,15 @@ Pitu is in early development. Pages marked **plan** describe what it will do. Ev
 | [RFC 0011: Access logs](rfcs/0011-access-logs.md) · draft | One line for each request: what it says, what stays private, and what happens when the disk is full |
 | [RFC 0012: Compressing answers](rfcs/0012-compression.md) · draft | Which answers leave as gzip or zstd, what changes in their headers, and how much memory that may take |
 | [RFC 0013: Metrics](rfcs/0013-metrics.md) · draft | What Pitu hands to the connection, how answers end and what the agent can read over a private Unix socket |
+| [RFC 0014: Connections](rfcs/0014-connections.md) · draft | Who may name a visitor, how to reach an application on a Unix socket and what to count for one site |
+| [RFC 0015: The control socket](rfcs/0015-control-socket.md) · draft | How to switch a release, recover a lost answer and know when the old application can stop |
+| [RFC 0016: Certificate alerts](rfcs/0016-certificate-alerts.md) · draft | When to tell the owner and how to try one site again after a repair |
 | [Existing servers](research/existing-servers.md) | What twelve other servers do, with sources |
 | [Engine prototypes](research/engine-prototypes.md) | The evidence behind RFC 0002 |
+| [HTTP semantics in Pitu](research/rfc9110.md) | How Pitu serves files and forwards requests, with tests and known differences from RFC 9110 |
+| [HTTP/1.1 in Pitu](research/rfc9112.md) | Which tests cover the server and gateway rules in RFC 9112 |
+| [HTTP/2 in Pitu](research/rfc9113.md) | Which tests cover the server rules in RFC 9113 |
+| [HTTP/2 priorities in Pitu](research/rfc9218.md) | Which tests cover the server and gateway rules in RFC 9218 |
 
 ## Work on it
 

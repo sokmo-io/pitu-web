@@ -154,7 +154,7 @@ One [priority search tree](../crates/pitu/src/rate/clients.rs) serves every rule
 
 Before giving a client a new place, Pitu checks whether its rule holds fewer than three times the number of places still free. It checks again for each match, counting any places just taken. A rule on its own can take 49,152 of the 65,536 places. Several crowds can use them all, especially if they arrive one after another. Nobody loses a place to make room. A place lasts at least until the allowance refills, and a rule that refuses a client keeps its place through the promised retry.
 
-Each place holds one weak reference to its rule. The number of weak references gives the count directly under the table lock. Moving an entry in the tree leaves that count alone and freeing it returns one place. Only matching rules take part in the decision. A reload keeps the same rule and count when the rate is unchanged. A changed or removed rule can still hold places until its old counts expire. When the last revision using it goes, Pitu frees the shared allowances. The rule’s allocation stays until the last place expires.
+Each place holds one weak reference to its rule. The number of weak references gives the count directly under the table lock. Moving an entry in the tree leaves that count alone and freeing it returns one place. Only matching rules take part in the decision. A reload keeps the same rule and count when the rate is unchanged. A changed or removed rule can still hold places until its old counts expire. When the last revision or waiting request using it goes, Pitu frees the shared allowances. The rule’s allocation stays until the last place expires.
 
 A client without a place uses one of its rule’s 256 [shared allowances](../crates/pitu/src/rate/shared.rs). A random hash of the IPv4 /24 or IPv6 /48 chooses which one. Several networks can land together, and very many networks can use up all 256. If a place opens, it carries over the shared debt. Going the other way is possible only after the private allowance has refilled.
 
@@ -201,6 +201,13 @@ They work at three places:
   sees a broken connection, never a body that looks complete.
 - **The way to the application** has a limit to connect, to take the request and to
   start its answer.
+
+**Requests without a body.** With the default client for applications,
+[pitu-http](../crates/pitu/src/server/exchange.rs), such a request needs no
+state that its two sides share. The limits are the same. If the application
+answers before it has taken all headers, both sides hold the place of the
+request until both are done. WebSocket handshakes, PHP and `application_client =
+"hyper"` always share it.
 
 **Uploads that take turns over HTTP/2.** Both engines measure the body when
 the application asks for it. Each upload starts with 20 seconds to spare.
@@ -342,7 +349,7 @@ passes, only that request is reset. These limits are for the
 | What | Limit |
 | --- | --- |
 | Open requests | 100. More are refused, and the client can send them again. |
-| Data held for one request | 64 KiB of its body, and 64 KiB of its response |
+| Data held for one request | 64 KiB of its body, and 64 KiB of its response. A complete copy of a file counts in the room that all copies share: [2 MiB](rfcs/0008-public-files.md#the-disk-memory-and-open-files) for build files and [16 MiB](rfcs/0012-compression.md#files) for compressed ones. |
 | Request bodies held for the connection | 1 MiB. While that is used up, no upload on it counts as slow. |
 | Headers of a request | `header_kib` |
 | Answers that wait for the client | At least 30,000 bytes in 60 seconds if a window is the reason, and in 180 seconds if the socket is. If the window of one request is the reason, that request ends, and otherwise the connection. Meanwhile the time of each single request goes on at a tenth of its speed. |
@@ -405,6 +412,12 @@ how much of it can leave now, by both windows and by the room in the next write,
 reads no more than that. An answer that starts before the application has the whole
 request has a task of its own, and keeps up to 32 KiB.
 
+The [HTTP/2 tests](../crates/pitu-http/tests/http2/traffic.rs) count the parts the
+connection takes from each answer. If either window is shut before the body starts,
+the connection asks for no part. If the socket takes nothing, one batch waits and
+the connection asks for no more until it leaves. A quiet connection keeps its header
+tables and [gives back its buffers](../crates/pitu-http/tests/memory.rs).
+
 HTTP/2 remembers recent header values for as long as the connection is open. hyper
 hands these out as parts of its read buffer, so every value kept a whole buffer in
 memory. That was the [memory problem](research/engine-prototypes.md#memory-grows-with-busy-http2-connections)
@@ -446,7 +459,8 @@ lookup and without a lock.
   a file. Pitu compares the token with every open one, all in full, so the time of an
   answer says nothing about them. Only such a path takes the lock on the list. Any other
   challenge path goes the normal way.
-- **The way to the issuer.** Only `https`, with the authorities of the system. A request
+- **The way to the issuer.** Only `https`, with the authorities of the system, through the
+  client of [`pitu-http`](rfcs/0003-pitu-http.md) and one connection for each request. A request
   ends after 30 seconds and an answer after 256 KiB. Redirects are not followed, and an
   issuer cannot send Pitu to plain HTTP. If its directory came from a public address, it
   cannot send Pitu to one inside a network either. Pitu looks at the address that it
@@ -529,7 +543,7 @@ can differ after many connections of one core close. New ones fill that gap firs
 | --- | --- |
 | Slots for connections, requests and connections to applications | Client connections |
 | Places in the queue of a restarting application | Unused connections to applications |
-| The revision in use and its version, with the certificates | A reference to that revision |
+| The revision in use and its version, with the certificates | A reference to that revision, and one to its settings |
 | The keys for session tickets | |
 
 Slots are atomic numbers, so every limit is exact for the whole process. Each
@@ -578,9 +592,11 @@ changing different ones.
   `header_kib` with hyper. A turn that brings nothing new ends this, so nothing waits for
   the client.
 - **Reload.** Pitu publishes the new revision and then a new version number. A core
-  compares the number at every request, and a request keeps the revision that it
-  started with. After a reload has finished, no core starts a request with the old
-  revision.
+  compares the number at every request, and a request starts with one revision.
+  After looking for a file, it keeps only the settings of that revision, without
+  the open folders. For PHP it also keeps the real path of the release with its
+  socket and queue. After a reload has finished, no core starts a request with the
+  old revision.
 - **Stop.** All cores drain at the same time, within one limit of 30 seconds.
 - **Failure.** Pitu opens every address and starts every core before it accepts a
   connection, and exits if one of them fails. A panic in a request ends only its
@@ -692,8 +708,11 @@ log says about them. [The guide](configuration.md#when-a-request-fails) has each
   goes on.
 - **All messages of a running server take this way**, also those about a reload, a
   certificate and the stop. One that wrote by itself would wait for the same log. At most
-  1,000 of them wait, and later ones are lost. A stop waits one second at most for the
-  last lines. Lines that the disk refuses are lost, because Pitu does not try them again.
+  1,000 of them wait, and later ones are lost. Once 500 wait, Pitu drops further lines
+  from PHP. The writer takes the count of missing messages with the queue and writes it
+  in place of the first missing message. This line takes no place in the queue. A stop
+  waits at most one second for the last lines. Lines that the disk refuses are lost,
+  because Pitu does not try them again.
 - **Nothing of a request is in a line.** The site and the numbers come from the
   configuration.
 - **The first complete answer after a failure** on an application port has a line of
@@ -703,16 +722,24 @@ log says about them. [The guide](configuration.md#when-a-request-fails) has each
   and port. When no application has a mark, an answer checks one atomic count and
   skips the log.
 
-The access log ([#18](https://github.com/sokmo-io/pitu/issues/18)) and the metrics
-([#19](https://github.com/sokmo-io/pitu/issues/19)) can use the same list.
+- **Each reason has a counter.** The entry and the counter change in one place, so the
+  limit on lines leaves nothing out of the count. A reader takes the numbers without the
+  lock of the log. They have [fixed names](rfcs/0013-metrics.md#why-requests-failed) and
+  no site.
+
+The access log ([#18](https://github.com/sokmo-io/pitu/issues/18)) can use the same list.
 
 ## Metrics
 
-The server counts how often a rule finds no room in the [rate table](#rate-limits).
+The server counts how often a rule finds no room in the [rate table](#rate-limits),
+how many messages the log had no room for, and how often each
+[reason for a failure](#why-requests-fail) came up.
 Only tests collect [per-site metrics](rfcs/0013-metrics.md) today.
 Each [`SiteMetrics`](../crates/pitu/src/metrics.rs) row covers one site on
-one worker. The plan uses the site's `id` across reloads. Aliases and
-redirects share its counters. An unknown host must never create a series.
+one worker. A reload keeps the counters of each site whose `id` stays in use.
+A request still in flight keeps its own row, so it cannot change the counters
+of a site that leaves and returns. Aliases and redirects share its counters.
+An unknown host must never create a series.
 
 An answer adds one status and one end, even when dropped. A 200 can
 count alongside `application` if the source breaks off halfway through.

@@ -19,7 +19,7 @@ php = { socket = "/run/shop.sock" }
 
 **Only `index.php` of the public folder runs, and that name is no setting.** `/other.php` and `/index.php/x` go to `index.php` too, with the address in `REQUEST_URI`. Pitu never sends `PATH_INFO`, so PHP has nothing to guess from. An application with many PHP files, such as WordPress, needs a second kind of site, which is a later step.
 
-The path of `index.php` is the real one, found when the folder was opened at the reload. PHP never sees `current`, so a request that began before a switch loads all its files from the release where it began.
+The path of `index.php` is the real one, found when the folder was opened at the reload. PHP never sees `current`. Once Pitu has looked for a public file, the request keeps the path and lets go of the open folder. [Keep the old release in place](../guides/php.md#after-each-deploy) until its last script has finished, including work after the answer.
 
 **A program and its socket stay together.** Each pool can have a user, a version of PHP and settings of its own. If a reload cannot use the new folder, the site keeps the last one with the socket that belongs to it, as long as `index.php` is still there. If it is not, the site answers with 502, and only its files go on. An old program never runs at a new socket.
 
@@ -35,13 +35,13 @@ PHP-FPM keeps a connection open if the web server asks for it. Then the process 
 
 | Rule | Why |
 | --- | --- |
-| Connect only when there is something to send, and send the head and the first part of the body at once | A connection that says nothing holds a process for five seconds. |
+| Connect after the request is complete. Offer the head and the first body record in one write, including the empty record at the end if the body fits. | A connection that says nothing holds a process for five seconds. The socket can take fewer bytes, and a body record holds at most 65,535 bytes. |
 | Collect the whole body first, up to 64 KiB in memory and a larger one [in a file](#uploads) | A form that arrives slowly would hold a process for all of that time, and PHP would run one that breaks off without the rest of it. |
 | Close the sending side after the last byte of the request | At the end, PHP waits until the web server has closed. With this it goes on at once, also with work after the answer. |
-| Read ahead for a slow visitor, up to 512 KiB for a request | PHP is done as soon as Pitu has the answer. A larger answer holds its process until less than that is left. |
+| Read ahead up to 512 KiB per request. Take another part only while the site holds less than three times the room still free below 24 MiB | PHP is done as soon as Pitu has the answer. A larger answer holds its process until less than that is left. One site on its own stops at about 18 MiB, so 36 slow visitors with a full 512 KiB each leave room for other sites. An answer without room goes on when its visitor takes a part, and looks for room every 100 ms. A reload keeps the count with the `id` of the site, even if its socket changes. |
 | Hold at most about 32 MiB of bodies and of answers read ahead for the whole server, and read no answer ahead above 24 MiB. Without room, a small body gets a 503 and a large one goes to its file sooner | An answer can wait at PHP, and a form cannot. So slow readers do not take the room of the forms, however many there are. |
 | Take the first part of a body above that limit too | A form in one piece needs PHP only for a moment. Without this, some hundred slow forms would refuse the forms of everybody. It is at most 64 KiB for each open request, so with the default of 10,000 for `max_connections` never more than 625 MiB, and that only if PHP takes none of them. |
-| Give a part of an answer to a visitor who asks for one, whatever the limits say | Otherwise nothing would go on. It has a count of its own until it has left, as has what PHP sends together with the head. That is at most about 64 KiB for each open request, or some more with hyper. The more of it there is, the less is read ahead, and it never takes the room of the forms. |
+| Give a part of an answer to a visitor who asks for one, whatever the limits say | Otherwise nothing would go on. It has a count of its own until it has left, as has what PHP sends together with the head. That is at most about 64 KiB for each open request, or some more with hyper. The more of it there is, the less is read ahead, and it never takes the room of the forms. It does not count for a site, so some 400 slow visitors of one site can still leave the others no room to read ahead. |
 
 ## What PHP gets
 
@@ -122,7 +122,7 @@ There is no other setting. The numbers below follow from `processes`, or are the
 | And when it is full? | The visitor with the longest line loses the newest request of it, if the new one belongs to somebody with a shorter line. PHP never saw that request. So one address cannot fill the queue for the others. |
 | Where is the body of a request that waits? | In memory or on the disk, and it counts for the [limits](#uploads) there until PHP has it. The queue adds no room of its own. |
 | How long? | 10 seconds. After that most visitors are gone. |
-| What does a visitor see who waited for nothing? | A 503 with `Retry-After: 10`. The log says `all 8 PHP processes are busy`, once in a burst and then a count for each minute. |
+| What does a visitor see who waited for nothing? | A 503 with `Retry-After: 10`. The [log](../configuration.md#when-a-request-fails) distinguishes a full queue from a wait of 10 seconds. Each gets one line in a burst and then a count for each minute. |
 | A visitor who leaves the queue? | The request is dropped, and PHP never hears of it. |
 | A reload? | Everybody keeps their place if the socket stays, and a new number counts as soon as the new configuration does. If the site has another socket now, a request that waits stays with the release where it began. It moves to the queue of the new socket when the old one belongs to another site or is gone, and its 10 seconds go on. If nobody else has the old socket and its last processes are still busy, Pitu learns that it is gone only at the next turn, so somebody can wait there until the 10 seconds are over. |
 | A reload that sets `processes` for the first time? | Uploads that began before it go to PHP without a turn, and so do not count. That is over when the last of them is. |
@@ -134,7 +134,9 @@ There is no other setting. The numbers below follow from `processes`, or are the
 
 ### What Pitu can see
 
-**A place is taken from the connection until PHP-FPM closes it.** That covers a script that works on after an announced `Content-Length`, and one that nobody wants any more. When a visitor leaves, or the time for the answer is over, PHP does not notice before it writes. So Pitu keeps such a connection until the first byte or the end, for at most `response_seconds` more, and then closes it. It only listens there: no more of the request leaves, or PHP could still do what the visitor heard had failed. Without that, somebody who presses reload again and again would fill the pool, and Pitu would call it empty.
+**On a successful request, Pitu gives the place back when PHP-FPM reports the end of the request.** A script can send all the bytes of its announced `Content-Length` and still hold its place until then.
+
+When a visitor leaves, or the time for the answer is over, PHP does not notice before it writes. So Pitu keeps such a connection until the first byte or the end, for at most `response_seconds` more, and then closes it. It only listens there: no more of the request leaves, or PHP could still do what the visitor heard had failed. Without that, somebody who presses reload again and again would fill the pool, and Pitu would call it empty.
 
 **These connections have open files of their own.** Pitu sets aside one for each process of each socket, and one for the request in front, beside the three for each connection of a visitor. It keeps no more than that. Two different paths to one socket are counted as two sockets here, because the limit is checked before the paths are followed. After a reload there can be more, from an old socket or a larger number. Then Pitu closes the ones that are too many, and their places are free although PHP may still be at work. Only a script that works on after its whole answer is never cut off for that.
 
@@ -142,7 +144,7 @@ There is no other setting. The numbers below follow from `processes`, or are the
 
 **A visitor whose dropped requests hold half of the processes gets no further one,** and with one to three processes that begins at the first. PHP works on for these requests, so somebody could open and drop slow pages one after the other and keep everybody else away, without one request in the queue. The next request of that visitor waits until PHP ends enough of them, also while a process is free. The others pass. This is no limit for requests that are at PHP already: whoever has all processes and drops all of these requests at once holds them until PHP ends them, as with pages that they wait for.
 
-**It cannot see work after `fastcgi_finish_request()`.** Laravel calls that for every answer, and `defer()` and the end of each middleware run after it. PHP-FPM reports the end of the request then and closes the connection, and nothing tells Pitu that the process is still busy. So Pitu can send a few requests too many, never more than `processes`. They wait in the queue of the system as they would without `processes`. Nobody gets an error from that. Only their order is fixed, and `/up` can stand behind them.
+**It cannot see work after `fastcgi_finish_request()`.** Laravel calls that for every answer, and `defer()` and the end of each middleware run after it. PHP-FPM reports the end of the request then and closes the connection, and nothing tells Pitu that the process is still busy. With one process, the next request can wait at the socket while the one after it waits in Pitu. The usual time limits still apply. A public file needs no PHP process, but `/up` can wait behind requests already at the socket.
 
 ### `/up` first
 
@@ -166,7 +168,27 @@ Pitu cannot check `processes`, and somebody will change the pool and forget the 
 - One visitor who waits for slow pages can hold all processes until they end. The turns begin when the next one is free.
 - Visitors behind a proxy that the site does not name are one visitor for Pitu. They share one line, and what they dropped counts together.
 
+## Time in the PHP queue (proposal)
+
+**Measure the wait for a turn in Pitu.** A local socket cannot tell Pitu when a PHP process starts the script. Even with a turn, a request can wait in the system while a process finishes work after its last answer.
+
+In [`Gateway::ask`](../../crates/pitu/src/server/php.rs), the upload is complete. For a pool with a queue, `Gateway::turn` reads a monotonic clock just before [`Turns::admit`](../../crates/pitu/src/turns.rs). Stop timing when Pitu gets a turn, the queue refuses or displaces the request, the wait expires or a reload makes it leave that queue. A reload that leaves it in place keeps the clock running. Add the intervals across retries and changes of socket, as `Queueing::waited` already does for the ten-second limit. Leave out connecting, pauses during a restart and the work of PHP.
+
+**Count the request once**, even if the visitor leaves. Cancellation while waiting skips the addition after the wait today. Keep the start of the open interval with the request and close it on cancellation too. An immediate admission or refusal adds zero to the reported wait. Leave the existing time limit calculation alone. With no attempt at a Pitu queue, report `null` and take no sample.
+
+**One access line.** Add `php_wait_us` in whole microseconds to the [proposed access log](0011-access-logs.md#where-the-time-went). In this example, shown in part, the visitor waited 80 ms for a turn and another 250 ms between attempts.
+
+```json
+{"site":"shop","status":200,"end":"complete","duration_us":410000,"queue_us":330000,"php_wait_us":80000}
+```
+
+`queue_us` includes both waits. Adding the two fields would count the turn twice. Keep the existing failure messages for a full queue and an expired wait.
+
+**Site numbers and cost.** Use the [site histogram](0013-metrics.md#series) pattern for `pitu_php_wait_seconds` with the same bounds, sum and count. Charge the original site id even when sites share a pool. Reuse the two clock readings and the first poll of each attempt. Keep one optional total per request. Cancellation during a wait needs one final reading. With metrics on, add the total to the sum and increment one bucket on the worker's site row. Derive the count from the buckets. The log writer formats one more field. With both off, skip the extra accounting.
+
+**What to check.** If the share waiting over 100 ms rises, check slow scripts and long event streams, then compare `processes` with `pm.max_children` before adding capacity. If only `queue_us` rises, check for restarts. A low wait and a long time to first byte can still mean a busy pool.
+
 ## Next
 
-- **How long requests waited** for a process, in the numbers of a site.
+- **How long requests waited** for a process, in the log and the numbers of a site, as [proposed above](#time-in-the-php-queue-proposal).
 - **A second kind of site** for applications with many PHP files.
