@@ -56,7 +56,7 @@ assuming a fixed renewal date.
 | HTTP/3 over QUIC | Serve on UDP port 443 and advertise `Alt-Svc` only when that port is reachable. | Must | 2 | Caddy enables it by default [K]. Pingora has no HTTP/3 yet. River is paused. Pingap support is unclear [U]. |
 | WebSocket passthrough | Handle upgrades automatically and allow long idle periods on WebSocket routes. | Must | 1 | nginx needs explicit `Upgrade` and `Connection` headers. |
 | Server-sent events (SSE) | Stream events as they arrive. Honour `text/event-stream` and `X-Accel-Buffering: no`. | Must | 1 | nginx streams when proxy buffering is disabled. |
-| Inbound PROXY protocol | Accept v1 and v2 only from allowlisted load balancers on a configured listener. | Should | 2 | HAProxy, nginx and Traefik accept it, as do Caddy [K] and Sozu [K]. |
+| [Inbound PROXY protocol](rfcs/0014-connections.md#from-a-load-balancer) | Accept v1 and v2 only from allowlisted load balancers on a configured listener. | Should | 2 | HAProxy, nginx and Traefik accept it, as do Caddy [K] and Sozu [K]. |
 | HTTP/2 upstreams | Offer cleartext HTTP/2 (h2c) for applications that request it. | Could | 4 | Pingora supports HTTP/2 upstreams, and nginx does since 1.29.4. |
 | gRPC | Forward calls over HTTP/2 to an h2c upstream. | Could | 4 | Pingora proxies gRPC. Pingap lists gRPC-Web. |
 | Outbound PROXY protocol | Send connection details to an upstream that explicitly expects them. | Could | 4 | HAProxy and Traefik can send the header. |
@@ -90,7 +90,7 @@ agent uses it in phase 2 and the panel exposes it to operators in phase 3.
 | Timeouts | Set connect, read, write and idle limits per route. Start with 5 s to connect, 5 min for the response to start and 1 h idle for streams and WebSockets. | Must | 1 | HAProxy separates connection and request timeouts [K]. |
 | Waiting for a restart | Hold new requests for up to 10 s while the application restarts, then answer 502. At most 1,000 per site wait at once. | Must | 1 | Caddy holds requests with `lb_try_duration`. |
 | Release switch and rollback | Check the candidate, switch new requests in one step, verify and roll back on failure. Report outstanding requests until the old release drains. | Must | 1 | nginx reloads upstreams. Plus offers live updates. Neither operation confirms an application release. |
-| Unix sockets | Let the agent select a local socket with file permissions instead of a TCP port. | Should | 2 | nginx, Caddy and Pingora support Unix sockets. |
+| [Unix sockets](rfcs/0014-connections.md#an-http-application-on-a-unix-socket) | Let the agent select a local socket with file permissions instead of a TCP port. | Should | 2 | nginx, Caddy and Pingora support Unix sockets. |
 | Active health checks | Probe the configured health route every 5–10 s and report changes to the panel. | Should | 2 | Caddy provides active checks [K]. nginx requires Plus. |
 | Retries | Retry only idempotent requests on connection failure. Never replay a write across a switch. | Should | 3 | nginx uses `proxy_next_upstream` and HAProxy has `retry-on` [K]. |
 | Request buffering | Stream uploads by default. Allow bounded buffering on routes with slow uploads. | Should | 3 | nginx buffers by default. Traefik offers middleware. |
@@ -111,7 +111,7 @@ agent uses it in phase 2 and the panel exposes it to operators in phase 3.
 | Files of earlier releases | Look up a hashed build file that the current release no longer has in the earlier releases on the server, so a page that was open during a deploy keeps working. | Should | 2 | Other servers answer 404 unless the files are copied along. |
 | Conditional and range requests | Honour `ETag`, `Last-Modified` and byte ranges for assets, including resumable downloads. | Must | 1 | nginx and Apache handle these for static files. |
 | Public directory | Optionally serve existing files from `public/` and the configured `storage` link. Proxy misses to the app. | Must | 1 | Caddy has `file_server` [K]. Pingap has a static file plugin. |
-| Precompressed files | Select a `.br`, `.zst` or `.gz` sibling when the client accepts it. | Should | 2 | Caddy selects precompressed variants [K]. nginx has `gzip_static`. |
+| Precompressed files | Send a [smaller, current `.zst`, `.br` or `.gz` file](configuration.md#precompressed-files) beside an eligible public file when the client accepts it. | Should | 1 | Caddy selects precompressed variants [K]. nginx has `gzip_static`. |
 | Cached public responses | Keep explicitly public responses in memory, off by default. One request fills an entry while the others wait. Never store an answer that sets a cookie or belongs to a signed-in visitor. | Should | 3 | nginx has `proxy_cache` and LiteSpeed has LSCache. Pingora's cache API is experimental. |
 | Stale responses | Honour `stale-while-revalidate` and `stale-if-error` within the allowed window. | Should | 3 | nginx can update in the background. Envoy also supports stale responses [K]. |
 | Clearing by tag | Let the application clear entries by tag over the local socket. Tags of one site never touch another. | Should | 3 | The purge API of nginx is part of its paid edition. |
@@ -131,7 +131,7 @@ agent uses it in phase 2 and the panel exposes it to operators in phase 3.
 | Blocks for a time | Block an address or network until a given time, changed over the local socket and kept after a restart. | Should | 3 | nginx changes such a list while it runs only in its paid edition. |
 | Slow requests | Allow 10 s for headers, enforce a minimum body rate and expire idle keep-alive connections. | Must | 1 | Apache has `mod_reqtimeout` and HAProxy has `timeout http-request` [K]. |
 | Trusted proxies | Trust forwarded details only from configured peers. Use the Cloudflare ranges refreshed by the agent and accept `CF-Connecting-IP` only from those addresses when enabled. | Must | 1 | Caddy has `trusted_proxies` and a Cloudflare plugin [K]. |
-| Site connection limits | Allow a site to set a tighter concurrent connection limit per IP within the server cap. | Should | 2 | nginx has `limit_conn` [K]. |
+| [Site connection limits](rfcs/0014-connections.md#one-visitor-on-one-site) | Allow a site to set a tighter concurrent connection limit per IP within the server cap. | Should | 2 | nginx has `limit_conn` [K]. |
 | Origin firewall | Let the agent restrict ports 80 and 443 to Cloudflare ranges on a dedicated origin. | Should | 2 | A host firewall can apply the same restriction in front of nginx. |
 | Web application firewall | Evaluate an optional OWASP Core Rule Set integration. Coraza has no direct Rust binding [K]. | Could | 4 | Traefik Proxy uses Coraza through WebAssembly. Native support requires Hub. |
 | Sign-in with an account | Ask for an account before a staging site or a dashboard opens. Who knows the accounts is not decided. | Could | 4 | nginx has OpenID Connect in its paid edition. |
