@@ -8,6 +8,7 @@ const columns = [
     title: "Pitu",
     links: [
       ["Features", "/#works"],
+      ["Config builder", "/builder"],
       ["Benchmarks", "/benchmarks"],
       ["Roadmap", "/#roadmap"],
     ],

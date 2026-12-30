@@ -17,6 +17,8 @@ npm run dev                 # or: npm run build && npm start
   results of the run that Pitu's document names under "Four servers in one run". Who is better is decided there too, and
   only when every round agrees. The build stops when the front page names another winner.
 - `npm run typecheck`, `npm run build` and `npm run check:links` must pass.
+- `npm run check:builder -- <the pitu program>` gives every file that `/builder` can make to Pitu itself and notes the
+  result in `app/builder/checked.json`. `npm test` asks for it after a change of the page or of Pitu's settings.
 
 Cloudflare Pages builds `main` with `npm run build` and serves `build/client`. A host that does not read `_headers` needs
 the same headers in its own configuration. The build writes the script hashes of the content security policy into
