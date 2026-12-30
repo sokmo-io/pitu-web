@@ -38,14 +38,14 @@ The [editor schema](rfcs/0010-editor-schema.md) comes from the configuration typ
    ignores ASCII case, an optional final dot and a valid port. An unknown
    host never falls through to the first site. The [request checks](#request-checks)
    refuse malformed or conflicting authorities first. On a site with
-   [path rules](configuration.md#path-rules) or an address rule, check that the path has a
+   [path rules](configuration.md#path-rules), an address rule or maintenance mode, check that the path has a
    [normal form](../crates/pitu-config/src/paths.rs). Keep the request URI as it came.
 3. **Redirect or proxy.** Answer the [check of an issuer](#automatic-certificates)
    first. Send plain HTTP to HTTPS if the name has a certificate. For a name in
    `redirect_from`, use the configured primary name and retain the path and query. An alias serves the site
    directly. An explicit block or a [sensitive path](configuration.md#sensitive-paths)
    on any reading answers 404, even on a public path. The built-in list ignores
-   ASCII case and checks for a host before and after decoding. On sites without
+   ASCII case and checks for a host before and after decoding. Outside maintenance mode, on sites without
    path or address rules, a path without a normal form gets a separate check
    for sensitive names. Its spelling never changes for the application.
    The site and every
@@ -53,6 +53,9 @@ The [editor schema](rfcs/0010-editor-schema.md) comes from the configuration typ
    the visitor address or Pitu answers 403. Only an exact public path that
    agrees with the original spelling and every reading skips these rules.
    Apply every matching [rate limit](#rate-limits), including on a public path.
+   In [maintenance mode](configuration.md#maintenance-mode), answer 503 unless
+   the same exact public path exception applies. Each revision holds its pages
+   in memory. A request needs no file lookup on disk.
    Choose the port from
    the normal form alone. Resolve each limit for every reading using the most
    specific match that sets it or the site value, then keep the lowest value.
@@ -91,13 +94,16 @@ does no input or output and does not depend on the engine.
 | A well-formed host that no site uses | 421 |
 | A host that does not belong on [this TLS connection](#names-on-a-tls-connection) | 421 |
 | More than 100 headers. The parts of a split `Cookie` header count as one. | 431 |
-| A path with no normal form on a site with path or access rules | 400 |
+| A path with no normal form on a site with path rules, access rules or maintenance mode | 400 |
 | A blocked or sensitive path after challenges and redirects | 404 |
 | An address refused by the site or any matching path | 403 |
+| A request above a rate limit | 429 |
+| A site in maintenance mode, except on an exact public path | 503 |
 | A `Content-Length` above the limit of the site | 413 |
 
-Over HTTP/1.1 the connection closes after a refused request. Over HTTP/2 it stays
-open, because the frames show where a request ends.
+Over HTTP/1.1 the connection closes after a refused request, except that a
+maintenance 503 keeps the connection open when the request has no body.
+Over HTTP/2 it stays open, because the frames show where a request ends.
 
 The engine that reads the request settles some of these cases before Pitu sees
 them. hyper does so today: equal repeated lengths count as one, and with
@@ -148,7 +154,9 @@ Before giving a client a new place, Pitu checks whether its rule holds fewer tha
 
 Each place holds one weak reference to its rule. The number of weak references gives the count directly under the table lock. Moving an entry in the tree leaves that count alone and freeing it returns one place. Only matching rules take part in the decision. A reload keeps the same rule and count when the rate is unchanged. A changed or removed rule can still hold places until its old counts expire. When the last revision using it goes, Pitu frees the shared allowances. The rule’s allocation stays until the last place expires.
 
-A client without a place uses one of its rule’s 256 [shared allowances](../crates/pitu/src/rate/shared.rs). A random hash of the IPv4 /24 or IPv6 /48 chooses which one. Several networks can land together, and very many networks can use up all 256. If a place opens, it carries over the shared debt. Going the other way is possible only after the private allowance has refilled. Pitu warns when it first charges a shared allowance or fills the last place. The warning stays quiet until at least half the table has been free.
+A client without a place uses one of its rule’s 256 [shared allowances](../crates/pitu/src/rate/shared.rs). A random hash of the IPv4 /24 or IPv6 /48 chooses which one. Several networks can land together, and very many networks can use up all 256. If a place opens, it carries over the shared debt. Going the other way is possible only after the private allowance has refilled.
+
+Pitu warns when it first charges a shared allowance or fills the last place. The same lock protects the warning and the count returned by `Server::load().rate_table_full()`. Both cover all cores and rules, even across reloads. The count advances even with logging off. Another warning needs at least half the places free for a full second. That second starts at the expiry that freed enough places, even when Pitu reclaims them later. Pitu looks up the configured selector and writes the warning after releasing the table lock.
 
 The [layout test](../bench/results/2026-12-30-rate/README.md) measured 64 bytes per entry on 64-bit macOS, including the key, expiry, rule reference and both links. The exact refill time fits as a difference from expiry because only rounding and a retry hold can separate them. The table still uses at most 4 MiB for nodes across all revisions. The count adds no bytes to a rule. A rule that has used a shared allowance keeps 4 KiB for its shared deadlines. These figures exclude allocator overhead.
 
@@ -187,10 +195,37 @@ They work at three places:
   how long a connection may stay unused, send its headers or leave a response
   unread.
 - **The request body** is counted on its way to the application. It is cut off
-  when it is too large or slower than 500 bytes per second. The application then
+  when it is too large or runs out of time. The application then
   sees a broken connection, never a body that looks complete.
 - **The way to the application** has a limit to connect, to take the request and to
   start its answer.
+
+**Uploads that take turns over HTTP/2.** Both engines measure the body when
+the application asks for it. Each upload starts with 20 seconds to spare.
+Its own bytes earn time back at 500 bytes per second, as over HTTP/1.1.
+[Buffered bytes](configuration.md#limits-of-a-site) can earn that time later.
+
+The connection also counts how many reads wait for the visitor. Before that
+number changes, charge the elapsed time at 500 bytes per second for each of
+those reads. Thus 90 waiting uploads need 45 KB per second. Use the clock
+that already stops while the connection window is full.
+
+Subtract arriving body bytes from what is due. Only when they cover all of
+it does the connection mark the time paid through, never beyond now. A read
+waiting since before that mark counts only the time after it, both when its
+alarm rings and when its next part arrives. If a small part comes before
+the part that pays for both, keep the earlier allowance so that wait can
+also be covered. A trickle earns time only for its own upload. Joining or
+leaving changes future cost and gives no time back. A read that hyper
+only collects while a write is blocked uses its own pace alone.
+
+When nobody waits, the next group starts with a fresh time mark. Any
+shortfall stays until the connection catches up or the last upload closes.
+An upload always has at least as much time as its own pace allows.
+
+The count, amount due and times live beside the window clock under its
+existing lock. No part needs to visit the other requests. The separate
+limit on time without a byte still applies to each exchange.
 
 When the application refuses the connection, or the server has no free local port
 for it, the request waits and Pitu tries again every 250 ms, spread so that
@@ -615,7 +650,7 @@ complete file. The checker rejects unknown fields, empty site lists,
 numbers outside their range, invalid DNS names and name collisions, including
 names that redirect.
 An error gives the file, line and column.
-It checks certificates and site folders on disk. Only [`--server`](configuration.md#checking-the-server)
+It checks certificates, site folders and maintenance pages on disk. Only [`--server`](configuration.md#checking-the-server)
 checks the open file limit, binds and releases addresses without listening,
 connects to applications and PHP-FPM, and checks [DNS for automatic certificates](configuration.md#dns-for-automatic-certificates).
 The server check skips public name advice and DNS lookups for sites with
@@ -671,8 +706,8 @@ The access log ([#18](https://github.com/sokmo-io/pitu/issues/18)) and the metri
 
 ## Metrics
 
-The server does not count anything yet
-([#19](https://github.com/sokmo-io/pitu/issues/19)). Only the types are there.
+The server counts how often a rule finds no room in the [rate table](#rate-limits).
+The per-site response metrics ([#19](https://github.com/sokmo-io/pitu/issues/19)) still have only types.
 
 Each [`SiteMetrics`](../crates/pitu/src/metrics.rs) instance covers one site
 for one observation period. The primary name identifies the site. Aliases
