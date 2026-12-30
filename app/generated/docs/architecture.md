@@ -72,7 +72,9 @@ The [editor schema](rfcs/0010-editor-schema.md) comes from the configuration typ
 
 [Compression](rfcs/0012-compression.md) is part of the response body inside `Reply`. The watch counts a part when the engine takes it. It never counts the source parts consumed to produce it. Both visitor engines get the compressed length for a whole answer and an unknown length for a stream. Pitu finishes a gzip member or a zstd frame only after the source ends cleanly.
 
-Pitu uses `zlib-rs` directly for gzip at level 4. This keeps the benchmark dependencies from selecting a different compressor. For zstd it sets level 1 and a 32 KiB window. Pitu takes all the memory of a compressor before it sends the headers, so the original bytes can still leave when there is none. Both formats share a limit of 64 compressors, including idle ones. A core can keep two idle compressors for ten seconds, and one of each format when both are in use. Another core can borrow one.
+Pitu uses `zlib-rs` directly for gzip so the benchmark dependencies cannot select a different compressor. Answers compressed during a request use gzip level 4. One background thread reads public files and makes [reusable copies](rfcs/0012-compression.md#files) at gzip level 6. It only works on files whose change time is at least two seconds behind the server clock. Both paths use zstd level 1 with a 32 KiB window.
+
+Pitu takes all the memory of a compressor before it sends the headers, so the original bytes can still leave when there is none. Both formats share a limit of 64 compressors, including idle ones. A core can keep two idle compressors for ten seconds, and one of each format when both are in use. Another core can borrow one.
 
 ### Request checks
 
@@ -707,23 +709,26 @@ The access log ([#18](https://github.com/sokmo-io/pitu/issues/18)) and the metri
 ## Metrics
 
 The server counts how often a rule finds no room in the [rate table](#rate-limits).
-The per-site response metrics ([#19](https://github.com/sokmo-io/pitu/issues/19)) still have only types.
+Only tests collect [per-site metrics](rfcs/0013-metrics.md) today.
+Each [`SiteMetrics`](../crates/pitu/src/metrics.rs) row covers one site on
+one worker. The plan uses the site's `id` across reloads. Aliases and
+redirects share its counters. An unknown host must never create a series.
 
-Each [`SiteMetrics`](../crates/pitu/src/metrics.rs) instance covers one site
-for one observation period. The primary name identifies the site. Aliases
-and redirects share its counters. Unknown hosts must never create a new
-series based on a client-supplied name.
+An answer adds one status and one end, even when dropped. A 200 can
+count alongside `application` if the source breaks off halfway through.
+A clean end means the visitor engine took the whole answer. It says
+nothing about how much reached the visitor. Without a clean end, a
+single proven cause wins and conflicting causes give `unknown`. Dropping
+an open body counts as `left` unless another cause is known or the last
+part might have been final. Cancellation without a head or a known
+cause counts as `unknown`.
 
-The current types count completed requests, responses by status code and
-response body bytes. The latency histogram records one observation per
-response in disjoint buckets with inclusive limits from 100 µs to 1 s and
-a final overflow bucket.
-
-The planned local endpoint will aggregate worker counts over the last
-minute and hour. To estimate p50, p95 and p99, sum corresponding buckets
-across workers and time intervals, then find the bucket containing each
-rank. Averaging worker percentiles would give quiet workers the same
-weight as busy ones.
+The row also counts request and response body bytes and elapsed
+microseconds. Each answer goes into one latency bucket with an inclusive
+limit from 100 µs to 1 s, or the overflow bucket. The sum of the buckets
+gives the request count. All counters and sums saturate at the largest
+unsigned 64-bit value. The planned reader will take differences between
+totals.
 
 ## Security model
 
