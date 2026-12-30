@@ -129,7 +129,8 @@ export default function Benchmarks() {
             <Closed id="figures-memory" title="Memory, in MiB">
               <p className="table-note">
                 All processes of a server together. A quiet connection is open and waits. A busy one asks again as soon as it has its
-                answer.
+                answer. Memory that Linux itself holds for the connections is not included. With large answers over HTTP/1.1, Pitu
+                uses more of that than nginx.
               </p>
               <FigureTable
                 label="Memory in MiB"
