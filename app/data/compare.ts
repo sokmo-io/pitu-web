@@ -90,8 +90,7 @@ export interface Versus {
   figures: Figures;
   /** Null when the rounds or the two servers do not agree, or when the difference is below 1%. */
   ahead: string | null;
-  /** How many times as good the better one is, from the two figures that the page shows. */
-  factor: number;
+  /** By how much, from the two figures that the page shows. */
   words: string;
 }
 
@@ -106,7 +105,6 @@ function versus(title: string, detail: string, figures: Figures, judged: (string
     detail,
     figures,
     ahead: percent > 0 && judged.every((who) => who === shown) ? shown : null,
-    factor,
     words: !more ? `${percent}% less` : factor < 2 ? `${percent}% more` : `${factor.toFixed(1)} times as many`,
   };
 }

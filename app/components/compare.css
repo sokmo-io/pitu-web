@@ -38,11 +38,26 @@
 .closed [open] > summary > svg {
   transform: rotate(90deg);
 }
-.closed [open] > div {
-  animation: enter var(--move) var(--ease);
+.closed-body {
+  overflow: hidden;
+  min-height: 0;
 }
-.closed details > div {
+.closed-body > div {
   padding-bottom: 20px;
+}
+@supports selector(details::details-content) {
+  @media (prefers-reduced-motion: no-preference) {
+    .closed details::details-content {
+      display: grid;
+      grid-template: 0fr / minmax(0, 1fr);
+      transition:
+        grid-template-rows var(--move) var(--ease),
+        content-visibility var(--move) allow-discrete;
+    }
+    .closed details[open]::details-content {
+      grid-template-rows: 1fr;
+    }
+  }
 }
 .home .closed tbody tr:last-child,
 .home .closed tbody tr:last-child > * {
