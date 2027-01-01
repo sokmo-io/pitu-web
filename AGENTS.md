@@ -60,6 +60,14 @@ The same in every Sokmo repository. SOLID, DRY, KISS and clean code, as far as t
 - A message says what happened, then one thing to do.
 - Text is plain, exact and true today. A number names its measure and can be checked.
 
+**How CI stays fast**
+
+- No test and no check is left out to save time. What is done twice is taken away.
+- One build serves every job that needs the same program. A job whose setup takes longer than its work is joined with others.
+- Measure the last runs before and after a change of CI: the wait, the machine minutes and the job that ends last. What is not faster is taken out again.
+- A list of tests comes from the folder, so a new test runs by itself. A run counts only when every part says that it finished.
+- Small changes that belong together share a pull request, because each one pays for a whole run.
+
 ### In this repository
 
 - Never edit `app/generated/`. The documents belong to the Pitu repository, and `npm run sync` brings them here.
