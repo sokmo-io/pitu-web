@@ -1,6 +1,6 @@
 {
-  "commit": "f93c3fdff0a278134d2bf5f6c7c2ce68cddcc188",
-  "date": "2026-12-31",
+  "commit": "b05f6a2566d6d53cbe78178cb4349e5e25ebcb98",
+  "date": "2027-01-01",
   "groups": [
     {
       "title": "Get started",
@@ -181,6 +181,14 @@
           "kind": "plan",
           "file": "docs/benchmarks.md",
           "path": "/docs/benchmarks"
+        },
+        {
+          "title": "Release Pitu",
+          "description": "The steps of a release, from the version to the notes",
+          "plan": false,
+          "kind": "today",
+          "file": "docs/releasing.md",
+          "path": "/docs/releasing"
         },
         {
           "title": "Changelog",
