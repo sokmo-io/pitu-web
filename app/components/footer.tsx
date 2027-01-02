@@ -68,7 +68,7 @@ export function Footer() {
           ))}
         </div>
         <div className="mt-8 flex justify-between gap-2 border-t border-line pt-6 text-[13px] max-sm:flex-col sm:mt-14 sm:flex-wrap sm:gap-3">
-          <span>© 2026 Sokmo. MIT licence.</span>
+          <span>© 2026–present Sokmo. MIT licence.</span>
           <span className="flex gap-5">
             <a className={legal} href="https://sokmo.io/privacy/">
               Privacy
