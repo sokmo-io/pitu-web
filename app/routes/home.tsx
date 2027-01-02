@@ -7,14 +7,13 @@ import { Header } from "~/components/header";
 import { Github } from "~/components/icons";
 import { Overview } from "~/components/overview";
 import { Roadmap } from "~/components/roadmap";
-import { answer, mistake, Pane, plan, Terminal } from "~/components/terminal";
+import { inText, Lede, PageTitle, Part } from "~/components/section";
+import { answer, mistake, Pane, Panes, plan, Printed, Terminal } from "~/components/terminal";
 import { fact, system } from "~/data/compare";
 import Build from "~/generated/start/build.md";
 import { organization, pageMeta, repo, site } from "~/seo";
 import { Way } from "~/components/way";
 import File from "~/snippets/front/file.md";
-import "./home.css";
-import "./front.css";
 
 const description =
   "Pitu is an open source web server and reverse proxy in Rust for Laravel apps, by Sokmo. It is in development and not ready for production.";
@@ -42,17 +41,7 @@ export function meta() {
   ]);
 }
 
-function Part({ id, title, text, children }: { id: string; title: string; text?: ReactNode; children: ReactNode }) {
-  return (
-    <section id={id} className="wrap part">
-      <header>
-        <h2>{title}</h2>
-        {text && <p>{text}</p>}
-      </header>
-      {children}
-    </section>
-  );
-}
+const LargePrint = ({ children }: { children?: ReactNode }) => <Printed large>{children}</Printed>;
 
 export default function Home() {
   // The entrance plays once. Somebody who comes back from another page of the website has seen it.
@@ -65,14 +54,15 @@ export default function Home() {
   return (
     <>
       <Header />
-      <main id="main" className="home front">
-        <div className="wrap hero">
-          <div className="hero-text">
-            <h1>A web server for Laravel apps</h1>
-            <p className="lede">
-              HTTPS for every site, PHP through PHP-FPM, and one file to set it up. Open source, written in Rust.
-            </p>
-            <div className="actions">
+      <main id="main">
+        <div className="wrap grid items-center gap-x-12 gap-y-11 pt-[clamp(56px,7.4vw,108px)] lg:grid-cols-2">
+          <div className="*:entering:animate-rise">
+            <PageTitle>A web server for Laravel apps</PageTitle>
+            <Lede className="mt-6.5 max-w-[31em] [--wait:60ms]">
+              HTTPS for every site, PHP through PHP-FPM, and one file to set it up. Open source, written in
+              Rust.
+            </Lede>
+            <div className="actions mt-6.5 [--wait:120ms]">
               <Link className="button primary" to="/docs/getting-started">
                 Get started
               </Link>
@@ -80,16 +70,18 @@ export default function Home() {
                 <Github /> View on GitHub
               </a>
             </div>
-            <p className="hero-status">Pitu is in early development. Do not use it in production yet.</p>
+            <p className="mt-4 text-[15px] leading-[1.6] text-pretty text-fg-subtle [--wait:180ms]">
+              Pitu is in early development. Do not use it in production yet.
+            </p>
           </div>
-          <div className="panes stacked">
+          <Panes stacked className="[--wait:160ms] entering:animate-rise">
             <Pane name="pitu.toml">
-              <File components={{ pre: ({ children }: { children?: ReactNode }) => <pre tabIndex={0}>{children}</pre> }} />
+              <File components={{ pre: LargePrint }} />
             </Pane>
-            <Pane name="Terminal">
-              <Terminal runs={answer} />
+            <Pane name="Terminal" className="[--wait:420ms] entering:animate-appear">
+              <Terminal large runs={answer} />
             </Pane>
-          </div>
+          </Panes>
         </div>
 
         <Part
@@ -105,8 +97,11 @@ export default function Home() {
           title="Measured against nginx"
           text={
             <>
-              HTTP/2 to a small test application, not PHP. {fact("Processors")} processors, {fact("Memory")} of memory, {system()}.{" "}
-              <Link to="/benchmarks">All results</Link>
+              HTTP/2 to a small test application, not PHP. {fact("Processors")} processors, {fact("Memory")}{" "}
+              of memory, {system()}.{" "}
+              <Link className={inText} to="/benchmarks">
+                All results
+              </Link>
             </>
           }
         >
@@ -118,7 +113,10 @@ export default function Home() {
           title="What it does today"
           text={
             <>
-              There is no release yet, so you build it from its source. <Link to="/docs/configuration">All settings</Link>
+              There is no release yet, so you build it from its source.{" "}
+              <Link className={inText} to="/docs/configuration">
+                All settings
+              </Link>
             </>
           }
         >
@@ -131,33 +129,37 @@ export default function Home() {
           text={
             <>
               Pitu lists what a reload would change, and names the line of a mistake. No file yet?{" "}
-              <Link to="/builder">Build your pitu.toml</Link>
+              <Link className={inText} to="/builder">
+                Build your pitu.toml
+              </Link>
             </>
           }
         >
-          <div className="panes">
+          <Panes>
             <Pane name="What a reload would change">
               <Terminal runs={plan} />
             </Pane>
             <Pane name="A mistake, with its line and column">
               <Terminal runs={mistake} />
             </Pane>
-          </div>
+          </Panes>
         </Part>
 
-        <Part
-          id="roadmap"
-          title="Roadmap"
-        >
+        <Part id="roadmap" title="Roadmap">
           <Roadmap />
         </Part>
 
         <Part
           id="try"
+          className="pb-[clamp(80px,10vw,148px)]"
           title="Try it on your machine"
           text={
             <>
-              Rust 1.85 or newer, on Linux or macOS. <Link to="/docs/getting-started">The guide</Link> has every step.
+              Rust 1.85 or newer, on Linux or macOS.{" "}
+              <Link className={inText} to="/docs/getting-started">
+                The guide
+              </Link>{" "}
+              has every step.
             </>
           }
         >

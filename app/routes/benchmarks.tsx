@@ -1,16 +1,50 @@
+import type { ReactNode } from "react";
 import { Link } from "react-router";
-import { Closed, FigureTable } from "~/components/compare";
+import { Closed, ClosedList, FigureTable, Note, table } from "~/components/compare";
 import { Footer } from "~/components/footer";
 import { Header } from "~/components/header";
-import { Icon } from "~/components/icons";
+import { Icon, type IconName } from "~/components/icons";
 import { Overview } from "~/components/overview";
 import { Rig } from "~/components/rig";
+import { inText, Lede, PageTitle, Part } from "~/components/section";
+import { TextLink } from "~/components/text-link";
 import { Reloads } from "~/components/versus";
-import { date, each, fact, first, memoryTitle, raw, reloadCase, run, second, speedCase, speedTitle, system } from "~/data/compare";
+import {
+  date,
+  each,
+  fact,
+  first,
+  memoryTitle,
+  raw,
+  reloadCase,
+  run,
+  second,
+  speedCase,
+  speedTitle,
+  system,
+} from "~/data/compare";
 import { longDate } from "~/docs/library";
 import { breadcrumbs, pageMeta, repo } from "~/seo";
-import "./home.css";
-import "./benchmarks.css";
+
+/** One line of what is good to know about the run. */
+function Fact({ name, children }: { name: string; children: ReactNode }) {
+  return (
+    <div className="grid gap-x-6 gap-y-1 border-b border-line py-3.5 leading-[1.55] first:pt-0 last:border-0 md:grid-cols-[130px_minmax(0,1fr)]">
+      <dt className="text-fg-subtle">{name}</dt>
+      <dd className="text-fg-muted">{children}</dd>
+    </div>
+  );
+}
+
+function Missing({ icon, title, children }: { icon: IconName; title: string; children: ReactNode }) {
+  return (
+    <li className="grid justify-items-start gap-1.5 bg-panel p-6 text-[15px] text-fg-subtle">
+      <Icon name={icon} size={26} className="mb-1.5" />
+      <strong className="text-[17px] font-semibold text-fg">{title}</strong>
+      {children}
+    </li>
+  );
+}
 
 export function meta() {
   return pageMeta(
@@ -58,31 +92,37 @@ export default function Benchmarks() {
   return (
     <>
       <Header />
-      <main id="main" className="home benchmarks">
-        <div className="wrap speed-intro">
-          <h1>Benchmarks</h1>
-          <p className="lede">Pitu beside nginx on the same server, over HTTPS.</p>
+      <main id="main">
+        <div className="wrap pt-[clamp(40px,5vw,76px)]">
+          <PageTitle>Benchmarks</PageTitle>
+          <Lede className="mt-5 mb-[clamp(32px,4vw,52px)]">
+            Pitu beside nginx on the same server, over HTTPS.
+          </Lede>
           <Overview />
-          <p className="overview-note">
-            Measured on {longDate(date)} with HTTP/2 on {system()}. A server is better only when it wins every round on{" "}
-            <a href="#servers">both test servers</a>. Each test has its own scale.
+          <p className="mt-6 max-w-[68ch] text-[15px] leading-[1.6] text-pretty text-fg-subtle">
+            Measured on {longDate(date)} with HTTP/2 on {system()}. A server is better only when it wins every
+            round on{" "}
+            <a className={inText} href="#servers">
+              both test servers
+            </a>
+            . Each test has its own scale.
           </p>
         </div>
 
-        <section className="wrap block" id="reloads">
-          <header>
-            <h2>Ten configuration reloads, 100 clients</h2>
-            <p>Each square is one client at one reload. It is full when the connection stayed open.</p>
-          </header>
+        <Part
+          id="reloads"
+          title="Ten configuration reloads, 100 clients"
+          text={<>Each square is one client at one reload. It is full when the connection stayed open.</>}
+        >
           <Reloads />
-        </section>
+        </Part>
 
-        <section className="wrap block" id="figures">
-          <header>
-            <h2>All figures</h2>
-            <p>All four servers. Bold is the best in every round on {system()}.</p>
-          </header>
-          <div className="closed">
+        <Part
+          id="figures"
+          title="All figures"
+          text={<>All four servers. Bold is the best in every round on {system()}.</>}
+        >
+          <ClosedList>
             <Closed id="figures-requests" title="Requests per second" count="full load">
               <FigureTable
                 label="Requests per second"
@@ -96,25 +136,33 @@ export default function Benchmarks() {
               />
             </Closed>
             <Closed id="figures-waiting" title="Waiting time, in ms" count="full load">
-              <p className="table-note">
-                p50 / p99: half of the requests are faster than the first number, and 99 of 100 faster than the second. The range is
-                that of the p99. A request that still waits at the end of a run is not counted, which flatters a server that lets
-                some clients wait. <Link to={document + "#speed-in-the-common-run"}>The document</Link> has the averages.
-              </p>
+              <Note>
+                p50 / p99: half of the requests are faster than the first number, and 99 of 100 faster than
+                the second. The range is that of the p99. A request that still waits at the end of a run is
+                not counted, which flatters a server that lets some clients wait.{" "}
+                <Link className={inText} to={document + "#speed-in-the-common-run"}>
+                  The document
+                </Link>{" "}
+                has the averages.
+              </Note>
               <FigureTable label="Waiting time at full load" first="Case" rows={run.speed.map(waits)} />
             </Closed>
             <Closed id="figures-steady" title="Waiting time, in ms" count="1,000 requests a second">
-              <p className="table-note">
-                p50 / p99 with 1,000 connections that send 1,000 requests a second together, which is less than each server can
-                answer.
-              </p>
-              <FigureTable label="Waiting time at 1,000 requests a second" first="Case" rows={run.steady.map(waits)} />
+              <Note>
+                p50 / p99 with 1,000 connections that send 1,000 requests a second together, which is less
+                than each server can answer.
+              </Note>
+              <FigureTable
+                label="Waiting time at 1,000 requests a second"
+                first="Case"
+                rows={run.steady.map(waits)}
+              />
             </Closed>
             <Closed id="figures-uploads" title="Uploads of 100 KB per second" count="full load">
-              <p className="table-note">
-                nginx writes an upload of this size to a file by default. With other settings it stays in memory, or goes to
-                the application as it arrives, as in Pitu.
-              </p>
+              <Note>
+                nginx writes an upload of this size to a file by default. With other settings it stays in
+                memory, or goes to the application as it arrives, as in Pitu.
+              </Note>
               <FigureTable
                 label="Uploads per second"
                 first="Case"
@@ -127,11 +175,11 @@ export default function Benchmarks() {
               />
             </Closed>
             <Closed id="figures-memory" title="Memory, in MiB">
-              <p className="table-note">
-                All processes of a server together. A quiet connection is open and waits. A busy one asks again as soon as it has its
-                answer. Memory that Linux itself holds for the connections is not included. With large answers over HTTP/1.1, Pitu
-                uses more of that than nginx.
-              </p>
+              <Note>
+                All processes of a server together. A quiet connection is open and waits. A busy one asks
+                again as soon as it has its answer. Memory that Linux itself holds for the connections is not
+                included. With large answers over HTTP/1.1, Pitu uses more of that than nginx.
+              </Note>
               <FigureTable
                 label="Memory in MiB"
                 first="Case"
@@ -143,19 +191,20 @@ export default function Benchmarks() {
               />
             </Closed>
             <Closed id="figures-reloads" title="Ten reloads">
-              <p className="table-note">
-                100 connections send 2,000 requests a second for 20 seconds, while the configuration changes ten times. The client
-                sends a request again when its connection closes before the answer. A client that may not do that, for example for an
-                order form, sees an error. Only one to three runs count for each figure.
-              </p>
+              <Note>
+                100 connections send 2,000 requests a second for 20 seconds, while the configuration changes
+                ten times. The client sends a request again when its connection closes before the answer. A
+                client that may not do that, for example for an order form, sees an error. Only one to three
+                runs count for each figure.
+              </Note>
               <FigureTable label="Ten reloads" first="Measure" rows={reloads} />
             </Closed>
             <Closed id="figures-second" title={`Pitu and nginx on ${system()} and ${system(second)}`}>
-              <p className="table-note">
-                The same run on a second server of the same size. Pitu in percent of nginx at full load, round by round: above 100 is
-                better for requests, and below 100 for the waiting time (p99). The raw results have all other figures of the second
-                server.
-              </p>
+              <Note>
+                The same run on a second server of the same size. Pitu in percent of nginx at full load, round
+                by round: above 100 is better for requests, and below 100 for the waiting time (p99). The raw
+                results have all other figures of the second server.
+              </Note>
               <FigureTable
                 label="Pitu in percent of nginx on two servers"
                 first="Case"
@@ -174,66 +223,76 @@ export default function Benchmarks() {
                 }))}
               />
             </Closed>
-          </div>
-        </section>
+          </ClosedList>
+        </Part>
 
-        <section className="wrap block" id="repeat">
-          <header>
-            <h2>How it was measured</h2>
-            <p>
+        <Part
+          id="repeat"
+          title="How it was measured"
+          text={
+            <>
               We make Pitu and we ran the tests. The scripts and results are public, so you can{" "}
-              <a href={`${repo}/blob/main/${raw}/full.sh`}>repeat them</a>.
-            </p>
-          </header>
+              <a className={inText} href={`${repo}/blob/main/${raw}/full.sh`}>
+                repeat them
+              </a>
+              .
+            </>
+          }
+        >
           <Rig />
-          <div className="closed">
+          <ClosedList className="mt-7">
             <Closed id="rounds" title="Rounds and settings">
-              <dl className="facts">
-                <div>
-                  <dt>Rounds</dt>
-                  <dd>
-                    Seven for speed, three for memory and reloads. The servers take turns for speed. A speed run warms up for 3 seconds and
-                    measures for 6.
-                  </dd>
-                </div>
-                <div>
-                  <dt>Not counted</dt>
-                  <dd>
-                    {run.runs.notCounted} of {run.runs.made} speed runs, because other machines on the same host took too much of the
-                    processor. They are marked in the raw results. Where a table says “Not counted”, that happened to every run.
-                  </dd>
-                </div>
-                <div>
-                  <dt>Settings</dt>
-                  <dd>
-                    The same certificate and application for all, TLS 1.3, no access logs. The{" "}
-                    <a href={repo + "/tree/main/bench/servers"}>configurations</a> say why a setting differs from its default.
-                  </dd>
-                </div>
-                <div>
-                  <dt>Plan</dt>
-                  <dd>
-                    <a href={`${repo}/blob/main/${raw}/plan.md`}>Written before the run</a>.
-                  </dd>
-                </div>
+              <dl>
+                <Fact name="Rounds">
+                  Seven for speed, three for memory and reloads. The servers take turns for speed. A speed run
+                  warms up for 3 seconds and measures for 6.
+                </Fact>
+                <Fact name="Not counted">
+                  {run.runs.notCounted} of {run.runs.made} speed runs, because other machines on the same host
+                  took too much of the processor. They are marked in the raw results. Where a table says “Not
+                  counted”, that happened to every run.
+                </Fact>
+                <Fact name="Settings">
+                  The same certificate and application for all, TLS 1.3, no access logs. The{" "}
+                  <a className={inText} href={repo + "/tree/main/bench/servers"}>
+                    configurations
+                  </a>{" "}
+                  say why a setting differs from its default.
+                </Fact>
+                <Fact name="Plan">
+                  <a className={inText} href={`${repo}/blob/main/${raw}/plan.md`}>
+                    Written before the run
+                  </a>
+                  .
+                </Fact>
               </dl>
             </Closed>
             <Closed id="servers" title="Specifications and versions" count="both servers">
-              <section className="table-scroll" aria-label="Specifications and versions" tabIndex={0}>
-                <table className="specs">
-                  <thead>
+              <section className={table.scroll} aria-label="Specifications and versions" tabIndex={0}>
+                <table className={table.whole}>
+                  <thead className={table.top}>
                     <tr>
-                      <th scope="col">Part</th>
-                      <th scope="col">First server</th>
-                      <th scope="col">Second server</th>
+                      <th scope="col" className={`${table.column} w-[24%]`}>
+                        Part
+                      </th>
+                      <th scope="col" className={table.column}>
+                        First server
+                      </th>
+                      <th scope="col" className={table.column}>
+                        Second server
+                      </th>
                     </tr>
                   </thead>
-                  <tbody>
+                  <tbody className={table.rows}>
                     {facts.map((name) => (
                       <tr key={name}>
-                        <th scope="row">{name}</th>
+                        <th scope="row" className={table.row}>
+                          {name}
+                        </th>
                         {both.map((on, i) => (
-                          <td key={i}>{fact(name, on)}</td>
+                          <td key={i} className={table.cell}>
+                            {fact(name, on)}
+                          </td>
                         ))}
                       </tr>
                     ))}
@@ -241,39 +300,32 @@ export default function Benchmarks() {
                 </table>
               </section>
             </Closed>
+          </ClosedList>
+          <div className="mt-5 flex flex-wrap gap-x-7 gap-y-1">
+            <TextLink to={`${repo}/tree/main/${raw}`}>Raw results</TextLink>
+            <TextLink to={document + "#four-servers-in-one-run"}>The document behind this page</TextLink>
           </div>
-          <div className="links">
-            <a className="text-link" href={`${repo}/tree/main/${raw}`}>
-              Raw results <Icon name="external" size={16} />
-            </a>
-            <Link className="text-link" to={document + "#four-servers-in-one-run"}>
-              The document behind this page <Icon name="arrow" size={16} />
-            </Link>
-          </div>
-        </section>
+        </Part>
 
-        <section className="wrap block" id="not-measured">
-          <header>
-            <h2>Not measured yet</h2>
-          </header>
-          <ul className="not-yet">
-            <li>
-              <Icon name="code" size={26} />
-              <strong>PHP</strong>
-              <a href={repo + "/issues/39"}>Issue 39</a>
-            </li>
-            <li>
-              <Icon name="file" size={26} />
-              <strong>Files from the disk</strong>
-              <a href={repo + "/issues/68"}>Issue 68</a>
-            </li>
-            <li>
-              <Icon name="layers" size={26} />
-              <strong>A network, more processors</strong>
-              <Link to="/docs/benchmarks">Plan</Link>
-            </li>
+        <Part id="not-measured" className="pb-[clamp(72px,9vw,128px)]" title="Not measured yet">
+          <ul className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,240px),1fr))] gap-px overflow-hidden rounded-[10px] border border-line bg-line">
+            <Missing icon="code" title="PHP">
+              <a className={inText} href={repo + "/issues/39"}>
+                Issue 39
+              </a>
+            </Missing>
+            <Missing icon="file" title="Files from the disk">
+              <a className={inText} href={repo + "/issues/68"}>
+                Issue 68
+              </a>
+            </Missing>
+            <Missing icon="layers" title="A network, more processors">
+              <Link className={inText} to="/docs/benchmarks">
+                Plan
+              </Link>
+            </Missing>
           </ul>
-        </section>
+        </Part>
       </main>
       <Footer />
     </>

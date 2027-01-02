@@ -15,8 +15,29 @@
   --color-action: var(--action);
   --color-on-action: var(--on-action);
   --color-warn: var(--warn);
+  --color-bad: var(--bad);
+  --color-brand: var(--brand);
   --font-mono: var(--mono);
+
+  /* How the first screen of the front page comes in, as on sokmo.io: the words, then the file, then its answer.
+     It ends within a second and plays once. --wait is set beside the class. */
+  --animate-rise: rise 640ms var(--ease) var(--wait, 0ms) backwards;
+  --animate-appear: appear 400ms var(--ease) var(--wait, 0ms) backwards;
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(22px);
+    }
+  }
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
+  }
 }
+
+/* Until somebody has seen the first screen of the front page (home.tsx). */
+@custom-variant entering (html:not([data-entered]) &);
 
 /* The theme of the device, until somebody chooses the other one (theme.ts). */
 @custom-variant light {
