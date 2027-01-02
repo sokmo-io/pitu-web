@@ -53,11 +53,10 @@ function DocsNavigation() {
   return (
     <div data-docs-bar className={`${wide} flex h-(--bar-height) items-center gap-3.5 max-md:gap-2.5`}>
       <Brand className="w-16.5 md:w-17.5" />
-      <Link
-        to="/docs"
-        className="inline-flex h-6 flex-none items-center rounded-[7px] bg-fg/7 px-2.25 text-[13px] font-[560] text-fg-muted"
-      >
-        Docs
+      <Link to="/docs" className="inline-flex flex-none items-center max-md:min-h-11">
+        <span className="inline-flex h-6 items-center rounded-[7px] bg-fg/7 px-2.25 text-[13px] font-[560] text-fg-muted">
+          Docs
+        </span>
       </Link>
       <SearchButton placement="header">Search the docs</SearchButton>
       <ThemeSwitch className="max-[23.75rem]:-mr-2.75" />
@@ -77,7 +76,7 @@ function DocsNavigation() {
   );
 }
 
-const editLink = "inline-flex min-h-8 items-center gap-1.75 font-[540] text-fg-muted";
+const editLink = "inline-flex min-h-8 max-md:min-h-11 items-center gap-1.75 font-[540] text-fg-muted";
 const pagerLink = `group flex min-h-21 items-center gap-3.5 py-4 text-[14px]/[1.45] text-fg-subtle pointer-fine:hover:text-fg
   transition-[scale,opacity,color] duration-160 ease-(--ease) motion-safe:active:scale-97`;
 const pagerTitle =

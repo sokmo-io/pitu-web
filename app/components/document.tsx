@@ -237,7 +237,7 @@ const picture = (page?: Page) => {
 
 export const lede = "mt-3 max-w-[62ch] text-lg/[1.55] text-pretty text-fg-muted";
 const pageAction =
-  "inline-flex min-h-8.5 items-center gap-2 text-[14px] font-medium text-fg-muted pointer-fine:hover:text-fg max-md:min-h-10";
+  "inline-flex min-h-8.5 items-center gap-2 text-[14px] font-medium text-fg-muted pointer-fine:hover:text-fg max-md:min-h-11";
 
 function CopyMarkdown({ path }: { path: string }) {
   const [state, setState] = useState<"" | "done" | "failed">("");
@@ -325,38 +325,57 @@ export function DocHead({ art, children }: { art?: string; children?: ReactNode 
 }
 
 const narrow = "(max-width: 900px)";
-/** Runs while the page is read, before it is shown: long documents start as a list of their sections on a phone. */
-const closeParts = `matchMedia("${narrow}").matches&&document.querySelectorAll("article .part").forEach(function(p,i){var h=location.hash.slice(1);if(i&&!(h&&p.querySelector('[id="'+h+'"]')))p.open=false})`;
+/** Runs at the start of a document: on a phone each section closes as it arrives, so nothing moves under a reader. */
+const closeParts = `if(matchMedia("${narrow}").matches)(function(body){
+var parts=body.getElementsByClassName("part"),n=0;
+function close(){for(;n<parts.length;n++)if(n)parts[n].open=false}
+var watch=new MutationObserver(close);
+watch.observe(body,{childList:true,subtree:true});
+body.dataset.folded="";
+addEventListener("DOMContentLoaded",function(){
+close();watch.disconnect();
+var target=document.getElementById(decodeURIComponent(location.hash.slice(1)));
+if(!target)return;
+for(var at=target;at;at=at.parentElement)if(at.tagName=="DETAILS")at.open=true;
+target.scrollIntoView()})
+})(document.currentScript.parentNode)`;
 
-export function DocBody({ children }: { children?: ReactNode }) {
+/** `folds` says that the document has sections that close on a phone. */
+export function DocBody({ children, folds }: { children?: ReactNode; folds?: string }) {
   const text = useRef<HTMLDivElement>(null);
   // The script below ran for the first page only. This is for a page that was opened with a link.
   useEffect(() => {
-    if (!matchMedia(narrow).matches) return;
+    if (!folds || "folded" in text.current!.dataset || !matchMedia(narrow).matches) return;
     const hash = decodeURIComponent(location.hash.slice(1));
     const target = hash ? document.getElementById(hash) : null;
     text.current!.querySelectorAll<HTMLDetailsElement>(".part").forEach((part, i) => {
       part.open = i === 0 || part.contains(target);
     });
     if (target) target.scrollIntoView();
-  }, []);
+  }, [folds]);
   return (
     <div
       className={`group/document min-w-0 text-[16.5px]/[1.7] wrap-anywhere max-sm:text-base/[1.65]`}
       ref={text}
     >
-      <button
-        type="button"
-        className="mb-4 hidden min-h-10 items-center rounded-[9px] px-3.5 text-[14.5px] font-[540] text-fg-muted inset-ring inset-ring-line
-          max-docs:group-has-[.part]/document:inline-flex"
-        onClick={() =>
-          text.current!.querySelectorAll<HTMLDetailsElement>(".part").forEach((part) => (part.open = true))
-        }
-      >
-        Open all sections
-      </button>
+      {folds && (
+        <>
+          <button
+            type="button"
+            className="mb-4 hidden min-h-11 items-center rounded-[9px] px-3.5 text-[14.5px] font-[540] text-fg-muted
+              inset-ring inset-ring-line max-docs:inline-flex"
+            onClick={() =>
+              text
+                .current!.querySelectorAll<HTMLDetailsElement>(".part")
+                .forEach((part) => (part.open = true))
+            }
+          >
+            Open all sections
+          </button>
+          <script dangerouslySetInnerHTML={{ __html: closeParts }} suppressHydrationWarning />
+        </>
+      )}
       {children}
-      <script dangerouslySetInnerHTML={{ __html: closeParts }} suppressHydrationWarning />
     </div>
   );
 }

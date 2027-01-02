@@ -400,7 +400,11 @@ export function rehypeDocument() {
     tree.children = [
       ...code,
       component("DocHead", { art: art && JSON.stringify(art) }, head),
-      component("DocBody", {}, [...body, ...before, ...parts]),
+      component("DocBody", { folds: parts.some((part) => isElement(part, "details")) ? "yes" : undefined }, [
+        ...body,
+        ...before,
+        ...parts,
+      ]),
     ] as RootContent[];
   };
 }
