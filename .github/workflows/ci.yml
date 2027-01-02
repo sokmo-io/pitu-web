@@ -19,6 +19,6 @@ jobs:
       - run: npm test
       - run: npm run build
       - name: Validate prerendered HTML
-        run: npx --yes html-validate@11.29.0 "build/client/**/*.html"
+        run: npm run check:html
       - name: Check internal links and fragments
         run: npm run check:links

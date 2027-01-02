@@ -8,7 +8,7 @@ The site of Pitu. `README.md` says how it is built and published.
 npm install
 npm run sync -- ../pitu   # after a change of Pitu's documents
 npm run dev
-npm run typecheck && npm test && npm run build && npm run check:links   # all four must pass
+npm run typecheck && npm test && npm run build && npm run check:html && npm run check:links   # all five must pass
 ```
 
 ## Code practice
