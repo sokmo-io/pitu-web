@@ -11,6 +11,7 @@
     "typecheck": "react-router typegen && tsc",
     "check:builder": "node scripts/check-builder.mjs",
     "check:live": "node scripts/check-live.mjs",
+    "check:html": "npx --yes html-validate@11.29.0 \"build/client/**/*.html\"",
     "check:links": "python3 scripts/check_links.py",
     "test": "node --test scripts/*.test.mjs"
   },
