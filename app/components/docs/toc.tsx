@@ -95,7 +95,11 @@ export function TableOfContents({
       link.getBoundingClientRect().top - side.getBoundingClientRect().top - side.clientHeight / 2;
   }, [current]);
   return (
-    <nav className={`grid content-start gap-0 ${place.list}`} aria-label={label} ref={list}>
+    <nav
+      className={`grid content-start font-medium text-fg-muted ${place.list}`}
+      aria-label={label}
+      ref={list}
+    >
       {headings.map((heading) => (
         <a
           key={heading.id}

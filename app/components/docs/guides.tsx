@@ -15,7 +15,7 @@ export function Guides({ page, label, sheet = false }: { page?: Page; label: str
   const link = `${guideLink} ${sheet ? "min-h-11" : "min-h-8.5"}`;
   return (
     <nav
-      className={`grid content-start gap-5.5 ${sheet ? "text-[15.5px]" : "text-[14.5px]"}`}
+      className={`grid content-start gap-5.5 font-medium ${sheet ? "text-[15.5px]" : "text-[14.5px]"}`}
       aria-label={label}
     >
       <Link to="/docs" className={`${link} font-[560]`} aria-current={page ? undefined : "page"}>

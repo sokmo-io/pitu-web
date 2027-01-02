@@ -1,5 +1,5 @@
-import { Link } from "react-router";
 import { Footer } from "~/components/footer";
+import { Actions, Button } from "~/components/button";
 import { Header } from "~/components/header";
 import { Lede, PageTitle } from "~/components/section";
 
@@ -19,14 +19,12 @@ export default function NotFound() {
         <Lede className="mt-4.5">
           It may have moved with its document. The list of documents is the best place to look.
         </Lede>
-        <div className="actions mt-7.5">
-          <Link className="button primary" to="/docs">
+        <Actions className="mt-7.5">
+          <Button primary to="/docs">
             All documents
-          </Link>
-          <Link className="button" to="/">
-            Front page
-          </Link>
-        </div>
+          </Button>
+          <Button to="/">Front page</Button>
+        </Actions>
       </main>
       <Footer />
     </>

@@ -46,7 +46,7 @@ export function BottomSheet({
   return (
     <dialog
       ref={ref}
-      className="inset-0 m-auto mb-0 h-fit w-[min(640px,100%)] overflow-visible rounded-t-[20px] bg-raised ring ring-line backdrop:bg-black/60
+      className="inset-0 m-auto mb-0 h-fit max-h-none w-[min(640px,100%)] max-w-none overflow-visible rounded-t-[20px] bg-raised text-fg ring ring-line backdrop:bg-black/60
         [transition:transform_300ms_cubic-bezier(0.32,0.72,0,1),translate_200ms_var(--ease)]
         data-pulled:transition-none data-closing:transform-[translateY(100%)] data-closing:duration-200
         backdrop:transition-opacity backdrop:duration-240 backdrop:ease-(--ease) data-closing:backdrop:opacity-0

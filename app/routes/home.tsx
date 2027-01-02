@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import { Code } from "~/components/code";
 import { Features } from "~/components/features";
 import { Footer } from "~/components/footer";
+import { Actions, Button } from "~/components/button";
 import { Header } from "~/components/header";
 import { Github } from "~/components/icons";
 import { Overview } from "~/components/overview";
@@ -62,14 +63,14 @@ export default function Home() {
               HTTPS for every site, PHP through PHP-FPM, and one file to set it up. Open source, written in
               Rust.
             </Lede>
-            <div className="actions mt-6.5 [--wait:120ms]">
-              <Link className="button primary" to="/docs/getting-started">
+            <Actions className="mt-6.5 [--wait:120ms]">
+              <Button primary to="/docs/getting-started">
                 Get started
-              </Link>
-              <a className="button" href={repo}>
+              </Button>
+              <Button to={repo}>
                 <Github /> View on GitHub
-              </a>
-            </div>
+              </Button>
+            </Actions>
             <p className="mt-4 text-[15px] leading-[1.6] text-pretty text-fg-subtle [--wait:180ms]">
               Pitu is in early development. Do not use it in production yet.
             </p>

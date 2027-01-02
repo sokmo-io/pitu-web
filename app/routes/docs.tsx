@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, ViewTransition } from "react";
+import { useMemo, useRef, ViewTransition } from "react";
 import { MDXProvider } from "@mdx-js/react";
 import { Link, Outlet, useLocation, useMatches } from "react-router";
 import { Guides, GuideMenu } from "~/components/docs/guides";
@@ -13,8 +13,10 @@ import {
   type Heading,
 } from "~/components/docs/toc";
 import { Shown } from "~/components/document";
+import { Button } from "~/components/button";
 import { Footer } from "~/components/footer";
-import { ThemeSwitch } from "~/components/header";
+import { TopBar } from "~/components/header";
+import { ThemeSwitch } from "~/components/theme-switch";
 import { Brand, Github, Icon } from "~/components/icons";
 import { commit, date, groups, longDate, pages } from "~/docs/library";
 import { breadcrumbs, canonical, organization, pageMeta, repo } from "~/seo";
@@ -49,12 +51,8 @@ const barButton = "flex h-11.5 min-w-0 items-center gap-1.75 text-fg-subtle";
 
 function DocsNavigation() {
   return (
-    <div
-      data-docs-bar
-      className={`${wide} flex h-(--bar-height) items-center gap-3.5 max-md:gap-2.5
-        [&>.brand]:w-17.5 max-md:[&>.brand]:w-16.5 max-[23.75rem]:[&>.theme-switch]:-mr-2.75`}
-    >
-      <Brand />
+    <div data-docs-bar className={`${wide} flex h-(--bar-height) items-center gap-3.5 max-md:gap-2.5`}>
+      <Brand className="w-16.5 md:w-17.5" />
       <Link
         to="/docs"
         className="inline-flex h-6 flex-none items-center rounded-[7px] bg-fg/7 px-2.25 text-[13px] font-[560] text-fg-muted"
@@ -62,7 +60,7 @@ function DocsNavigation() {
         Docs
       </Link>
       <SearchButton placement="header">Search the docs</SearchButton>
-      <ThemeSwitch />
+      <ThemeSwitch className="max-[23.75rem]:-mr-2.75" />
       <a
         href={repo}
         className="inline-flex min-h-10 items-center gap-2 px-2 text-[14.5px] font-medium text-fg-muted
@@ -72,19 +70,16 @@ function DocsNavigation() {
         <Github />
         <span className="max-md:hidden">GitHub</span>
       </a>
-      <Link
-        to="/docs/getting-started"
-        className="button primary small min-h-9.5 rounded-[9px] px-3.75 text-[14.5px] max-md:hidden"
-      >
+      <Button primary small to="/docs/getting-started" className="max-md:hidden">
         Get started
-      </Link>
+      </Button>
     </div>
   );
 }
 
 const editLink = "inline-flex min-h-8 items-center gap-1.75 font-[540] text-fg-muted";
-const pagerLink =
-  "group flex min-h-21 items-center gap-3.5 py-4 text-[14px]/[1.45] text-fg-subtle pointer-fine:hover:text-fg";
+const pagerLink = `group flex min-h-21 items-center gap-3.5 py-4 text-[14px]/[1.45] text-fg-subtle pointer-fine:hover:text-fg
+  transition-[scale,opacity,color] duration-160 ease-(--ease) motion-safe:active:scale-97`;
 const pagerTitle =
   "mt-px block text-[17px] font-semibold tracking-[-0.02em] text-fg pointer-fine:group-hover:text-accent";
 
@@ -115,7 +110,7 @@ function ArticleEnd({ page }: { page: (typeof pages)[number] }) {
         </a>
       </p>
       <nav
-        className="pager grid grid-cols-2 border-y border-line max-md:grid-cols-1"
+        className="grid grid-cols-2 border-y font-medium border-line max-md:grid-cols-1"
         aria-label="Previous and next document"
       >
         <Link to={previous.path} className={`${pagerLink} [&>svg]:rotate-180`}>
@@ -150,20 +145,12 @@ export default function Docs() {
   const headings = (page && handle?.headings) || none;
   const current = useCurrentHeading(headings);
   const shown = useMemo(() => ({ page, group }), [page, group]);
-  const header = useRef<HTMLElement>(null);
   const menu = useRef<HTMLDialogElement>(null);
   const contents = useRef<HTMLDialogElement>(null);
 
-  useEffect(() => {
-    const update = () => header.current!.classList.toggle("scrolled", window.scrollY > 0);
-    update();
-    window.addEventListener("scroll", update, { passive: true });
-    return () => window.removeEventListener("scroll", update);
-  }, []);
-
   return (
     <SearchProvider>
-      <header ref={header} className="top border-b-line">
+      <TopBar lined>
         <DocsNavigation />
         <div className="border-t border-line text-[14px] docs:hidden">
           <div className={`${wide} flex h-11.5 items-center justify-between gap-3.5`}>
@@ -198,7 +185,7 @@ export default function Docs() {
             )}
           </div>
         </div>
-      </header>
+      </TopBar>
       <div
         className={`${wide} grid justify-between gap-x-[clamp(36px,5vw,84px)] pt-10 pb-24
         max-docs:grid-cols-[minmax(0,760px)] max-docs:justify-center max-docs:pt-7.5 max-docs:pb-18 max-md:pt-6 max-md:pb-14

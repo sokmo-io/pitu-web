@@ -47,7 +47,7 @@ export default function App() {
   const page = pathname.startsWith("/docs") ? "docs" : pathname;
   return (
     <>
-      <a className="skip" href="#main">
+      <a className="fixed top-3 left-3 z-5 -translate-y-[160%] bg-raised px-4.5 py-3 focus:translate-y-0" href="#main">
         Skip to content
       </a>
       <ViewTransition key={page} update="none">
@@ -62,7 +62,7 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   return (
     <main id="main" className="wrap py-24">
       <h1 className="text-4xl mb-6">{missing ? "Page not found" : "Unable to load this page"}</h1>
-      <a className="text-link" href="/">
+      <a className="underline underline-offset-4" href="/">
         Go to the front page
       </a>
     </main>

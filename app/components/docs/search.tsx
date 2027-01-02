@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router";
 import { groupIcon, groups } from "~/docs/library";
 import { createSearch, mark, type Hit } from "~/docs/search";
 import { repo } from "~/seo";
+import { Button } from "../button";
 import { Icon } from "../icons";
 import { useCloseOnVisit } from "./dialog";
 
@@ -149,10 +150,10 @@ function NoResults({ asked }: { asked: string }) {
       <Icon name="search" size={24} />
       <strong>Nothing found for “{asked}”</strong>
       <p className="text-[14.5px] text-fg-muted">Try fewer or shorter words, or ask us.</p>
-      <a className="button mt-3 min-h-10.5 px-4.5 text-[14.5px]" href={repo + "/issues"}>
+      <Button small to={repo + "/issues"} className="mt-3">
         Ask on GitHub
         <Icon name="external" size={16} />
-      </a>
+      </Button>
     </div>
   );
 }
@@ -240,7 +241,7 @@ export function SearchProvider({ children }: { children: ReactNode }) {
       {children}
       <dialog
         ref={dialog}
-        className="docs-search inset-0 m-auto mt-[min(11vh,110px)] h-fit w-[min(680px,100%-32px)] rounded-2xl bg-raised
+        className="docs-search inset-0 m-auto mt-[min(11vh,110px)] h-fit max-h-none w-[min(680px,100%-32px)] max-w-none overflow-hidden rounded-2xl bg-raised text-fg
           shadow-[0_30px_90px_-20px_#000b] ring ring-line-strong backdrop:bg-black/60
           max-md:m-0 max-md:h-dvh max-md:w-full max-md:rounded-none max-md:bg-canvas max-md:shadow-none max-md:ring-0"
         aria-label="Search the documentation"

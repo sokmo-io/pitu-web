@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { flushSync } from "react-dom";
 import { Footer } from "~/components/footer";
+import { Button } from "~/components/button";
 import { Header } from "~/components/header";
 import { Icon } from "~/components/icons";
 import { Lede, PageTitle } from "~/components/section";
@@ -103,9 +104,9 @@ export default function Builder() {
               certificates={<CertificateQuestion answers={answers} problems={found} onChange={change} />}
             />
             <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-              <button type="button" className="button small" onClick={addSite}>
+              <Button small onClick={addSite}>
                 Add another site
-              </button>
+              </Button>
               {answers.sites.length > 1 && (
                 <button
                   type="button"
