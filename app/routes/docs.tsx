@@ -1,20 +1,24 @@
-import { useEffect, useMemo, useRef, ViewTransition, type ComponentProps } from "react";
+import { useEffect, useMemo, useRef, ViewTransition } from "react";
 import { MDXProvider } from "@mdx-js/react";
-import { Link, NavLink, Outlet, useLocation, useMatches } from "react-router";
-import { Code } from "~/components/code";
+import { Link, Outlet, useLocation, useMatches } from "react-router";
+import { Guides, GuideMenu } from "~/components/docs/guides";
+import { components, mainText } from "~/components/docs/mdx";
 import { BottomSheet, openSheet } from "~/components/docs/dialog";
-import { SearchButton, SearchProvider, Shortcut } from "~/components/docs/search";
-import { TableOfContents, useCurrentHeading, type Heading } from "~/components/docs/toc";
-import { DocBody, DocHead, FeatureFilter, Progress, Shown } from "~/components/document";
+import { SearchButton, SearchProvider } from "~/components/docs/search";
+import {
+  ContentsSidebar,
+  sidebar,
+  TableOfContents,
+  useCurrentHeading,
+  type Heading,
+} from "~/components/docs/toc";
+import { Shown } from "~/components/document";
 import { Footer } from "~/components/footer";
 import { ThemeSwitch } from "~/components/header";
 import { Brand, Github, Icon } from "~/components/icons";
-import { Phases } from "~/components/phases";
 import { commit, date, groups, longDate, pages } from "~/docs/library";
 import { breadcrumbs, canonical, organization, pageMeta, repo } from "~/seo";
 import type { Route } from "./+types/docs";
-import "./docs-frame.css";
-import "./docs.css";
 
 const find = (pathname: string) => pages.find((p) => p.path === pathname.replace(/\/$/, ""));
 
@@ -40,99 +44,108 @@ export function meta({ location }: Route.MetaArgs) {
   ]);
 }
 
-function Documents({ label }: { label: string }) {
-  const page = find(useLocation().pathname);
+const wide = "mx-auto w-[min(1400px,100%-64px)] max-md:w-[calc(100%-40px)]";
+const barButton = "flex h-11.5 min-w-0 items-center gap-1.75 text-fg-subtle";
+
+function DocsNavigation() {
   return (
-    <nav className="guide-list" aria-label={label}>
-      <Link to="/docs" className="guide-home" aria-current={page ? undefined : "page"}>
-        All documents
+    <div
+      data-docs-bar
+      className={`${wide} flex h-(--bar-height) items-center gap-3.5 max-md:gap-2.5
+        [&>.brand]:w-17.5 max-md:[&>.brand]:w-16.5 max-[23.75rem]:[&>.theme-switch]:-mr-2.75`}
+    >
+      <Brand />
+      <Link
+        to="/docs"
+        className="inline-flex h-6 flex-none items-center rounded-[7px] bg-fg/7 px-2.25 text-[13px] font-[560] text-fg-muted"
+      >
+        Docs
       </Link>
-      {groups.map((group) => {
-        const links = group.pages.map((p) =>
-          p.path ? (
-            <NavLink key={p.file} to={p.path}>
-              {p.title}
-            </NavLink>
-          ) : (
-            <a key={p.file} href={`${repo}/blob/main/${p.file}`}>
-              {p.title}
-              <Icon name="external" size={14} />
-            </a>
-          ),
-        );
-        if (!group.quiet)
-          return (
-            <div key={group.id}>
-              <strong>{group.title}</strong>
-              {links}
-            </div>
-          );
-        const here = group.pages.some((p) => p === page || p.file === page?.file);
-        return (
-          <details key={group.id + here} open={here}>
-            <summary>
-              {group.title}
-              <Icon name="more" size={15} />
-            </summary>
-            {links}
-          </details>
-        );
-      })}
-    </nav>
+      <SearchButton placement="header">Search the docs</SearchButton>
+      <ThemeSwitch />
+      <a
+        href={repo}
+        className="inline-flex min-h-10 items-center gap-2 px-2 text-[14.5px] font-medium text-fg-muted
+            max-md:-mr-2.75 max-md:min-h-11 max-md:w-11 max-md:justify-center max-md:p-0 max-md:text-fg max-[23.75rem]:hidden"
+        aria-label="Pitu on GitHub"
+      >
+        <Github />
+        <span className="max-md:hidden">GitHub</span>
+      </a>
+      <Link
+        to="/docs/getting-started"
+        className="button primary small min-h-9.5 rounded-[9px] px-3.75 text-[14.5px] max-md:hidden"
+      >
+        Get started
+      </Link>
+    </div>
   );
 }
 
-/** The build names each table after its heading. */
-function Table({ "aria-label": label, ...props }: ComponentProps<"table">) {
+const editLink = "inline-flex min-h-8 items-center gap-1.75 font-[540] text-fg-muted";
+const pagerLink =
+  "group flex min-h-21 items-center gap-3.5 py-4 text-[14px]/[1.45] text-fg-subtle pointer-fine:hover:text-fg";
+const pagerTitle =
+  "mt-px block text-[17px] font-semibold tracking-[-0.02em] text-fg pointer-fine:group-hover:text-accent";
+
+function ArticleEnd({ page }: { page: (typeof pages)[number] }) {
+  const position = pages.indexOf(page);
+  const previous = pages[position - 1] ?? { title: "All documents", path: "/docs" };
+  const next = pages[position + 1];
   return (
-    <section className="table-scroll" aria-label={label} tabIndex={0}>
-      <table {...props} />
-    </section>
+    <footer className="mt-14">
+      <p className="flex flex-wrap items-center gap-x-5 gap-y-1 border-t border-line py-4 text-[14px] text-fg-subtle">
+        <span className="mr-auto">
+          From version{" "}
+          <a className="underline underline-offset-4" href={`${repo}/blob/${commit}/${page.file}`}>
+            {commit.slice(0, 7)}
+          </a>{" "}
+          of {longDate(date)}
+        </span>
+        <a
+          className={editLink}
+          href={`${repo}/issues/new?title=${encodeURIComponent(`Docs: ${page.title}`)}`}
+        >
+          <Icon name="help" size={16} />
+          Report a mistake
+        </a>
+        <a className={editLink} href={`${repo}/edit/main/${page.file}`}>
+          <Icon name="edit" size={16} />
+          Edit this page
+        </a>
+      </p>
+      <nav
+        className="pager grid grid-cols-2 border-y border-line max-md:grid-cols-1"
+        aria-label="Previous and next document"
+      >
+        <Link to={previous.path} className={`${pagerLink} [&>svg]:rotate-180`}>
+          <Icon name="chevron" size={18} />
+          <span className="min-w-0 flex-1">
+            Previous<strong className={pagerTitle}>{previous.title}</strong>
+          </span>
+        </Link>
+        {next && (
+          <Link
+            to={next.path}
+            className={`${pagerLink} text-right max-md:-order-1 max-md:border-b max-md:border-line max-md:text-left`}
+          >
+            <span className="min-w-0 flex-1">
+              Next<strong className={pagerTitle}>{next.title}</strong>
+            </span>
+            <Icon name="chevron" size={18} />
+          </Link>
+        )}
+      </nav>
+    </footer>
   );
 }
 
-function Anchor({ href = "", children, ...props }: ComponentProps<"a">) {
-  return href.startsWith("/") ? (
-    <Link to={href} {...props}>
-      {children}
-    </Link>
-  ) : (
-    <a href={href} {...props}>
-      {children}
-    </a>
-  );
-}
-
-/** Task lists in the roadmap. */
-function Task({ checked }: ComponentProps<"input">) {
-  return (
-    <span className={checked ? "task done" : "task"}>
-      {checked && <Icon name="check" size={13} />}
-      <span className="sr-only">{checked ? "Done: " : "Open: "}</span>
-    </span>
-  );
-}
-
-const components = {
-  pre: Code,
-  table: Table,
-  a: Anchor,
-  input: Task,
-  DocHead,
-  DocBody,
-  FeatureFilter,
-  Phases,
-  Progress,
-};
 const none: Heading[] = [];
 
 export default function Docs() {
   const { pathname } = useLocation();
   const handle = useMatches().at(-1)?.handle as { headings?: Heading[] } | undefined;
   const page = find(pathname);
-  const position = page ? pages.indexOf(page) : -1;
-  const previous = pages[position - 1] ?? { title: "All documents", path: "/docs" };
-  const next = pages[position + 1];
   const group = page && groups.find((g) => g.pages.some((p) => p.file === page.file));
   const headings = (page && handle?.headings) || none;
   const current = useCurrentHeading(headings);
@@ -150,36 +163,35 @@ export default function Docs() {
 
   return (
     <SearchProvider>
-      <header ref={header} className="top docs-top">
-        <div className="docs-wide docs-head">
-          <Brand />
-          <Link to="/docs" className="docs-name">
-            Docs
-          </Link>
-          <SearchButton className="search-field">
-            <span>Search the docs</span>
-            <Shortcut />
-          </SearchButton>
-          <ThemeSwitch />
-          <a href={repo} className="docs-github" aria-label="Pitu on GitHub">
-            <Github />
-            <span>GitHub</span>
-          </a>
-          <Link to="/docs/getting-started" className="button primary small">
-            Get started
-          </Link>
-        </div>
-        <div className="docs-bar">
-          <div className="docs-wide">
-            <button type="button" className="docs-bar-menu" aria-haspopup="dialog" onClick={() => openSheet(menu)}>
+      <header ref={header} className="top border-b-line">
+        <DocsNavigation />
+        <div className="border-t border-line text-[14px] docs:hidden">
+          <div className={`${wide} flex h-11.5 items-center justify-between gap-3.5`}>
+            <button
+              type="button"
+              className={`${barButton} [&>svg:first-child]:mr-1.25 [&>svg:first-child]:text-fg`}
+              aria-haspopup="dialog"
+              onClick={() => openSheet(menu)}
+            >
               <Icon name="list" size={18} />
               <span className="sr-only">Open the list of documents. You are at: </span>
-              {group && <span className="docs-bar-section">{group.title}</span>}
+              {group && (
+                <span className="whitespace-nowrap max-[30.0625rem]:hidden max-[30.0625rem]:[&+svg]:hidden">
+                  {group.title}
+                </span>
+              )}
               {group && <Icon name="chevron" size={14} />}
-              <strong>{page?.title ?? "All documents"}</strong>
+              <strong className="min-w-0 truncate font-[580] text-fg">
+                {page?.title ?? "All documents"}
+              </strong>
             </button>
             {headings.length > 0 && (
-              <button type="button" className="docs-bar-toc" aria-haspopup="dialog" onClick={() => openSheet(contents)}>
+              <button
+                type="button"
+                className={`${barButton} flex-none`}
+                aria-haspopup="dialog"
+                onClick={() => openSheet(contents)}
+              >
                 On this page
                 <Icon name="more" size={15} />
               </button>
@@ -187,11 +199,15 @@ export default function Docs() {
           </div>
         </div>
       </header>
-      <div className={page ? "docs docs-wide docs-layout" : "docs docs-wide docs-layout docs-start"}>
-        <aside aria-label="Documents">
-          <Documents label="All documents" />
+      <div
+        className={`${wide} grid justify-between gap-x-[clamp(36px,5vw,84px)] pt-10 pb-24
+        max-docs:grid-cols-[minmax(0,760px)] max-docs:justify-center max-docs:pt-7.5 max-docs:pb-18 max-md:pt-6 max-md:pb-14
+        ${page ? "grid-cols-[248px_minmax(0,720px)_212px]" : "grid-cols-[248px_minmax(0,1fr)]"}`}
+      >
+        <aside className={sidebar} aria-label="Documents">
+          <Guides page={page} label="All documents" />
         </aside>
-        <main id="main">
+        <main id="main" className={mainText}>
           <Shown value={shown}>
             <ViewTransition key={pathname} update="none">
               <article key={pathname}>
@@ -201,71 +217,28 @@ export default function Docs() {
               </article>
             </ViewTransition>
           </Shown>
-          {page && (
-            <footer className="article-end">
-              <p>
-                <span>
-                  From version{" "}
-                  <a href={`${repo}/blob/${commit}/${page.file}`}>{commit.slice(0, 7)}</a> of {longDate(date)}
-                </span>
-                <a href={`${repo}/issues/new?title=${encodeURIComponent(`Docs: ${page.title}`)}`}>
-                  <Icon name="help" size={16} />
-                  Report a mistake
-                </a>
-                <a href={`${repo}/edit/main/${page.file}`}>
-                  <Icon name="edit" size={16} />
-                  Edit this page
-                </a>
-              </p>
-              <nav className="pager" aria-label="Previous and next document">
-                <Link to={previous.path} className="pager-previous">
-                  <Icon name="chevron" size={18} />
-                  <span>
-                    Previous<strong>{previous.title}</strong>
-                  </span>
-                </Link>
-                {next && (
-                  <Link to={next.path}>
-                    <span>
-                      Next<strong>{next.title}</strong>
-                    </span>
-                    <Icon name="chevron" size={18} />
-                  </Link>
-                )}
-              </nav>
-            </footer>
-          )}
+          {page && <ArticleEnd page={page} />}
         </main>
         {page && (
-          <div className="docs-side">
-            {headings.length > 0 && (
-              <>
-                <strong>On this page</strong>
-                <TableOfContents headings={headings} current={current} label="On this page" />
-              </>
-            )}
-            <a href="#main" className="to-top">
+          <ContentsSidebar headings={headings} current={current} label="On this page">
+            <a
+              href="#main"
+              className="mt-4.5 flex items-center gap-2 border-t border-line pt-4 text-[13.5px] text-fg-subtle"
+            >
               <Icon name="up" size={16} />
               Back to top
             </a>
-          </div>
+          </ContentsSidebar>
         )}
       </div>
-      <BottomSheet ref={menu} title="Documentation">
-        <Documents label="Documentation menu" />
-        <div className="docs-sheet-links">
-          <Link to="/">
-            <Icon name="home" size={18} />
-            About Pitu
-          </Link>
-          <a href={repo}>
-            <Github />
-            GitHub
-          </a>
-        </div>
-      </BottomSheet>
+      <GuideMenu ref={menu} page={page} />
       <BottomSheet ref={contents} title="On this page">
-        <TableOfContents headings={headings} current={current} label="On this page, compact" />
+        <TableOfContents
+          headings={headings}
+          current={current}
+          label="On this page, compact"
+          placement="sheet"
+        />
       </BottomSheet>
       <Footer />
     </SearchProvider>

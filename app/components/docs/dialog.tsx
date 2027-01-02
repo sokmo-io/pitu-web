@@ -46,7 +46,11 @@ export function BottomSheet({
   return (
     <dialog
       ref={ref}
-      className="docs-sheet"
+      className="inset-0 m-auto mb-0 h-fit w-[min(640px,100%)] overflow-visible rounded-t-[20px] bg-raised ring ring-line backdrop:bg-black/60
+        [transition:transform_300ms_cubic-bezier(0.32,0.72,0,1),translate_200ms_var(--ease)]
+        data-pulled:transition-none data-closing:transform-[translateY(100%)] data-closing:duration-200
+        backdrop:transition-opacity backdrop:duration-240 backdrop:ease-(--ease) data-closing:backdrop:opacity-0
+        starting:open:transform-[translateY(100%)] starting:open:backdrop:opacity-0 motion-reduce:backdrop:transition-none"
       aria-label={title}
       onCancel={(event) => {
         event.preventDefault();
@@ -59,9 +63,9 @@ export function BottomSheet({
         else if ((event.target as Element).closest("a")) dialog.close();
       }}
     >
-      <div className="docs-sheet-body" tabIndex={-1} autoFocus>
+      <div className="flex max-h-[84dvh] flex-col outline-none" tabIndex={-1} autoFocus>
         <div
-          className="docs-sheet-head"
+          className="relative flex h-16.5 flex-none touch-none items-center justify-between border-b border-line pt-2.5 pr-2.5 pl-5 select-none"
           onPointerDown={(event) => {
             if (pull.current || (event.target as Element).closest("button")) return;
             event.currentTarget.setPointerCapture(event.pointerId);
@@ -89,13 +93,23 @@ export function BottomSheet({
             ref.current!.style.removeProperty("translate");
           }}
         >
-          <span className="grip" aria-hidden="true" />
-          <strong>{title}</strong>
-          <button type="button" aria-label="Close" onClick={() => leave(ref.current!)}>
+          <span
+            className="absolute inset-s-[calc(50%-18px)] top-2 h-1 w-9 rounded-[9px] bg-line-strong"
+            aria-hidden="true"
+          />
+          <strong className="text-[17px] font-[640]">{title}</strong>
+          <button
+            className="grid size-11 place-items-center text-fg-muted"
+            type="button"
+            aria-label="Close"
+            onClick={() => leave(ref.current!)}
+          >
             <Icon name="cross" size={16} />
           </button>
         </div>
-        <div className="docs-sheet-scroll">{children}</div>
+        <div className="docs-sheet-scroll min-h-0 overflow-y-auto overscroll-contain px-3 pt-3.5 pb-[calc(18px+env(safe-area-inset-bottom))]">
+          {children}
+        </div>
       </div>
     </dialog>
   );
