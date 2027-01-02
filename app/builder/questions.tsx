@@ -30,7 +30,7 @@ export function SiteQuestions({
       label={label}
       value={site[name]}
       problem={textOf(problems, name, site.key)}
-      onChange={(value) => onChange({ [name]: value.trim() })}
+      onChange={(value) => onChange({ [name]: value })}
       {...more}
     />
   );
@@ -48,10 +48,7 @@ export function SiteQuestions({
         ]}
       />
       <Question title="Which domain?">
-        {field("host", "Domain", {
-          isLabelHidden: true,
-          onChange: (value) => onChange({ host: domain(value) }),
-        })}
+        {field("host", "Domain", { isLabelHidden: true })}
         <label className="flex min-h-11 cursor-pointer items-start gap-3 py-2 leading-normal">
           <input
             type="checkbox"
@@ -59,7 +56,7 @@ export function SiteQuestions({
             checked={site.www}
             onChange={(event) => onChange({ www: event.target.checked })}
           />
-          <span className="min-w-0">Send visitors of {otherName(site.host)} there too</span>
+          <span className="min-w-0">Send visitors of {otherName(domain(site.host))} there too</span>
         </label>
       </Question>
       {certificates}
@@ -175,15 +172,15 @@ export function CertificateQuestion({
               .
             </>
           }
-          onChange={(value) => onChange({ email: value.trim() })}
+          onChange={(value) => onChange({ email: value })}
         />
       ) : (
         <div className={`${group} text-fg-muted`}>
           <p className={note}>Put them here on the server. The key needs mode 0600.</p>
           {sites.map(({ key, host }) => (
             <p key={key} className={note}>
-              <code className="block">/var/lib/pitu/certs/{host}.crt</code>
-              <code className="block">/var/lib/pitu/certs/{host}.key</code>
+              <code className="block">/var/lib/pitu/certs/{domain(host)}.crt</code>
+              <code className="block">/var/lib/pitu/certs/{domain(host)}.key</code>
             </p>
           ))}
         </div>

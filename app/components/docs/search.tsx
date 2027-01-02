@@ -315,7 +315,7 @@ export function SearchProvider({ children }: { children: ReactNode }) {
                     ? "Loading the documents"
                     : hits.length
                       ? `${hits.length} ${hits.length === 1 ? "result" : "results"}`
-                      : ""}
+                      : "Nothing found"}
             </p>
             <div id="docs-hits" role="listbox" aria-label="Results">
               {hits.map((hit, index) => (

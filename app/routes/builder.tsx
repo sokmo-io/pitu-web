@@ -1,11 +1,11 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { flushSync } from "react-dom";
 import { Footer } from "~/components/footer";
 import { Button } from "~/components/button";
 import { Header } from "~/components/header";
 import { Icon } from "~/components/icons";
 import { Lede, PageTitle } from "~/components/section";
-import { newSite, problems, start, type Answers, type Site } from "~/builder/config";
+import { clean, domain, newSite, problems, start, type Answers, type Site } from "~/builder/config";
 import { CertificateQuestion, fieldId, SiteQuestions } from "~/builder/questions";
 import { Result } from "~/builder/result";
 import { breadcrumbs, pageMeta } from "~/seo";
@@ -24,18 +24,25 @@ export function meta() {
   );
 }
 
+/** The answers last until the page is loaded again, so a look at a guide loses nothing. */
+let kept = { answers: start, good: start, chosen: start.sites[0].key };
+
 export default function Builder() {
-  const [answers, setAnswers] = useState(start);
+  const [answers, setAnswers] = useState(kept.answers);
   // The file never shows an answer that Pitu would refuse. It stays at the last good ones.
-  const [good, setGood] = useState(start);
-  const [chosen, setChosen] = useState(start.sites[0].key);
-  const found = problems(answers);
+  const [good, setGood] = useState(kept.good);
+  const [chosen, setChosen] = useState(kept.chosen);
+  useEffect(() => {
+    kept = { answers, good, chosen };
+  }, [answers, good, chosen]);
+  const found = problems(clean(answers));
   const site = answers.sites.find(({ key }) => key === chosen) ?? answers.sites[0];
 
   function change(changes: Partial<Answers>) {
     const next = { ...answers, ...changes };
     setAnswers(next);
-    if (!problems(next).length) setGood(next);
+    const cleaned = clean(next);
+    if (!problems(cleaned).length) setGood(cleaned);
   }
   const changeSite = (changes: Partial<Site>) =>
     change({ sites: answers.sites.map((old) => (old === site ? { ...old, ...changes } : old)) });
@@ -91,7 +98,7 @@ export default function Builder() {
                         <span className="sr-only">Needs a change:</span>
                       </>
                     )}
-                    <span className="truncate">{host || "No domain"}</span>
+                    <span className="truncate">{domain(host) || "No domain"}</span>
                   </button>
                 ))}
               </div>

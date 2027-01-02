@@ -66,6 +66,23 @@ export function domain(typed: string) {
     return name;
   }
 }
+/** The answers as the check and the file use them. The fields keep what was typed, also while it is half a name. */
+export const clean = ({ certificates, email, sites }: Answers): Answers => ({
+  certificates,
+  email: email.trim(),
+  sites: sites.map((site) => ({
+    ...site,
+    host: domain(site.host),
+    folder: site.folder.trim(),
+    socket: site.socket.trim(),
+    port: site.port.trim(),
+    processes: site.processes.trim(),
+    files: site.files.trim(),
+    storage: site.storage.trim(),
+    bodyMib: site.bodyMib.trim(),
+    requests: site.requests.trim(),
+  })),
+});
 /** With www the name without it, and the other way round. */
 export const otherName = (host: string) => (host.startsWith("www.") ? host.slice(4) : "www." + host);
 

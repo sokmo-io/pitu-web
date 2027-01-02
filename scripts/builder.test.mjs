@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
-import { asText, domain, file, newSite, otherName, problems, start, version } from "../app/builder/config.ts";
+import { asText, clean, domain, file, newSite, otherName, problems, start, version } from "../app/builder/config.ts";
 import { accepted, combinations, now, typed } from "./builder.mjs";
 
 const json = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8"));
@@ -87,4 +87,14 @@ test("a pasted address becomes its name", () => {
     assert.equal(domain(value), name);
   assert.equal(otherName("example.com"), "www.example.com");
   assert.equal(otherName("www.example.com"), "example.com");
+});
+
+test("the file has what a person types, letter by letter or pasted", () => {
+  const host = "münchen-müller.de";
+  // The page keeps each letter as it is, and reads the whole name again every time.
+  for (let end = 1; end <= host.length; end++) assert.equal(clean(site({ host: host.slice(0, end) })).sites[0].host, domain(host.slice(0, end)));
+  const text = asText(file(clean(site({ host: ` ${host} `, folder: " /srv/my shop/public " }))));
+  assert.match(text, /^host = "xn--mnchen-mller-dlbh\.de"$/m);
+  assert.match(text, /^public = "\/srv\/my shop\/public"$/m);
+  assert.deepEqual(clean(start), start);
 });
