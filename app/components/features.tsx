@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 import project from "~/generated/project.json";
 import { Icon, type IconName } from "./icons";
+import { inText } from "./section";
 
 interface Feature {
   /** The start of each sentence in docs/status.md that this stands for. */
@@ -99,21 +100,28 @@ const elsewhere = [
 
 const known = [...elsewhere, ...features.flatMap((feature) => feature.status)];
 for (const sentence of project.works)
-  if (!known.some((start) => sentence.startsWith(start))) throw new Error("New in what works today: " + sentence);
+  if (!known.some((start) => sentence.startsWith(start)))
+    throw new Error("New in what works today: " + sentence);
 for (const start of known)
   if (!project.works.some((sentence) => sentence.startsWith(start)))
     throw new Error("What works today has changed: " + start);
 
 export function Features() {
   return (
-    <dl className="features">
+    <dl className="grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-4 lg:gap-x-7 lg:gap-y-11">
       {features.map(({ title, icon, text, guide }) => (
         <div key={title}>
-          <dt>
-            <Icon name={icon} size={26} />
-            {guide ? <Link to={guide}>{title}</Link> : title}
+          <dt className="text-[17px] font-semibold tracking-[-0.015em]">
+            <Icon name={icon} size={26} className="mb-3.5 text-accent" />
+            {guide ? (
+              <Link className={inText} to={guide}>
+                {title}
+              </Link>
+            ) : (
+              title
+            )}
           </dt>
-          <dd>{text}</dd>
+          <dd className="mt-1 text-[15px] leading-normal text-fg-subtle">{text}</dd>
         </div>
       ))}
     </dl>

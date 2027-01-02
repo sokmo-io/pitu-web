@@ -30,22 +30,64 @@ export const mistake: Run[] = [
   },
 ];
 
-/** A file or a terminal, with its name above it. Two of them share one frame. */
-export function Pane({ name, children }: { name: string; children: ReactNode }) {
+/** Two files or terminals in one frame, with one line between them. */
+export function Panes({
+  stacked,
+  className = "",
+  children,
+}: {
+  /** One above the other on a wide page too. */
+  stacked?: boolean;
+  className?: string;
+  children: ReactNode;
+}) {
+  const wide = stacked ? "" : "lg:grid-cols-2 lg:divide-x lg:divide-y-0";
   return (
-    <div className="pane">
-      <p className="pane-name">{name}</p>
+    <div
+      className={`grid grid-cols-1 divide-y divide-line rounded-[10px] border border-line bg-panel ${wide} ${className}`}
+    >
       {children}
     </div>
   );
 }
 
+/** A file or a terminal, with its name above it. */
+export function Pane({
+  name,
+  className = "",
+  children,
+}: {
+  name: string;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className={`min-w-0 ${className}`}>
+      <p className="px-4.5 pt-4 text-[14px] leading-[1.6] text-fg-subtle lg:px-6">{name}</p>
+      {children}
+    </div>
+  );
+}
+
+/** What stands in a pane. Long lines wrap on a narrow page. */
+export function Printed({ large, children }: { large?: boolean; children: ReactNode }) {
+  return (
+    <pre
+      tabIndex={0}
+      className={`overflow-x-auto overscroll-x-contain px-4.5 text-[13px] leading-[1.8] wrap-normal max-lg:whitespace-pre-wrap
+        lg:px-6 [&_code]:text-[length:inherit] ${large ? "pt-3 pb-5.5 lg:text-[15px]" : "pt-3.5 pb-6.5 lg:text-[14px]"}`}
+    >
+      {children}
+    </pre>
+  );
+}
+
 /** The colours are ours, Pitu prints none. What was added or worked, what changes, where a mistake is, and the values. */
 const colours: [string, RegExp][] = [
-  ["good", /^(?:Added|HTTP\/2 200)/],
-  ["changes", /\bchange[sd]\b/],
-  ["mistake", /^[\w.-]+:\d+:\d+/],
-  ["value", /[\w-]+(?:\.[a-z]\w*)+|(?<![\w-])\d+\b/],
+  ["text-accent", /^(?:Added|HTTP\/2 200)/],
+  ["text-warn", /\bchange[sd]\b/],
+  ["text-bad", /^[\w.-]+:\d+:\d+/],
+  ["text-fg", /[\w-]+(?:\.[a-z]\w*)+|(?<![\w-])\d+\b/],
 ];
 const anyColour = new RegExp(colours.map(([, { source }]) => `(${source})`).join("|"), "gm");
 
@@ -65,18 +107,18 @@ function coloured(output: string): ReactNode[] {
   return [...parts, output.slice(end)];
 }
 
-export function Terminal({ runs }: { runs: Run[] }) {
+export function Terminal({ runs, large }: { runs: Run[]; large?: boolean }) {
   return (
-    <pre tabIndex={0}>
+    <Printed large={large}>
       {runs.map(({ command, output }) => (
-        <code key={command}>
-          <span className="prompt">$ </span>
-          <b>{command}</b>
+        <code key={command} className="block text-fg-muted not-first:mt-[1.8em]">
+          <span className="text-fg-subtle select-none">$ </span>
+          <b className="font-medium text-fg">{command}</b>
           {"\n"}
           {coloured(output)}
           {"\n"}
         </code>
       ))}
-    </pre>
+    </Printed>
   );
 }
