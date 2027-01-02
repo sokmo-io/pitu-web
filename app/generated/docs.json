@@ -1,6 +1,6 @@
 {
-  "commit": "b05f6a2566d6d53cbe78178cb4349e5e25ebcb98",
-  "date": "2027-01-01",
+  "commit": "31c8d5365e0a455785770e9afbec8945eb1cdb66",
+  "date": "2027-01-02",
   "groups": [
     {
       "title": "Get started",
@@ -168,7 +168,7 @@
         },
         {
           "title": "Feature inventory",
-          "description": "Every feature with its priority and phase",
+          "description": "Every planned feature with its priority and phase, from certificates and routing to Laravel maintenance pages and Reverb",
           "plan": true,
           "kind": "plan",
           "file": "docs/features.md",
@@ -176,7 +176,7 @@
         },
         {
           "title": "Benchmarks",
-          "description": "What is measured, how, and the targets",
+          "description": "How Pitu is measured beside nginx, Caddy, Apache and Traefik, on which machines, and the targets it has to meet",
           "plan": false,
           "kind": "plan",
           "file": "docs/benchmarks.md",
@@ -212,7 +212,7 @@
         },
         {
           "title": "RFC 0001: Why Pitu",
-          "description": "Why Pitu exists, and the alternatives",
+          "description": "Why Sokmo needs a web server that knows which release answers, what it will not do, and the alternatives",
           "plan": false,
           "kind": "decision",
           "state": "Proposed",
@@ -221,7 +221,7 @@
         },
         {
           "title": "RFC 0002: The engine",
-          "description": "Why it is built on hyper",
+          "description": "Why Pitu was built on hyper with rustls and not on Pingora: dependencies, control over releases, and speed",
           "plan": false,
           "kind": "decision",
           "state": "Accepted",
@@ -239,7 +239,7 @@
         },
         {
           "title": "RFC 0004: Site settings",
-          "description": "The settings of a site",
+          "description": "How limits, trusted proxies, path rules and access rules fit in one file, and which rule wins",
           "plan": true,
           "kind": "decision",
           "state": "Accepted",
@@ -356,7 +356,7 @@
         },
         {
           "title": "Existing servers",
-          "description": "What twelve other servers do, with sources",
+          "description": "What nginx, Caddy, Apache, Traefik, HAProxy and seven others do when a site changes its release, with sources",
           "plan": false,
           "kind": "research",
           "file": "docs/research/existing-servers.md",
@@ -364,11 +364,19 @@
         },
         {
           "title": "Engine prototypes",
-          "description": "The evidence behind RFC 0002",
+          "description": "Two prototypes on hyper and Pingora compared: speed, memory, dependencies and what each leaves to Pitu",
           "plan": false,
           "kind": "research",
           "file": "docs/research/engine-prototypes.md",
           "path": "/docs/research/engine-prototypes"
+        },
+        {
+          "title": "Idle connections",
+          "description": "What happens when an application closes as the next request arrives",
+          "plan": false,
+          "kind": "research",
+          "file": "docs/research/idle-close.md",
+          "path": "/docs/research/idle-close"
         },
         {
           "title": "HTTP semantics in Pitu",
@@ -388,7 +396,7 @@
         },
         {
           "title": "HTTP/2 in Pitu",
-          "description": "Which tests cover the server rules in RFC 9113",
+          "description": "Each server rule of RFC 9113 with the tests that cover it, and where Pitu is stricter than the standard",
           "plan": false,
           "kind": "research",
           "file": "docs/research/rfc9113.md",

@@ -1,4 +1,4 @@
-import { createContext, use, type ComponentProps } from "react";
+import { createContext, use, type ComponentProps, type CSSProperties } from "react";
 import { Link } from "react-router";
 import { Code } from "~/components/code";
 import { DocBody, DocHead, FeatureFilter, Progress, lede } from "~/components/document";
@@ -55,11 +55,18 @@ const rowCell = `max-sm:flow-root max-sm:min-h-7 max-sm:min-w-0 max-sm:border-0 
 const label = `max-sm:py-0.5 max-sm:pl-24.5 max-sm:before:float-left max-sm:before:-ml-24.5
   max-sm:before:w-21.5 max-sm:before:text-[13.5px]/[1.65] max-sm:before:text-fg-subtle max-sm:before:content-[attr(data-label)]`;
 
-function Cell(props: ComponentProps<"td"> & { "data-label"?: string }) {
+/** Markdown asks for a column of figures on the right with a style, which the page does not allow. */
+const side = (style: CSSProperties | undefined) =>
+  style?.textAlign === "right" ? "sm:text-right sm:tabular-nums" : "";
+
+function Cell({ style, ...props }: ComponentProps<"td"> & { "data-label"?: string }) {
   const mobile = use(Rows) ? rowCell : "";
   const labelled = props["data-label"] !== undefined ? label : "";
   return (
-    <td {...props} className={`${cell} first:text-fg [tr:last-child>&]:border-b-0 ${mobile} ${labelled}`} />
+    <td
+      {...props}
+      className={`${cell} first:text-fg [tr:last-child>&]:border-b-0 ${side(style)} ${mobile} ${labelled}`}
+    />
   );
 }
 
@@ -286,8 +293,11 @@ export const components = {
   li: ListItem,
   input: Task,
   table: Table,
-  th: (props: ComponentProps<"th">) => (
-    <th {...props} className={`${cell} text-[13.5px] font-[560] whitespace-nowrap text-fg-subtle`} />
+  th: ({ style, ...props }: ComponentProps<"th">) => (
+    <th
+      {...props}
+      className={`${cell} text-[13.5px] font-[560] whitespace-nowrap text-fg-subtle ${side(style)}`}
+    />
   ),
   td: Cell,
 };

@@ -48,7 +48,7 @@ The client comes first for three reasons. It is where the most memory and time g
 | Chunked bodies | Limits for size lines and trailers, and a check against numbers that are too large |
 | Early answers | An upload goes on or stops cleanly when the application answers first. It never blocks. |
 | Using a connection again | Only after the whole request was sent and the whole answer was read, with no bytes left over |
-| Sending a request again | Only when nothing of it left Pitu. A request that may have arrived is never repeated. |
+| Sending a request again | When nothing left Pitu. After a write, only once on a new connection for a bodyless GET or HEAD without transfer coding or upgrade, if a previously used connection closed or reset before any answer byte, including interim answers. The original limits and deadline apply. |
 | WebSockets | Bytes pass only after the application answered 101. The connection is never used again. |
 | A visitor who leaves | The connection to the application is closed |
 
@@ -158,6 +158,19 @@ The [results](../../bench/results/2026-12-24-visitor-engine/limits.txt) also sho
 **hyper stays the default.** This part faces the internet, and the review by somebody outside the project is still to come.
 
 Trials before the plan found one case that was clearly worse: slow clients took 16 MiB, and 10 with hyper. [The cause](../research/engine-prototypes.md#slow-clients-held-more-memory) is removed, and the run above has the change.
+
+## The run about the default for visitors
+
+On 1 and 2 January 2027 both protocols ran for 14 and 16 hours on two servers, and then on a server with 1 GB. The [plan](../../bench/results/2027-01-http2-deciding/plan.md) was merged before. [All results](../../bench/results/2027-01-http2-deciding/README.md):
+
+| What the plan asks | Measured | |
+| --- | --- | --- |
+| 10% more requests or 20% less memory in both main cases | 23% to 25% more requests over HTTP/2, 36% and 37% less memory over HTTP/1.1 | Met |
+| No case more than 3% slower | HTTP/1.1 with 16 connections on Ubuntu 26.04: 4.1% slower with 1 KB, 3.5% with 100 KB | **Missed** in 2 |
+| p99 at most 5% higher | 100 KB over HTTP/2: 10.3% higher on Ubuntu 26.04 with 8 connections, 6.8% with 1,000 on the server with 1 GB | **Missed** in 2 |
+| Memory at most 5% higher | At most 2% higher, with 400 sites | Met |
+
+**So hyper stays the default.** With the usual limit of TCP on a server with 1 GB, `pitu-http` also answered 11% and 26% fewer requests. The next full run comes after the causes are found, with a new plan.
 
 ## Costs
 
