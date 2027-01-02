@@ -3,19 +3,23 @@ import { flushSync } from "react-dom";
 import { Footer } from "~/components/footer";
 import { Header } from "~/components/header";
 import { Icon } from "~/components/icons";
+import { Lede, PageTitle } from "~/components/section";
 import { newSite, problems, start, type Answers, type Site } from "~/builder/config";
 import { CertificateQuestion, fieldId, SiteQuestions } from "~/builder/questions";
 import { Result } from "~/builder/result";
 import { breadcrumbs, pageMeta } from "~/seo";
-import "./home.css";
-import "./builder.css";
 
 export function meta() {
   return pageMeta(
     "/builder",
     "Build your pitu.toml · Pitu",
     "Answer a few questions about your site and copy a finished configuration file for the Pitu web server.",
-    [breadcrumbs([["Pitu", "/"], ["Config builder", "/builder"]])],
+    [
+      breadcrumbs([
+        ["Pitu", "/"],
+        ["Config builder", "/builder"],
+      ]),
+    ],
   );
 }
 
@@ -62,24 +66,31 @@ export default function Builder() {
   return (
     <>
       <Header />
-      <main id="main" className="home builder">
-        <div className="wrap builder-intro">
-          <h1>Build your pitu.toml</h1>
-          <p className="lede">Answer four questions. What you type stays in your browser.</p>
+      <main id="main">
+        <div className="wrap pt-[clamp(40px,6vw,84px)]">
+          <PageTitle>Build your pitu.toml</PageTitle>
+          <Lede className="mt-4">Answer four questions. What you type stays in your browser.</Lede>
         </div>
-        <div className="wrap builder-body">
-          <div className="questions">
+        <div className="wrap mt-[clamp(32px,4vw,56px)] grid grid-cols-1 items-start gap-12 pb-[clamp(64px,8vw,120px)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-[clamp(32px,6vw,88px)]">
+          <div className="grid grid-cols-1 gap-10">
             {answers.sites.length > 1 && (
-              <div className="sites" role="group" aria-label="Your sites">
+              <div className="flex flex-wrap gap-2" role="group" aria-label="Your sites">
                 {answers.sites.map(({ key, host }) => (
-                  <button key={key} type="button" aria-pressed={key === site.key} onClick={() => setChosen(key)}>
+                  <button
+                    key={key}
+                    type="button"
+                    className="inline-flex min-h-11 max-w-full items-center gap-2 rounded-[9px] border border-line-strong px-3.5
+                      text-[15px] text-fg-muted aria-pressed:border-accent aria-pressed:bg-panel aria-pressed:text-fg"
+                    aria-pressed={key === site.key}
+                    onClick={() => setChosen(key)}
+                  >
                     {found.some((problem) => problem.site === key) && (
                       <>
-                        <Icon name="warning" size={16} />
+                        <Icon name="warning" size={16} className="text-bad" />
                         <span className="sr-only">Needs a change:</span>
                       </>
                     )}
-                    <span>{host || "No domain"}</span>
+                    <span className="truncate">{host || "No domain"}</span>
                   </button>
                 ))}
               </div>
@@ -91,12 +102,16 @@ export default function Builder() {
               onChange={changeSite}
               certificates={<CertificateQuestion answers={answers} problems={found} onChange={change} />}
             />
-            <div className="site-actions">
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
               <button type="button" className="button small" onClick={addSite}>
                 Add another site
               </button>
               {answers.sites.length > 1 && (
-                <button type="button" className="quiet" onClick={removeSite}>
+                <button
+                  type="button"
+                  className="min-h-11 text-[15px] text-fg-muted underline underline-offset-4"
+                  onClick={removeSite}
+                >
                   Remove this site
                 </button>
               )}
