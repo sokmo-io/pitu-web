@@ -1,244 +1,246 @@
-/* Shared by the front page, the Benchmarks page and the page for a missing address. */
-.home :is(h1, h2) {
-  font-weight: 640;
-  letter-spacing: -0.038em;
-}
-.home h1 {
-  font-size: clamp(42px, 5.2vw, 70px);
-  line-height: 1.03;
-}
-.home h1 span {
-  color: var(--quiet);
-}
-.home h2 {
-  font-size: clamp(28px, 3.1vw, 42px);
-  line-height: 1.1;
-}
-.home h3,
-.ruled dt {
-  font-size: 18px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-}
-.home p {
-  color: var(--muted);
-  line-height: 1.6;
-  text-wrap: pretty;
-}
-.home .lede {
-  font-size: clamp(18px, 1.6vw, 20px);
-  line-height: 1.55;
-}
-.home :is(p, dd) a:not(.button, .text-link, .source) {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-  text-decoration-color: var(--quiet);
-  transition: text-decoration-color var(--quick) ease;
-}
-.mono {
-  font-family: var(--mono);
-}
-.quiet {
-  color: var(--quiet);
-}
-
-/* Each section: a heading beside its introduction, then the matter itself. Both begin at the same height. */
-.block {
-  padding-top: clamp(80px, 10vw, 148px);
-}
-.block > header {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 16px 48px;
-  align-items: start;
-  margin-bottom: clamp(32px, 4vw, 56px);
-}
-.block > header p {
-  font-size: 17px;
-}
-.block > .text-link,
-.links {
-  margin-top: 20px;
-}
-.links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 28px;
-}
-.text-link svg {
-  margin-left: 6px;
-}
-
-/* Yes, partly, no and planned differ in shape, not only in colour. */
-.mark circle {
-  fill: none;
-  stroke: var(--quiet);
-  stroke-width: 1.5;
-}
-.mark .sign {
-  fill: none;
-  stroke: var(--quiet);
-  stroke-width: 1.75;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.mark .half {
-  fill: var(--quiet);
-}
-.mark.yes circle {
-  fill: var(--ink);
-  stroke: var(--ink);
-}
-.mark.yes .sign {
-  stroke: var(--bg);
-}
-.mark:is(.planned, .next) circle {
-  stroke: var(--accent);
-  stroke-dasharray: 3.2 2.2;
-}
-.mark.planned .sign {
-  stroke: var(--accent);
-}
-
-/* Tables */
-.home table {
-  width: 100%;
-  text-align: left;
-  font-size: 16px;
-}
-.home :is(th, td) {
-  vertical-align: top;
-  padding: 13px 20px 13px 0;
-  border-bottom: 1px solid var(--edge);
-  line-height: 1.45;
-}
-.home :is(th, td):last-child {
-  padding-right: 0;
-}
-.home td {
-  color: var(--muted);
-}
-.home tbody th {
-  font-weight: 550;
-}
-.home thead th {
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--quiet);
-  padding-top: 0;
-  padding-bottom: 10px;
-  border-color: var(--line);
-}
-.table-scroll {
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-}
-.cell {
-  display: grid;
-  grid-template-columns: 20px minmax(0, 1fr);
-  gap: 10px;
-}
-.cell .mark {
-  margin-top: 1.5px;
-}
-
-/* A ruled list */
-.ruled > div {
-  display: grid;
-  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr) 130px;
-  gap: 6px 4%;
-  padding-block: 20px;
-  border-bottom: 1px solid var(--edge);
-}
-.ruled {
-  border-top: 1px solid var(--line);
-}
-.ruled dd {
-  color: var(--muted);
-  line-height: 1.55;
-}
-.where {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 10px;
-  justify-content: end;
-  align-content: start;
-  font-size: 15px;
-}
-.home .where {
-  color: var(--quiet);
-}
-
-.missing {
-  min-height: 62vh;
-  padding-block: clamp(64px, 11vw, 140px);
-}
-.missing h1 {
-  margin: 10px 0 18px;
-}
-.missing .actions {
-  margin-top: 30px;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .home :is(p, dd) a:not(.button, .text-link, .source):hover {
-    text-decoration-color: var(--accent);
+@layer components {
+  /* Shared by the front page, the Benchmarks page and the page for a missing address. */
+  .home :is(h1, h2) {
+    font-weight: 640;
+    letter-spacing: -0.038em;
   }
-}
-@media (pointer: coarse), (max-width: 900px) {
-  .where a {
-    display: inline-block;
-    padding-block: 12px;
-    margin-block: -12px;
+  .home h1 {
+    font-size: clamp(42px, 5.2vw, 70px);
+    line-height: 1.03;
   }
-}
-@media (max-width: 760px) {
+  .home h1 span {
+    color: var(--quiet);
+  }
+  .home h2 {
+    font-size: clamp(28px, 3.1vw, 42px);
+    line-height: 1.1;
+  }
+  .home h3,
+  .ruled dt {
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .home p {
+    color: var(--muted);
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+  .home .lede {
+    font-size: clamp(18px, 1.6vw, 20px);
+    line-height: 1.55;
+  }
+  .home :is(p, dd) a:not(.button, .text-link, .source) {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    text-decoration-color: var(--quiet);
+    transition: text-decoration-color var(--quick) ease;
+  }
+  .mono {
+    font-family: var(--mono);
+  }
+  .quiet {
+    color: var(--quiet);
+  }
+
+  /* Each section: a heading beside its introduction, then the matter itself. Both begin at the same height. */
+  .block {
+    padding-top: clamp(80px, 10vw, 148px);
+  }
   .block > header {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 16px;
-  }
-  .ruled > div {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .where {
-    justify-content: start;
-  }
-  /* The name of a row goes above its values, so no column is out of sight. */
-  .stack tr {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 14px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 16px 48px;
+    align-items: start;
+    margin-bottom: clamp(32px, 4vw, 56px);
+  }
+  .block > header p {
+    font-size: 17px;
+  }
+  .block > .text-link,
+  .links {
+    margin-top: 20px;
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 28px;
+  }
+  .text-link svg {
+    margin-left: 6px;
+  }
+
+  /* Yes, partly, no and planned differ in shape, not only in colour. */
+  .mark circle {
+    fill: none;
+    stroke: var(--quiet);
+    stroke-width: 1.5;
+  }
+  .mark .sign {
+    fill: none;
+    stroke: var(--quiet);
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .mark .half {
+    fill: var(--quiet);
+  }
+  .mark.yes circle {
+    fill: var(--ink);
+    stroke: var(--ink);
+  }
+  .mark.yes .sign {
+    stroke: var(--bg);
+  }
+  .mark:is(.planned, .next) circle {
+    stroke: var(--accent);
+    stroke-dasharray: 3.2 2.2;
+  }
+  .mark.planned .sign {
+    stroke: var(--accent);
+  }
+
+  /* Tables */
+  .home table {
+    width: 100%;
+    text-align: left;
+    font-size: 16px;
+  }
+  .home :is(th, td) {
+    vertical-align: top;
+    padding: 13px 20px 13px 0;
     border-bottom: 1px solid var(--edge);
-    padding-block: 14px;
+    line-height: 1.45;
   }
-  .stack:has(th:nth-child(4)) tr {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+  .home :is(th, td):last-child {
+    padding-right: 0;
   }
-  .stack thead tr {
-    padding-block: 0;
+  .home td {
+    color: var(--muted);
+  }
+  .home tbody th {
+    font-weight: 550;
+  }
+  .home thead th {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--quiet);
+    padding-top: 0;
+    padding-bottom: 10px;
     border-color: var(--line);
   }
-  .stack thead th:first-child {
-    display: none;
+  .table-scroll {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
   }
-  .stack tbody th {
-    grid-column: 1 / -1;
-    grid-row: 1;
+  .cell {
+    display: grid;
+    grid-template-columns: 20px minmax(0, 1fr);
+    gap: 10px;
   }
-  .stack tbody td {
-    grid-row: 2;
+  .cell .mark {
+    margin-top: 1.5px;
   }
-  .home .stack :is(tbody th, td) {
-    width: auto;
-    padding: 0;
-    border: 0;
+
+  /* A ruled list */
+  .ruled > div {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr) 130px;
+    gap: 6px 4%;
+    padding-block: 20px;
+    border-bottom: 1px solid var(--edge);
   }
-  .stack tbody th {
-    margin-bottom: 6px;
+  .ruled {
+    border-top: 1px solid var(--line);
   }
-  .home .stack thead th {
-    width: auto;
-    border: 0;
-    padding-right: 0;
+  .ruled dd {
+    color: var(--muted);
+    line-height: 1.55;
+  }
+  .where {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 10px;
+    justify-content: end;
+    align-content: start;
+    font-size: 15px;
+  }
+  .home .where {
+    color: var(--quiet);
+  }
+
+  .missing {
+    min-height: 62vh;
+    padding-block: clamp(64px, 11vw, 140px);
+  }
+  .missing h1 {
+    margin: 10px 0 18px;
+  }
+  .missing .actions {
+    margin-top: 30px;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .home :is(p, dd) a:not(.button, .text-link, .source):hover {
+      text-decoration-color: var(--accent);
+    }
+  }
+  @media (pointer: coarse), (max-width: 900px) {
+    .where a {
+      display: inline-block;
+      padding-block: 12px;
+      margin-block: -12px;
+    }
+  }
+  @media (max-width: 760px) {
+    .block > header {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
+    }
+    .ruled > div {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .where {
+      justify-content: start;
+    }
+    /* The name of a row goes above its values, so no column is out of sight. */
+    .stack tr {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 14px;
+      border-bottom: 1px solid var(--edge);
+      padding-block: 14px;
+    }
+    .stack:has(th:nth-child(4)) tr {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .stack thead tr {
+      padding-block: 0;
+      border-color: var(--line);
+    }
+    .stack thead th:first-child {
+      display: none;
+    }
+    .stack tbody th {
+      grid-column: 1 / -1;
+      grid-row: 1;
+    }
+    .stack tbody td {
+      grid-row: 2;
+    }
+    .home .stack :is(tbody th, td) {
+      width: auto;
+      padding: 0;
+      border: 0;
+    }
+    .stack tbody th {
+      margin-bottom: 6px;
+    }
+    .home .stack thead th {
+      width: auto;
+      border: 0;
+      padding-right: 0;
+    }
   }
 }
