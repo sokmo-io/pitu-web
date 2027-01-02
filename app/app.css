@@ -9,6 +9,7 @@
   --color-fg: var(--ink);
   --color-fg-muted: var(--muted);
   --color-fg-subtle: var(--quiet);
+  --color-prose: color-mix(in srgb, var(--ink) 38%, var(--muted));
   --color-line: var(--edge);
   --color-line-strong: var(--line);
   --color-accent: var(--accent);
@@ -18,6 +19,9 @@
   --color-bad: var(--bad);
   --color-brand: var(--brand);
   --font-mono: var(--mono);
+
+  /* From here on a document has its list of guides and its contents beside it. */
+  --breakpoint-docs: 71.3125rem;
 
   /* How the first screen of the front page comes in, as on sokmo.io: the words, then the file, then its answer.
      It ends within a second and plays once. --wait is set beside the class. */
@@ -84,11 +88,10 @@
     --step-solid: #11201f;
     --shine: #ffffff14;
     --spark: #c9fff4;
-    /* One family of motion: a reaction, a change of state, an arrival. */
+    /* One family of motion: a reaction and a change of state. */
     --ease: cubic-bezier(0.23, 1, 0.32, 1);
     --quick: 160ms;
     --move: 240ms;
-    --arrive: 520ms;
     --bar-height: 76px;
     --anchor-offset: calc(var(--bar-height) + 16px);
     --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
@@ -119,6 +122,20 @@
       --step-solid: #ffffff;
       --shine: #ffffff;
       --spark: #028779;
+    }
+  }
+  @media (max-width: 900px) {
+    :root {
+      --bar-height: 66px;
+    }
+  }
+  /* The documentation has a second bar below the first until there is room for both lists. */
+  :root:has([data-docs-bar]) {
+    --bar-height: 58px;
+    --anchor-offset: 122px;
+    @variant docs {
+      --bar-height: 64px;
+      --anchor-offset: 88px;
     }
   }
 }
@@ -599,30 +616,6 @@
   .footer-brand .brand {
     color: var(--ink);
   }
-  /* What comes later on a page arrives once. arrive.ts sets "waiting", so nothing is hidden without it. */
-  .arrive {
-    transition:
-      opacity var(--arrive) var(--ease),
-      transform var(--arrive) var(--ease);
-  }
-  @media screen {
-    .arrive.waiting {
-      opacity: 0;
-      transform: translateY(14px);
-    }
-  }
-  .arrive:nth-child(2 of .arrive) {
-    transition-delay: 50ms;
-  }
-  .arrive:nth-child(3 of .arrive) {
-    transition-delay: 100ms;
-  }
-  .arrive:nth-child(4 of .arrive) {
-    transition-delay: 150ms;
-  }
-  .arrive:nth-child(5 of .arrive) {
-    transition-delay: 200ms;
-  }
 }
 
 /* From one page to the next: root.tsx inside the app, this rule for a full load. */
@@ -647,9 +640,6 @@
     animation: enter 0.28s var(--ease);
   }
   @media (max-width: 900px) {
-    :root {
-      --bar-height: 66px;
-    }
     .top .wrap {
       gap: 12px;
     }

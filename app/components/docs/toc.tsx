@@ -13,7 +13,8 @@ export function useCurrentHeading(headings: Heading[]) {
     let frame = 0;
     function update() {
       frame = 0;
-      const atEnd = window.scrollY > 0 && window.innerHeight + window.scrollY >= document.body.scrollHeight - 2;
+      const atEnd =
+        window.scrollY > 0 && window.innerHeight + window.scrollY >= document.body.scrollHeight - 2;
       // At the top, the first heading is the next thing to read.
       let passed = headings[0]?.id ?? "";
       for (const { id } of headings) {
@@ -38,21 +39,68 @@ export function useCurrentHeading(headings: Heading[]) {
   return current;
 }
 
-export function TableOfContents({ headings, current, label }: { headings: Heading[]; current: string; label: string }) {
+export const sidebar = `sticky top-(--anchor-offset) max-h-[calc(100dvh-var(--anchor-offset)-16px)]
+  self-start overflow-y-auto overscroll-contain pb-8 scrollbar-none max-docs:hidden
+  mask-[linear-gradient(#000_calc(100%-32px),transparent)]`;
+
+interface ContentsProps {
+  headings: Heading[];
+  current: string;
+  label: string;
+}
+
+export function ContentsSidebar({ children, ...props }: ContentsProps & { children: React.ReactNode }) {
+  return (
+    <div className={`docs-side ${sidebar} pt-1.5 text-[14px]`}>
+      {props.headings.length > 0 && (
+        <>
+          <strong className="mb-3 block text-[13.5px] font-[620]">{props.label}</strong>
+          <TableOfContents {...props} placement="sidebar" />
+        </>
+      )}
+      {children}
+    </div>
+  );
+}
+
+const places = {
+  sidebar: {
+    list: "border-l border-line text-[14px]",
+    link: "-ml-px border-l border-transparent py-1.25 aria-[current]:border-fg",
+    outer: "pl-4",
+    inner: "pl-7.5",
+  },
+  sheet: {
+    list: "text-[15.5px]",
+    link: "rounded-[9px] py-2.75 pr-3 aria-[current]:bg-accent/11",
+    outer: "pl-3",
+    inner: "pl-7",
+  },
+};
+
+export function TableOfContents({
+  headings,
+  current,
+  label,
+  placement,
+}: ContentsProps & { placement: keyof typeof places }) {
+  const place = places[placement];
   const list = useRef<HTMLElement>(null);
   // A list that is longer than the window follows the reader.
   useEffect(() => {
     const side = list.current!.closest<HTMLElement>(".docs-side");
     const link = list.current!.querySelector("a[aria-current]");
     if (!side || !link || side.scrollHeight <= side.clientHeight) return;
-    side.scrollTop += link.getBoundingClientRect().top - side.getBoundingClientRect().top - side.clientHeight / 2;
+    side.scrollTop +=
+      link.getBoundingClientRect().top - side.getBoundingClientRect().top - side.clientHeight / 2;
   }, [current]);
   return (
-    <nav className="toc" aria-label={label} ref={list}>
+    <nav className={`grid content-start gap-0 ${place.list}`} aria-label={label} ref={list}>
       {headings.map((heading) => (
         <a
           key={heading.id}
-          className={heading.level}
+          className={`block min-h-0 leading-[1.4] focus-visible:-outline-offset-2 aria-[current]:font-[560] aria-[current]:text-fg
+          ${place.link} ${heading.level === "h3" ? place.inner : place.outer}`}
           href={"#" + heading.id}
           aria-current={heading.id === current ? "location" : undefined}
         >
