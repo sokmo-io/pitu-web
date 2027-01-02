@@ -1,184 +1,34 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode, type Ref } from "react";
 import { NavLink, useLocation } from "react-router";
-import { Brand, Github, Icon } from "./icons";
 import { repo } from "~/seo";
-import { switchTheme } from "~/theme";
+import { Button } from "./button";
+import { Brand, Github } from "./icons";
+import { Menu, sections } from "./menu";
+import { ThemeSwitch } from "./theme-switch";
 
-// Two bars that turn into an X. The header shows it closed; the menu's own copy starts closed
-// and turns, so the button seems to morph in place.
-function MenuIcon() {
+/** The bar that stays at the top. A blur behind it costs a phone work on every frame, so only wide pages have one. */
+export function TopBar({
+  ref,
+  lined,
+  children,
+}: {
+  ref?: Ref<HTMLElement>;
+  lined?: boolean;
+  children: ReactNode;
+}) {
   return (
-    <span className="menu-icon" aria-hidden="true">
-      <i />
-      <i />
-    </span>
+    <header
+      ref={ref}
+      className={`sticky top-0 z-4 border-b bg-canvas lg:bg-canvas/86 lg:backdrop-blur-lg ${lined ? "border-line" : "border-transparent data-scrolled:border-line"}`}
+    >
+      {children}
+    </header>
   );
 }
 
-/** Shows the sun in the dark and the moon in the light. CSS decides which, so the first paint is right. */
-export function ThemeSwitch() {
-  return (
-    <button type="button" className="theme-switch" onClick={switchTheme}>
-      <span className="only-dark">
-        <Icon name="sun" size={20} />
-        <span className="sr-only">Switch to light mode</span>
-      </span>
-      <span className="only-light">
-        <Icon name="moon" size={20} />
-        <span className="sr-only">Switch to dark mode</span>
-      </span>
-    </button>
-  );
-}
-
-const CLOSE_MS = 220;
-
-function Sheet({ label, children }: { label: string; children: ReactNode }) {
-  const ref = useRef<HTMLDialogElement>(null);
-  const location = useLocation();
-  useEffect(() => {
-    const dialog = ref.current!;
-    const desktop = matchMedia("(min-width: 901px)");
-    const close = () => dialog.close();
-    close();
-    desktop.addEventListener("change", close);
-    return () => desktop.removeEventListener("change", close);
-  }, [location]);
-
-  // The panel folds back up before the dialog closes.
-  function closeAnimated() {
-    const dialog = ref.current!;
-    if (!dialog.open || dialog.dataset.closing !== undefined) return;
-    const instant = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    dialog.dataset.closing = "";
-    window.setTimeout(
-      () => {
-        delete dialog.dataset.closing;
-        dialog.close();
-      },
-      instant ? 0 : CLOSE_MS,
-    );
-  }
-
-  return (
-    <>
-      <button
-        type="button"
-        className="sheet-trigger"
-        aria-label={label}
-        aria-haspopup="dialog"
-        onClick={(event) => {
-          // Safari doesn't focus a tapped button. Give showModal a focus return target.
-          event.currentTarget.focus({ preventScroll: true });
-          const dialog = ref.current!;
-          // Open under the bar's current position, so the bar (and the announcement above it at
-          // the top of the page) stays where it is.
-          const bar = event.currentTarget.closest("header")!.getBoundingClientRect();
-          dialog.style.setProperty("--menu-top", Math.max(0, bar.top) + "px");
-          dialog.showModal();
-          const nav = dialog.querySelector("nav");
-          const active = nav?.querySelector<HTMLElement>("a[aria-current]");
-          if (nav && active) nav.scrollTop = active.offsetTop - (nav.clientHeight - active.offsetHeight) / 2;
-        }}
-      >
-        <MenuIcon />
-      </button>
-      <dialog
-        ref={ref}
-        aria-label={label}
-        onCancel={(event) => {
-          event.preventDefault();
-          closeAnimated();
-        }}
-        onClick={(event) => {
-          if ((event.target as Element).closest("a")) event.currentTarget.close();
-          else if (event.target === event.currentTarget) closeAnimated();
-        }}
-      >
-        <div className="sheet-body" tabIndex={-1} autoFocus>
-          <div className="sheet-head">
-            <div className="sheet-pad">
-              <Brand />
-              <ThemeSwitch />
-              <button type="button" className="sheet-close" aria-label="Close menu" onClick={closeAnimated}>
-                <MenuIcon />
-              </button>
-            </div>
-          </div>
-          <div className="sheet-panel">
-            <div className="sheet-content sheet-pad">{children}</div>
-            <div className="sheet-actions sheet-pad">
-              <NavLink className="button primary" to="/docs/getting-started">
-                Get started
-              </NavLink>
-              <a className="button" href={repo}>
-                <Github /> GitHub
-              </a>
-              <p className="sheet-status">
-                <span aria-hidden="true" /> Alpha, not for production
-              </p>
-            </div>
-          </div>
-        </div>
-      </dialog>
-    </>
-  );
-}
-
-const sections = [
-  ["works", "Features"],
-  ["configuration", "Configuration"],
-  ["roadmap", "Roadmap"],
-];
-
-const groups: [string, [string, string][]][] = [
-  [
-    "Pitu",
-    [
-      ...sections.map(([id, title]): [string, string] => ["/#" + id, title]),
-      ["/builder", "Config builder"],
-      ["/benchmarks", "Benchmarks"],
-    ],
-  ],
-  [
-    "Documentation",
-    [
-      ["/docs/getting-started", "Getting started"],
-      ["/docs", "All documents"],
-      [repo + "/blob/main/CHANGELOG.md", "Changelog"],
-    ],
-  ],
-];
-
-function MenuGroups({ current }: { current: string }) {
-  return (
-    <nav aria-label="Main menu" className="menu-groups">
-      {groups.map(([title, items]) => (
-        <div key={title} className="menu-group">
-          <h2>{title}</h2>
-          {items.map(([href, label]) =>
-            href.startsWith("/") && !href.includes("#") ? (
-              <NavLink key={href} to={href} end className="menu-row">
-                {label}
-                <Icon name="chevron" size={18} />
-              </NavLink>
-            ) : (
-              <a
-                key={href}
-                href={href}
-                className="menu-row"
-                aria-current={href === "/#" + current ? "location" : undefined}
-              >
-                {label}
-                <Icon name={href.startsWith("http") ? "external" : "chevron"} size={18} />
-              </a>
-            ),
-          )}
-        </div>
-      ))}
-    </nav>
-  );
-}
+// A highlight answers at once and leaves slowly.
+const link =
+  "inline-flex min-h-11 items-center transition-colors duration-160 ease-out hover:text-fg hover:duration-0 aria-[current]:text-fg";
 
 export function Header() {
   const header = useRef<HTMLElement>(null);
@@ -187,7 +37,7 @@ export function Header() {
 
   useEffect(() => {
     const bar = header.current!;
-    const update = () => bar.classList.toggle("scrolled", window.scrollY > 0);
+    const update = () => bar.toggleAttribute("data-scrolled", window.scrollY > 0);
     update();
     window.addEventListener("scroll", update, { passive: true });
     return () => window.removeEventListener("scroll", update);
@@ -220,38 +70,55 @@ export function Header() {
     };
   }, [pathname]);
 
-  const links = (label: string) => (
-    <nav aria-label={label}>
-      {sections.map(([id, title]) => (
-        <a key={id} href={"/#" + id} aria-current={id === current ? "location" : undefined}>
-          {title}
-        </a>
-      ))}
-      <NavLink to="/benchmarks">Benchmarks</NavLink>
-      <NavLink to="/docs">Docs</NavLink>
-    </nav>
-  );
-
   return (
-    <header ref={header} className="top">
-      <div className="wrap flex items-center justify-between">
+    <TopBar ref={header}>
+      <div className="wrap flex h-(--bar-height) items-center gap-3 lg:gap-4.5">
         <Brand />
-        <NavLink to="/docs/status" className="stage">
+        {/* The badge is small, the place to tap is not. */}
+        <NavLink
+          to="/docs/status"
+          className="relative mr-auto rounded-full bg-warn/11 px-2.25 pt-0.5 pb-0.75 text-[12.5px] leading-[1.4] font-semibold
+            whitespace-nowrap text-warn inset-ring inset-ring-warn/28 after:absolute after:-inset-x-1.5 after:-inset-y-2.75
+            hover:bg-warn/18"
+        >
           <span aria-hidden="true">Alpha</span>
           <span className="sr-only">Alpha version, not for production: see the status</span>
         </NavLink>
-        {links("Main")}
+        <nav
+          aria-label="Main"
+          className="flex items-center gap-[clamp(18px,2.5vw,36px)] text-[15px] font-medium text-fg-muted max-lg:hidden"
+        >
+          {sections.map(([id, title]) => (
+            <a
+              key={id}
+              href={"/#" + id}
+              className={link}
+              aria-current={id === current ? "location" : undefined}
+            >
+              {title}
+            </a>
+          ))}
+          <NavLink to="/benchmarks" className={link}>
+            Benchmarks
+          </NavLink>
+          <NavLink to="/docs" className={link}>
+            Docs
+          </NavLink>
+        </nav>
         <ThemeSwitch />
-        <a href={repo} className="repo-link header-gh" aria-label="Pitu on GitHub">
+        <a
+          href={repo}
+          className={`${link} -ml-4.5 w-11 justify-center text-fg-muted max-lg:hidden`}
+          aria-label="Pitu on GitHub"
+        >
           <Github />
         </a>
-        <NavLink className="button primary small" to="/docs/getting-started">
+        {/* The page and the menu have this button too, and two alike on one small screen say nothing more. */}
+        <Button primary small to="/docs/getting-started" className="max-lg:hidden">
           Get started
-        </NavLink>
-        <Sheet label="Main menu">
-          <MenuGroups current={current} />
-        </Sheet>
+        </Button>
+        <Menu current={current} />
       </div>
-    </header>
+    </TopBar>
   );
 }

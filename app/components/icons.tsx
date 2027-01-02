@@ -1,7 +1,13 @@
 import { Link } from "react-router";
 
 /** design/logo/svg/pitu-*.svg with the colours of the current theme. */
-export function Wordmark(props: { x?: number; y?: number; width?: number; height?: number }) {
+export function Wordmark(props: {
+  x?: number;
+  y?: number;
+  width?: number;
+  height?: number;
+  className?: string;
+}) {
   return (
     <svg width="78" height="40" viewBox="0 0 77.5 40" aria-hidden="true" {...props}>
       <g transform="translate(7.06 0) skewX(-10) scale(.98 1)" fill="var(--ink)">
@@ -17,10 +23,10 @@ export function Wordmark(props: { x?: number; y?: number; width?: number; height
   );
 }
 
-export function Brand() {
+export function Brand({ className = "w-15.5 lg:w-17.5" }: { className?: string }) {
   return (
-    <Link to="/" className="brand" aria-label="Pitu home">
-      <Wordmark />
+    <Link to="/" className={`inline-flex min-h-11 items-center ${className}`} aria-label="Pitu home">
+      <Wordmark className="h-auto w-full" />
     </Link>
   );
 }

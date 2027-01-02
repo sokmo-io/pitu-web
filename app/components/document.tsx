@@ -328,12 +328,6 @@ const narrow = "(max-width: 900px)";
 /** Runs while the page is read, before it is shown: long documents start as a list of their sections on a phone. */
 const closeParts = `matchMedia("${narrow}").matches&&document.querySelectorAll("article .part").forEach(function(p,i){var h=location.hash.slice(1);if(i&&!(h&&p.querySelector('[id="'+h+'"]')))p.open=false})`;
 
-// The shared Code component keeps its own look outside documents.
-const codeBlocks = `[&_.code]:my-[1em] [&_.code]:rounded-[10px] [&_.code_pre]:text-[13.5px]
-  [&_.named_pre]:mr-0 [&_.named_pre]:px-5 [&_.named_pre]:pt-2.5 [&_.named_pre]:pb-5
-  [&_.code-name]:pt-3.5 [&_.code-name]:pr-15 [&_.code-name]:pl-5 [&_.code-name]:text-sm/5 [&_.code-name]:text-fg-subtle
-  [&_.named_button]:top-0 [&_.named]:after:top-8.75 [&_.named]:after:inset-e-px`;
-
 export function DocBody({ children }: { children?: ReactNode }) {
   const text = useRef<HTMLDivElement>(null);
   // The script below ran for the first page only. This is for a page that was opened with a link.
@@ -348,7 +342,7 @@ export function DocBody({ children }: { children?: ReactNode }) {
   }, []);
   return (
     <div
-      className={`group/document min-w-0 text-[16.5px]/[1.7] wrap-anywhere max-sm:text-base/[1.65] ${codeBlocks}`}
+      className={`group/document min-w-0 text-[16.5px]/[1.7] wrap-anywhere max-sm:text-base/[1.65]`}
       ref={text}
     >
       <button

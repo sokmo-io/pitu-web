@@ -1,3 +1,4 @@
+import { highlighted } from "./code";
 import type { ReactNode } from "react";
 
 /** One command and what it printed. */
@@ -75,7 +76,7 @@ export function Printed({ large, children }: { large?: boolean; children: ReactN
     <pre
       tabIndex={0}
       className={`overflow-x-auto overscroll-x-contain px-4.5 text-[13px] leading-[1.8] wrap-normal max-lg:whitespace-pre-wrap
-        lg:px-6 [&_code]:text-[length:inherit] ${large ? "pt-3 pb-5.5 lg:text-[15px]" : "pt-3.5 pb-6.5 lg:text-[14px]"}`}
+        lg:px-6 [&_code]:text-[length:inherit] ${highlighted} ${large ? "pt-3 pb-5.5 lg:text-[15px]" : "pt-3.5 pb-6.5 lg:text-[14px]"}`}
     >
       {children}
     </pre>

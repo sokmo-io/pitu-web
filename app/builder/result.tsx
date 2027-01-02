@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
+import { Button } from "~/components/button";
 import { Code } from "~/components/code";
 import { Icon } from "~/components/icons";
 import { inText } from "~/components/section";
@@ -8,7 +9,6 @@ import { questionTitle } from "./fields";
 
 /** A heading and a key stand out, a value has the colour. */
 const colours = { head: "text-fg", key: "text-fg", value: "text-accent", sign: undefined };
-const action = "button max-sm:flex-1 disabled:cursor-not-allowed disabled:opacity-45";
 
 function CopyButton({ text, isOff }: { text: string; isOff: boolean }) {
   const [status, setStatus] = useState<"Copied" | "Copy failed">();
@@ -26,10 +26,10 @@ function CopyButton({ text, isOff }: { text: string; isOff: boolean }) {
     );
   }
   return (
-    <button type="button" className={`primary ${action}`} disabled={isOff} onClick={copy}>
+    <Button primary className="max-sm:flex-1" disabled={isOff} onClick={copy}>
       <Icon name={status === "Copied" ? "check" : "copy"} size={17} />
       <span role="status">{status ?? "Copy"}</span>
-    </button>
+    </Button>
   );
 }
 
@@ -80,9 +80,9 @@ export function Result({ answers, onRepair }: { answers: Answers; onRepair?: () 
       <div className="mt-3.5">
         <div className="flex gap-2.25 sm:gap-3.5">
           <CopyButton text={text} isOff={isOff} />
-          <button type="button" className={action} disabled={isOff} onClick={() => download(text)}>
+          <Button className="max-sm:flex-1" disabled={isOff} onClick={() => download(text)}>
             <Icon name="down" size={17} /> Download
-          </button>
+          </Button>
         </div>
         <p role="status" className="mt-2.5 min-h-6 text-[15px]/6 text-fg-muted">
           {isOff && (

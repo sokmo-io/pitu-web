@@ -30,7 +30,7 @@ const InBlock = createContext(false);
 function CodeBlock(props: ComponentProps<typeof Code>) {
   return (
     <InBlock value={true}>
-      <Code {...props} />
+      <Code {...props} className="my-[1em]" />
     </InBlock>
   );
 }
@@ -117,11 +117,11 @@ const slices = `my-[1em] border-b border-line
   [&_dl>div]:grid [&_dl>div]:grid-cols-[144px_minmax(0,1fr)] [&_dl>div]:gap-2.5 [&_dl>div]:leading-normal
   max-sm:[&_dl>div]:grid-cols-[92px_minmax(0,1fr)] [&_dt]:text-[13.5px]/5.5 [&_dt]:text-fg-subtle`;
 
-const settingIndex = `mt-5.5 mb-7 grid items-start gap-3.5 rounded-[10px] border border-line bg-panel px-5 py-4.5
+const settingIndex = `font-medium text-fg-muted mt-5.5 mb-7 grid items-start gap-3.5 rounded-[10px] border border-line bg-panel px-5 py-4.5
   [&>div]:grid [&>div]:grid-cols-[158px_minmax(0,1fr)] [&>div]:gap-x-3.5 [&>div]:gap-y-1 max-lg:[&>div]:grid-cols-1
   [&_p]:m-0 [&_p]:text-sm/8 [&_p]:font-[560] [&_p]:text-fg max-lg:[&_p]:leading-normal
   [&_ul]:m-0 [&_ul]:flex [&_ul]:list-none [&_ul]:flex-wrap [&_ul]:gap-1.5 [&_ul]:p-0 max-lg:[&_ul]:gap-y-0
-  [&_li]:m-0 [&_li]:p-0 [&_a]:min-h-8 [&_a]:no-underline max-lg:[&_a]:min-h-11
+  [&_li]:m-0 [&_li]:p-0 [&_a]:inline-flex [&_a]:min-h-8 [&_a]:items-center [&_a]:no-underline max-lg:[&_a]:min-h-11
   [&_code]:rounded-lg [&_code]:px-2.5 [&_code]:py-1.25 [&_code]:text-[13px] [&_code]:font-normal`;
 
 const setting = `grid scroll-mt-(--anchor-offset) grid-cols-2 gap-x-6.5 gap-y-1.5 rounded-[10px] border border-line
