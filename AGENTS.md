@@ -74,4 +74,5 @@ The same in every Sokmo repository. SOLID, DRY, KISS and clean code, as far as t
 - Never edit `app/generated/`. The documents belong to the Pitu repository, and `npm run sync` brings them here.
 - Every speed figure comes from the sync (`app/generated/bench.json`) and has a published run in `bench/results/` of Pitu. A sentence names the measure of its number.
 - A graphic shows what the server does.
+- Style with Tailwind classes next to the markup, as in the panel and on sokmo.io, and with the colour names of `app/app.css`. What repeats becomes a component, not a class of its own. Use the classes of the newest Tailwind and no deprecated ones, and a value of its scale before a value in brackets. The older hand-written styles lie in the layer `components` and only get shorter.
 - Look at each changed page at 360 and 1440 pixels, in light and dark. Nothing moves while a person scrolls.

@@ -1,368 +1,370 @@
-/* The front page: type, hairlines and real output. No card and no picture beside a sentence. */
-.front .hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 0 48px;
-  align-items: center;
-  padding-top: clamp(56px, 7.4vw, 108px);
-}
-.front h1 {
-  max-width: 12em;
-  font-size: clamp(42px, 5.4vw, 76px);
-  line-height: 1.02;
-  letter-spacing: -0.045em;
-}
-.front .lede {
-  max-width: 31em;
-  margin-top: 26px;
-}
-.front .actions {
-  margin-top: 26px;
-}
-.front .hero-status {
-  margin-top: 16px;
-  font-size: 15px;
-  color: var(--quiet);
-}
+@layer components {
+  /* The front page: type, hairlines and real output. No card and no picture beside a sentence. */
+  .front .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0 48px;
+    align-items: center;
+    padding-top: clamp(56px, 7.4vw, 108px);
+  }
+  .front h1 {
+    max-width: 12em;
+    font-size: clamp(42px, 5.4vw, 76px);
+    line-height: 1.02;
+    letter-spacing: -0.045em;
+  }
+  .front .lede {
+    max-width: 31em;
+    margin-top: 26px;
+  }
+  .front .actions {
+    margin-top: 26px;
+  }
+  .front .hero-status {
+    margin-top: 16px;
+    font-size: 15px;
+    color: var(--quiet);
+  }
 
-/* The entrance of the first screen, as on sokmo.io: the words, then the file, then its answer. It ends within a
-   second, plays once, and nothing below the first screen moves. */
-html:not([data-entered]) .front .hero {
-  :where(.hero-text > *, .panes, .pane + .pane) {
-    animation: rise 640ms var(--ease) backwards;
+  /* The entrance of the first screen, as on sokmo.io: the words, then the file, then its answer. It ends within a
+     second, plays once, and nothing below the first screen moves. */
+  html:not([data-entered]) .front .hero {
+    :where(.hero-text > *, .panes, .pane + .pane) {
+      animation: rise 640ms var(--ease) backwards;
+    }
+    .lede {
+      animation-delay: 60ms;
+    }
+    .actions {
+      animation-delay: 120ms;
+    }
+    .hero-status {
+      animation-delay: 180ms;
+    }
+    .panes {
+      animation-delay: 160ms;
+      animation-duration: 740ms;
+    }
+    .pane + .pane {
+      animation-name: appear;
+      animation-delay: 420ms;
+      animation-duration: 400ms;
+    }
   }
-  .lede {
-    animation-delay: 60ms;
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(22px);
+    }
   }
-  .actions {
-    animation-delay: 120ms;
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
   }
-  .hero-status {
-    animation-delay: 180ms;
-  }
+
+  /* A file and a terminal in one frame, with one line between them. */
   .panes {
-    animation-delay: 160ms;
-    animation-duration: 740ms;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    border: 1px solid var(--edge);
+    border-radius: 10px;
+    background: var(--panel);
   }
-  .pane + .pane {
-    animation-name: appear;
-    animation-delay: 420ms;
-    animation-duration: 400ms;
-  }
-}
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translateY(22px);
-  }
-}
-@keyframes appear {
-  from {
-    opacity: 0;
-  }
-}
-
-/* A file and a terminal in one frame, with one line between them. */
-.panes {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  border: 1px solid var(--edge);
-  border-radius: 10px;
-  background: var(--panel);
-}
-.panes.stacked {
-  grid-template-columns: minmax(0, 1fr);
-}
-.pane + .pane {
-  border-left: 1px solid var(--edge);
-}
-.stacked .pane + .pane {
-  border-left: 0;
-  border-top: 1px solid var(--edge);
-}
-.front .pane-name {
-  padding: 16px 24px 0;
-  font-size: 14px;
-  color: var(--quiet);
-}
-.pane pre {
-  padding: 14px 24px 26px;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  overflow-wrap: normal;
-  font-size: 14px;
-  line-height: 1.8;
-}
-.pane code {
-  font-size: inherit;
-}
-.hero .pane pre {
-  padding-block: 12px 22px;
-  font-size: 15px;
-}
-.pane pre > code:not([class]) {
-  display: block;
-  color: var(--muted);
-}
-.pane code + code {
-  margin-top: 1.8em;
-}
-.pane b {
-  font-weight: 500;
-  color: var(--ink);
-}
-.prompt {
-  color: var(--quiet);
-  user-select: none;
-}
-.pane .good {
-  color: var(--accent);
-}
-.pane .changes {
-  color: var(--warn);
-}
-.pane .mistake {
-  color: var(--bad);
-}
-.pane .value {
-  color: var(--ink);
-}
-
-.part {
-  padding-top: clamp(80px, 10vw, 148px);
-}
-.part > header {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 16px 48px;
-  margin-bottom: clamp(32px, 4vw, 56px);
-}
-.part > header p {
-  font-size: 17px;
-}
-
-.features {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 44px 28px;
-}
-.features dt {
-  font-size: 17px;
-  font-weight: 600;
-  letter-spacing: -0.015em;
-}
-.features svg {
-  display: block;
-  margin-bottom: 14px;
-  color: var(--accent);
-}
-.features dt a {
-  text-decoration: underline;
-  text-decoration-color: var(--quiet);
-  text-underline-offset: 4px;
-}
-.features dd {
-  margin-top: 4px;
-  font-size: 15px;
-  line-height: 1.5;
-  color: var(--quiet);
-}
-
-.roadmap {
-  border-bottom: 1px solid var(--edge);
-}
-.roadmap a {
-  display: grid;
-  grid-template-columns: 170px minmax(0, 1fr) minmax(0, 1.2fr) 100px 17px;
-  gap: 4px 48px;
-  align-items: center;
-  padding-block: 20px;
-  border-top: 1px solid var(--edge);
-}
-.roadmap strong {
-  font-size: 18px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-}
-.roadmap span {
-  color: var(--muted);
-}
-.roadmap-steps {
-  display: flex;
-  gap: 3px;
-}
-.roadmap-steps i {
-  flex: 1;
-  height: 12px;
-  border-radius: 2px;
-  background: var(--line);
-}
-.roadmap-steps .done {
-  background: var(--brand);
-}
-.roadmap .roadmap-done,
-.roadmap svg {
-  font-size: 15px;
-  color: var(--quiet);
-}
-.front #try {
-  padding-bottom: clamp(80px, 10vw, 148px);
-}
-@media (hover: hover) and (pointer: fine) {
-  .roadmap a:hover strong {
-    text-decoration: underline;
-    text-underline-offset: 4px;
-    text-decoration-thickness: 1px;
-  }
-}
-
-@media (max-width: 1080px) {
-  .features {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 32px 24px;
-  }
-}
-@media (max-width: 860px) {
-  .front .hero,
-  .panes,
-  .part > header {
+  .panes.stacked {
     grid-template-columns: minmax(0, 1fr);
   }
-  .hero .panes {
-    margin-top: 44px;
-  }
   .pane + .pane {
+    border-left: 1px solid var(--edge);
+  }
+  .stacked .pane + .pane {
     border-left: 0;
     border-top: 1px solid var(--edge);
   }
   .front .pane-name {
-    padding-inline: 18px;
+    padding: 16px 24px 0;
+    font-size: 14px;
+    color: var(--quiet);
   }
   .pane pre {
-    padding-inline: 18px;
-    font-size: 13px;
+    padding: 14px 24px 26px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    overflow-wrap: normal;
+    font-size: 14px;
+    line-height: 1.8;
+  }
+  .pane code {
+    font-size: inherit;
   }
   .hero .pane pre {
-    font-size: 13px;
+    padding-block: 12px 22px;
+    font-size: 15px;
   }
-  .pane pre {
-    white-space: pre-wrap;
+  .pane pre > code:not([class]) {
+    display: block;
+    color: var(--muted);
+  }
+  .pane code + code {
+    margin-top: 1.8em;
+  }
+  .pane b {
+    font-weight: 500;
+    color: var(--ink);
+  }
+  .prompt {
+    color: var(--quiet);
+    user-select: none;
+  }
+  .pane .good {
+    color: var(--accent);
+  }
+  .pane .changes {
+    color: var(--warn);
+  }
+  .pane .mistake {
+    color: var(--bad);
+  }
+  .pane .value {
+    color: var(--ink);
+  }
+
+  .part {
+    padding-top: clamp(80px, 10vw, 148px);
+  }
+  .part > header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 16px 48px;
+    margin-bottom: clamp(32px, 4vw, 56px);
+  }
+  .part > header p {
+    font-size: 17px;
+  }
+
+  .features {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 44px 28px;
+  }
+  .features dt {
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+  }
+  .features svg {
+    display: block;
+    margin-bottom: 14px;
+    color: var(--accent);
+  }
+  .features dt a {
+    text-decoration: underline;
+    text-decoration-color: var(--quiet);
+    text-underline-offset: 4px;
+  }
+  .features dd {
+    margin-top: 4px;
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--quiet);
+  }
+
+  .roadmap {
+    border-bottom: 1px solid var(--edge);
   }
   .roadmap a {
-    grid-template-columns: minmax(0, 1fr) 17px;
+    display: grid;
+    grid-template-columns: 170px minmax(0, 1fr) minmax(0, 1.2fr) 100px 17px;
+    gap: 4px 48px;
+    align-items: center;
+    padding-block: 20px;
+    border-top: 1px solid var(--edge);
   }
-  .roadmap a > :not(svg) {
-    grid-column: 1;
+  .roadmap strong {
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
   }
+  .roadmap span {
+    color: var(--muted);
+  }
+  .roadmap-steps {
+    display: flex;
+    gap: 3px;
+  }
+  .roadmap-steps i {
+    flex: 1;
+    height: 12px;
+    border-radius: 2px;
+    background: var(--line);
+  }
+  .roadmap-steps .done {
+    background: var(--brand);
+  }
+  .roadmap .roadmap-done,
   .roadmap svg {
-    grid-area: 1 / 2 / span 4;
+    font-size: 15px;
+    color: var(--quiet);
   }
-}
+  .front #try {
+    padding-bottom: clamp(80px, 10vw, 148px);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .roadmap a:hover strong {
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      text-decoration-thickness: 1px;
+    }
+  }
 
-/* The way of a request, from left to right. On a phone from top to bottom. */
-.way {
-  display: grid;
-  grid-template-columns: auto 200px minmax(0, 1fr);
-  align-items: stretch;
-}
-.way-visitors {
-  display: grid;
-  align-content: center;
-  padding-right: 96px;
-  background: linear-gradient(var(--line), var(--line)) right center / 80px 1px no-repeat;
-}
-.way strong {
-  font-size: 17px;
-  font-weight: 600;
-  letter-spacing: -0.015em;
-  color: var(--ink);
-}
-.way small,
-.way-visitors span {
-  font-size: 15px;
-  color: var(--quiet);
-}
-.way-pitu {
-  display: grid;
-  place-items: center;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--panel);
-}
-.way li {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 240px;
-  align-items: center;
-  min-height: 104px;
-}
-.way-line {
-  position: relative;
-  padding: 0 24px 34px;
-  font-size: 15px;
-  color: var(--muted);
-}
-.way-line::before {
-  content: "";
-  position: absolute;
-  inset: 50% 24px auto 0;
-  border-top: 1px solid var(--line);
-}
-.way-end {
-  display: flex;
-  gap: 18px;
-  align-items: center;
-  color: var(--muted);
-}
-.way-end > span {
-  display: grid;
-}
-.way-end svg {
-  flex: none;
-}
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-}
-@media (max-width: 860px) {
+  @media (max-width: 1080px) {
+    .features {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 32px 24px;
+    }
+  }
+  @media (max-width: 860px) {
+    .front .hero,
+    .panes,
+    .part > header {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .hero .panes {
+      margin-top: 44px;
+    }
+    .pane + .pane {
+      border-left: 0;
+      border-top: 1px solid var(--edge);
+    }
+    .front .pane-name {
+      padding-inline: 18px;
+    }
+    .pane pre {
+      padding-inline: 18px;
+      font-size: 13px;
+    }
+    .hero .pane pre {
+      font-size: 13px;
+    }
+    .pane pre {
+      white-space: pre-wrap;
+    }
+    .roadmap a {
+      grid-template-columns: minmax(0, 1fr) 17px;
+    }
+    .roadmap a > :not(svg) {
+      grid-column: 1;
+    }
+    .roadmap svg {
+      grid-area: 1 / 2 / span 4;
+    }
+  }
+
+  /* The way of a request, from left to right. On a phone from top to bottom. */
   .way {
-    grid-template-columns: minmax(0, 1fr);
+    display: grid;
+    grid-template-columns: auto 200px minmax(0, 1fr);
+    align-items: stretch;
   }
   .way-visitors {
-    padding: 0 0 40px;
-    background: linear-gradient(var(--line), var(--line)) 32px bottom / 1px 28px no-repeat;
+    display: grid;
+    align-content: center;
+    padding-right: 96px;
+    background: linear-gradient(var(--line), var(--line)) right center / 80px 1px no-repeat;
+  }
+  .way strong {
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+  }
+  .way small,
+  .way-visitors span {
+    font-size: 15px;
+    color: var(--quiet);
   }
   .way-pitu {
-    padding-block: 20px;
-  }
-  .way ul {
-    margin-left: 32px;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--panel);
   }
   .way li {
-    position: relative;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 10px;
-    padding: 22px 0 0 32px;
-    min-height: 0;
-    border-left: 1px solid var(--line);
-  }
-  .way li:last-child {
-    border-left-color: transparent;
-  }
-  .way li:last-child::after {
-    content: "";
-    position: absolute;
-    inset: 0 auto auto -1px;
-    height: 75px;
-    border-left: 1px solid var(--line);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 240px;
+    align-items: center;
+    min-height: 104px;
   }
   .way-line {
-    padding: 0;
+    position: relative;
+    padding: 0 24px 34px;
+    font-size: 15px;
+    color: var(--muted);
   }
   .way-line::before {
-    inset: 53px auto auto -32px;
-    width: 20px;
+    content: "";
+    position: absolute;
+    inset: 50% 24px auto 0;
+    border-top: 1px solid var(--line);
+  }
+  .way-end {
+    display: flex;
+    gap: 18px;
+    align-items: center;
+    color: var(--muted);
+  }
+  .way-end > span {
+    display: grid;
+  }
+  .way-end svg {
+    flex: none;
+  }
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  @media (max-width: 860px) {
+    .way {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .way-visitors {
+      padding: 0 0 40px;
+      background: linear-gradient(var(--line), var(--line)) 32px bottom / 1px 28px no-repeat;
+    }
+    .way-pitu {
+      padding-block: 20px;
+    }
+    .way ul {
+      margin-left: 32px;
+    }
+    .way li {
+      position: relative;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+      padding: 22px 0 0 32px;
+      min-height: 0;
+      border-left: 1px solid var(--line);
+    }
+    .way li:last-child {
+      border-left-color: transparent;
+    }
+    .way li:last-child::after {
+      content: "";
+      position: absolute;
+      inset: 0 auto auto -1px;
+      height: 75px;
+      border-left: 1px solid var(--line);
+    }
+    .way-line {
+      padding: 0;
+    }
+    .way-line::before {
+      inset: 53px auto auto -32px;
+      width: 20px;
+    }
   }
 }
